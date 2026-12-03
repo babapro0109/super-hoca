@@ -1,0 +1,40 @@
+{
+  "plan": {},
+  "log": [],
+  "denemeler": [],
+  "notlar": [],
+  "pomodoro": [],
+  "sinav": "YKS-TYT",
+  "saat": 4,
+  "hedef": 0,
+  "isim": "",
+  "tema": "Komur",
+  "model": "qwen2.5:3b",
+  "hafif": false,
+  "konular": {
+    "YKS-TYT": {}
+  },
+  "seri": {
+    "son": "04/12/2026",
+    "gun": 2,
+    "rekor": 2
+  },
+  "sinav_tarihi": "",
+  "gunluk_soru": {
+    "03/12/2026": {}
+  },
+  "rozetler": [],
+  "gunluk_hedef": 50,
+  "hatalar": [],
+  "tekrarlar": [],
+  "kartlar": [],
+  "quiz_gecmis": [],
+  "hedef_bolum": "",
+  "hedef_puan": 0,
+  "gunluk_durum": {},
+  "obp": 350,
+  "alan": "Sayisal",
+  "sinav_listesi": [],
+  "cozumler": [],
+  "goruntu_model": "qwen2.5vl:3b"
+}

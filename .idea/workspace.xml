@@ -5,23 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="19ddcee9-73fe-4128-99eb-fd7d5b73e728" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/analiz.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/bellek.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/beyin.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/efekt.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/ekstra.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/gemini.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/hiz.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/kamera.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/kocluk.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/kutuphane.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pratik.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sayfa1.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/sayfa2.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/superhoca_logo.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uygulama.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -46,19 +30,19 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python.arayuz.executor": "Debug",
-    "Python.main.executor": "Run",
-    "Python.super_hoca.executor": "Run",
-    "Python.superhooaA.bat.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.arayuz.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.super_hoca.executor&quot;: &quot;Run&quot;,
+    &quot;Python.superhooaA.bat.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="Python.superhocaA.bat">
     <configuration name="arayuz" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="PythonProject1calismaprogrami" />

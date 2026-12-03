@@ -3,7 +3,6 @@ import os, json, time, datetime, platform
 import streamlit as st
 from beyin import ONERILEN, HIZ
 import bellek, hiz
-
 MOD_BILGI = {
     "qwen2.5:1.5b": ("1 GB", "4 GB RAM", "Cok hizli", "Iyi"),
     "qwen2.5:3b": ("2 GB", "8 GB RAM", "Dengeli", "Cok iyi"),
@@ -14,12 +13,10 @@ MOD_BILGI = {
     "llava:7b": ("4.7 GB", "8 GB RAM", "Yavas", "Goruntu okur"),
     "moondream": ("1.7 GB", "4 GB RAM", "Hizli", "Goruntu okur"),
 }
-
 ROL_AD = {"koc": "Sinav Kocu", "ogretmen": "Ogretmen",
           "soru": "Soru Yazari", "analist": "Veri Analisti",
           "ozetci": "Ozet Cikaran", "motivator": "Motivasyon Kocu",
           "hata": "Hata Analisti"}
-
 ROL_ACK = {"koc": "Plan yapar, yonlendirir, kisa konusur",
            "ogretmen": "Konu anlatir, ornek verir, ipucu gosterir",
            "soru": "Coktan secmeli soru ve cevap anahtari uretir",
@@ -27,7 +24,6 @@ ROL_ACK = {"koc": "Plan yapar, yonlendirir, kisa konusur",
            "ozetci": "Uzun metni madde madde ozetler",
            "motivator": "Sicak ve enerjik konusur, moral verir",
            "hata": "Yanlisin nedenini bulur, dogrusunu gosterir"}
-
 
 def goster(s, C):
     if s == "Hocaya Sor":
@@ -42,7 +38,6 @@ def goster(s, C):
         _gorunum(C)
     elif s == "Ayarlar":
         _ayar(C)
-
 
 def _sohbet(C):
     v, by = C["veri"], C["beyin"]
@@ -66,7 +61,6 @@ def _sohbet(C):
         by.hafiza_temizle()
         st.rerun()
 
-
 def _soru(C):
     v, G = C["veri"], C["G"]
     kn = st.text_input("Hangi konudan", "Matematik - Problemler")
@@ -76,12 +70,10 @@ def _soru(C):
         st.write_stream(C["beyin"].soru_uret(v["sinav"], kn, ad,
                                              zr.lower()))
 
-
 def _ai(C):
     v, kart, G, by = C["veri"], C["kart"], C["G"], C["beyin"]
     ML = C["MODELLER"]
     b = by.ozet_bilgi()
-
     if b["calisiyor"] and b["hazir"]:
         st.success("Sistem calisiyor   -   " + b["model"] +
                    "   -   Ortalama " + str(b["ortalama"]) +
@@ -90,10 +82,8 @@ def _ai(C):
         st.warning("Ollama calisiyor ama model secilmedi.")
     else:
         st.error("Ollama kapali. Durum sekmesine bak.")
-
     t1, t2, t3, t4 = st.tabs(["Durum", "Ayarlar", "Modeller",
                               "Test ve Deneme"])
-
     with t1:
         a, b2, c = st.columns(3, gap="medium")
         with a:
@@ -105,7 +95,6 @@ def _ai(C):
         with c:
             kart("Cevap Modu", by.hiz,
                  "Uzunluk " + str(HIZ[by.hiz]["num_predict"]))
-
         a, b2, c = st.columns(3, gap="medium")
         with a:
             kart("Sorulan Soru", b["soru"])
@@ -113,7 +102,6 @@ def _ai(C):
             kart("Ortalama Hiz", str(b["ortalama"]) + " sn")
         with c:
             kart("Onbellekten", b["hit"], "aninda cevaplandi")
-
         st.divider()
         st.subheader("Yetenekler")
         a, b2, c = st.columns(3, gap="medium")
@@ -126,7 +114,6 @@ def _ai(C):
         with c:
             kart("Onbellek", str(b["onbellek"]) + " kayit",
                  "Acik" if by.onbellek_acik else "Kapali")
-
         st.divider()
         y1, y2 = st.columns(2, gap="medium")
         if y1.button("Durumu Yenile", **G):
@@ -138,8 +125,7 @@ def _ai(C):
                     st.success("Hazir. Artik cevaplar daha hizli.")
                 else:
                     st.error("Isitilamadi.")
-
-        if not C["ACIK_MI"]:
+        if not C["AI"]:
             st.divider()
             st.subheader("Ollama Kurulumu")
             st.write("1.  ollama.com/download adresine git")
@@ -147,9 +133,8 @@ def _ai(C):
             st.write("3.  Bilgisayari yeniden baslat")
             st.write("4.  Sag altta deve simgesini gor")
             st.write("5.  Durumu Yenile butonuna bas")
-
     with t2:
-        if not C["ACIK_MI"]:
+        if not C["AI"]:
             st.info("Once Ollama kurulmali.")
         else:
             st.subheader("Aktif Model")
@@ -174,7 +159,6 @@ def _ai(C):
                 C["kaydet"](v, True)
                 st.cache_data.clear()
                 st.rerun()
-
             st.divider()
             st.subheader("Cevap Modu")
             md = list(HIZ.keys())
@@ -191,7 +175,6 @@ def _ai(C):
             if mo != by.hiz:
                 by.hiz_sec(mo)
                 st.rerun()
-
             st.divider()
             st.subheader("Akilli Ozellikler")
             h1 = st.toggle("Bilgi bankasi", by.bilgi_acik,
@@ -206,7 +189,6 @@ def _ai(C):
                 by.onbellek_acik = h3
                 by.ayar_kaydet()
                 st.rerun()
-
             st.write("")
             x1, x2 = st.columns(2, gap="medium")
             if x1.button("Hafizayi Temizle", **G):
@@ -215,7 +197,6 @@ def _ai(C):
             if x2.button("Onbellegi Temizle", **G):
                 by.onbellek_temizle()
                 st.success("Temizlendi.")
-
     with t3:
         if ML:
             st.subheader("Kurulu Modeller")
@@ -225,7 +206,6 @@ def _ai(C):
                 kart(et, m, bz[0] + "   -   " + bz[2] + "   -   " +
                      bz[3])
             st.divider()
-
         st.subheader("Yeni Model Indir")
         yn = st.selectbox("Onerilen modeller", list(ONERILEN.keys()))
         st.caption(ONERILEN[yn])
@@ -240,7 +220,6 @@ def _ai(C):
                 kart("Hiz", hz2)
             with d:
                 kart("Kalite", kl)
-
         oz = st.text_input("Veya model adini elle yaz", "",
                            placeholder="ornek: llama3.2:3b")
         if st.button("Modeli Indir", type="primary", **G):
@@ -258,7 +237,6 @@ def _ai(C):
             st.success(hf + " indirildi ve aktif yapildi.")
             st.balloons()
             st.rerun()
-
         if ML:
             st.divider()
             with st.expander("Model Sil"):
@@ -269,7 +247,6 @@ def _ai(C):
                     st.cache_data.clear()
                     st.success(sl + " silindi.")
                     st.rerun()
-
     with t4:
         st.subheader("Hiz Testi")
         if st.button("Testi Baslat", type="primary", **G):
@@ -289,7 +266,6 @@ def _ai(C):
                     d_ = "Yavas - kucuk model dene"
                 kart("Degerlendirme", d_)
             st.info(c)
-
         st.divider()
         st.subheader("Uzman Rolleri")
         rl = st.selectbox("Rol sec", list(ROL_AD.keys()),
@@ -300,7 +276,6 @@ def _ai(C):
         uz = st.slider("Cevap uzunlugu", 100, 800, 400, step=50)
         if st.button("Gonder", type="primary", **G):
             st.write_stream(by.akan(dn, rl, uz))
-
         st.divider()
         st.subheader("Bilgi Bankasi")
         st.caption("Yapay zekanin ezbere bildigi " +
@@ -313,10 +288,8 @@ def _ai(C):
             else:
                 st.caption("Eslesen bilgi bulunamadi.")
 
-
 def _perf(C):
     v, kart, G = C["veri"], C["kart"], C["G"]
-
     st.subheader("Hizlandirma")
     a, b = st.columns(2, gap="medium")
     with a:
@@ -331,7 +304,6 @@ def _perf(C):
         v["sade_grafik"] = gz
         C["kaydet"](v, True)
         st.rerun()
-
     st.divider()
     st.subheader("Bellek Durumu")
     hd = hiz.durum()
@@ -343,7 +315,6 @@ def _perf(C):
     with c:
         kart("Parca Yenileme", hd["parca"],
              "Sadece degisen kisim yenilenir")
-
     st.divider()
     st.subheader("Veri Boyutu")
     try:
@@ -360,7 +331,6 @@ def _perf(C):
              str(len(v.get("notlar", [])) +
                  len(v.get("denemeler", [])) +
                  len(v.get("hatalar", []))))
-
     st.divider()
     st.subheader("Sistem")
     a, b = st.columns(2, gap="medium")
@@ -375,7 +345,6 @@ def _perf(C):
         except Exception:
             cek = "Bilinmiyor"
         kart("Islemci", cek)
-
     st.divider()
     st.subheader("Temizlik")
     t1, t2, t3 = st.columns(3, gap="medium")
@@ -398,7 +367,6 @@ def _perf(C):
         st.cache_resource.clear()
         st.success("Yenilendi.")
         st.rerun()
-
     st.divider()
     with st.expander("Hiz Ipuclari"):
         st.write("1.  Streamlit guncel olsun: "
@@ -407,7 +375,6 @@ def _perf(C):
         st.write("3.  Bilgisayarin yavassa Hafif modu ac.")
         st.write("4.  Eski kayitlari ara sira kisalt.")
         st.write("5.  AI icin kucuk model sec: qwen2.5:1.5b")
-
 
 def _gorunum(C):
     v, kart, G = C["veri"], C["kart"], C["G"]
@@ -428,7 +395,6 @@ def _gorunum(C):
         kart("Aktif Tema", v["tema"])
     st.progress(0.72)
     st.caption("Animasyon ve hiz ayarlari Performans sayfasinda.")
-
 
 def _ayar(C):
     v, G = C["veri"], C["G"]
@@ -455,13 +421,11 @@ def _ayar(C):
         hiz.temizle()
         st.success("Kaydedildi.")
         st.rerun()
-
     st.divider()
     st.download_button("Verilerimi Indir",
                        data=json.dumps(v, indent=2,
                                        ensure_ascii=False),
                        file_name="yedek.json", **G)
-
     with st.expander("Verileri Sil"):
         for ad, an in [("Denemeleri sil", "denemeler"),
                        ("Notlari sil", "notlar"),
