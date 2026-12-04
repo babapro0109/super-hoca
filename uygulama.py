@@ -1,5 +1,19 @@
 import streamlit as st
-st.markdown('<meta name="google-site-verification" content="xsd5GqyoCrGIY9fUztW1_B3zSmDz36QkGh2_MSS5HGc" />', unsafe_allow_html=True)
+import streamlit.components.v1 as components
+
+st.set_page_config(page_title="Süper Hoca", page_icon="book",
+                   layout="wide", initial_sidebar_state="expanded")
+
+components.html("""
+<script>
+try {
+    var meta = window.parent.document.createElement('meta');
+    meta.name = 'google-site-verification';
+    meta.content = 'xsd5GqyoCrGIY9fUztW1_B3zSmDz36QkGh2_MSS5HGc';
+    window.parent.document.head.appendChild(meta);
+} catch(e) {}
+</script>
+""", height=0)
 
 import json, datetime
 from pathlib import Path
@@ -7,9 +21,6 @@ import plotly.graph_objects as go
 import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera
 from beyin import beyin
 import sayfa1, sayfa2
-
-st.set_page_config(page_title="Süper Hoca", page_icon="book",
-                   layout="wide", initial_sidebar_state="expanded")
 
 try:
     G = ({"width": "stretch"} if tuple(map(int, st.__version__.split(".")[:2]))
