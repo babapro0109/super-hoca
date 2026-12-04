@@ -1,17 +1,22 @@
+import streamlit as st
+st.markdown('<meta name="google-site-verification" content="xsd5GqyoCrGIY9fUztW1_B3zSmDz36QkGh2_MSS5HGc" />', unsafe_allow_html=True)
+
 import json, datetime
 from pathlib import Path
-import streamlit as st
 import plotly.graph_objects as go
 import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera
 from beyin import beyin
 import sayfa1, sayfa2
+
 st.set_page_config(page_title="Süper Hoca", page_icon="book",
                    layout="wide", initial_sidebar_state="expanded")
+
 try:
     G = ({"width": "stretch"} if tuple(map(int, st.__version__.split(".")[:2]))
          >= (1, 49) else {"use_container_width": True})
 except Exception:
     G = {"use_container_width": True}
+
 TEMA = {
     "Pudra Pembesi": ("#F4AAC6", "#FFDEEB", "#684455", "#4F3442", "#563648"),
     "Gece Mavisi": ("#6D8EFF", "#A8BCFF", "#171C28", "#0C0F16", "#11151F"),
@@ -130,6 +135,7 @@ KALAN = kocluk.kalan_gun(veri)
 S = st.session_state
 S.setdefault("gec", ["Ana Sayfa"])
 S.setdefault("gi", 0)
+
 with st.sidebar:
     efekt.marka("Süper hoca", "calisma kocu")
     efekt.profil(veri["isim"], veri["seri"]["gun"],
@@ -170,6 +176,7 @@ C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
          BUGUN=BUGUN, KALAN=KALAN, AI=AI, MODELLER=MODELLER,
          beyin=beyin, efekt=efekt, bitti=bitti, tum=tum,
          yuzde=yuzde, bos=bos, ACIK_MI=AI)
+
 if sayfa in ("Ana Sayfa", "Program", "Bugun", "Notlar",
              "Net Takibi", "Pomodoro"):
     sayfa1.goster(sayfa, C)
