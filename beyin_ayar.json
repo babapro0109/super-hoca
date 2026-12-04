@@ -1,0 +1,7 @@
+{
+  "model": "gemma3:4b",
+  "hiz": "Cok Hizli",
+  "bilgi": true,
+  "hafiza": true,
+  "onbellek": true
+}

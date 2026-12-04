@@ -9,7 +9,7 @@
   "hedef": 0,
   "isim": "",
   "tema": "Komur",
-  "model": "qwen2.5:3b",
+  "model": "gemma3:4b",
   "hafif": false,
   "konular": {
     "YKS-TYT": {}
