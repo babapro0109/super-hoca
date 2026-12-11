@@ -120,7 +120,16 @@ def ml():
 beyin.model = veri["model"]
 beyin.notlari_yukle(veri["notlar"])
 MODELLER = ml()
-AI = beyin.model in MODELLER
+
+try:
+    from gemini import gemini as gemini_nesne
+    GEMINI_HAZIR = gemini_nesne.hazir_mi
+except Exception:
+    GEMINI_HAZIR = False
+
+AI_OLLAMA = beyin.model in MODELLER
+AI = AI_OLLAMA or GEMINI_HAZIR
+
 BUGUN = datetime.date.today().strftime("%d/%m/%Y")
 KALAN = kocluk.kalan_gun(veri)
 
@@ -130,8 +139,10 @@ if "sec" not in st.session_state:
 with st.sidebar:
     st.markdown("## 🎓 Süper Hoca")
     st.caption("calisma kocu")
-    if AI:
-        st.success("Yapay zeka hazir")
+    if AI_OLLAMA:
+        st.success("Yapay zeka hazir (Ollama)")
+    elif GEMINI_HAZIR:
+        st.success("Yapay zeka hazir (Gemini)")
     elif MODELLER:
         st.warning("Model secilmedi")
     else:
