@@ -1,30 +1,16 @@
-import streamlit as st
-import streamlit.components.v1 as components
-
-st.set_page_config(page_title="Süper Hoca", page_icon="book",
-                   layout="wide", initial_sidebar_state="expanded")
-
-components.html("""
-<script>
-try {
-    var meta = window.parent.document.createElement('meta');
-    meta.name = 'google-site-verification';
-    meta.content = 'xsd5GqyoCrGIY9fUztW1_B3zSmDz36QkGh2_MSS5HGc';
-    window.parent.document.head.appendChild(meta);
-} catch(e) {}
-</script>
-""", height=0)
-
 import json, datetime
 from pathlib import Path
+import streamlit as st
 import plotly.graph_objects as go
 import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera
 from beyin import beyin
 import sayfa1, sayfa2
 
+st.set_page_config(page_title="Süper Hoca", page_icon="book",
+                   layout="wide", initial_sidebar_state="expanded")
+
 try:
-    G = ({"width": "stretch"} if tuple(map(int, st.__version__.split(".")[:2]))
-         >= (1, 49) else {"use_container_width": True})
+    G = ({"width": "stretch"} if tuple(map(int, st.__version__.split(".")[:2])) >= (1, 49) else {"use_container_width": True})
 except Exception:
     G = {"use_container_width": True}
 
@@ -55,7 +41,7 @@ SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Soru Coz", "Hizli Quiz", "Kartlar", "Soru Uret",
             "Sinav Modu", "Net Takibi", "Puan Hesapla",
             "Hata Defteri", "Haftalik Rapor", "Basarilarim",
-            "Hocaya Sor", "Yapay Zeka", "Gorunum", "Ayarlar"]
+            "Hocaya Sor", "Yapay Zeka", "Performans", "Gorunum", "Ayarlar"]
 ADLAR = {"Ana Sayfa": "Ana Sayfa", "Program": "Program",
          "Bugun": "Bugun", "Konular": "Konular", "Tekrar": "Tekrar",
          "Soru Takibi": "Soru Takibi", "Pomodoro": "Pomodoro",
@@ -66,7 +52,9 @@ ADLAR = {"Ana Sayfa": "Ana Sayfa", "Program": "Program",
          "Puan Hesapla": "Net Hesapla", "Hata Defteri": "Hata Defteri",
          "Haftalik Rapor": "Haftalik Rapor", "Basarilarim": "Basarilarim",
          "Hocaya Sor": "Hocaya Sor", "Yapay Zeka": "Yapay Zeka",
+         "Performans": "Performans",
          "Gorunum": "Gorunum", "Ayarlar": "Ayarlar"}
+
 DOSYA = Path(__file__).resolve().with_name("veriler.json")
 bellek.DOSYA = str(DOSYA)
 
@@ -94,21 +82,17 @@ def kaydet(d=None, zorla=False):
     bellek.kaydet(d if d is not None else veri, zorla)
 
 def log(d, m):
-    d["log"].append({"tarih": datetime.datetime.now()
-                    .strftime("%d/%m/%Y %H:%M"), "islem": m})
+    d["log"].append({"tarih": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"), "islem": m})
 
 if "gun" not in st.session_state:
     st.session_state["gun"] = datetime.date.today().isoformat()
     kocluk.seri_guncelle(veri)
     kaydet(veri)
 
-ANA, ACIK, PANEL, ARKA, KENAR = TEMA.get(veri["tema"],
-                                         TEMA["Gece Mavisi"])
-efekt.yukle(ANA, ACIK, PANEL, ARKA, KENAR, veri.get("hafif", False))
+ANA, ACIK, PANEL, ARKA, KENAR = TEMA.get(veri["tema"], TEMA["Gece Mavisi"])
 
 def kart(b, d, a=""):
-    m = "<div class='kart'><span class='b1'>" + str(b) + \
-        "</span><span class='b2'>" + str(d) + "</span>"
+    m = "<div class='kart'><span class='b1'>" + str(b) + "</span><span class='b2'>" + str(d) + "</span>"
     if a:
         m += "<span class='b3'>" + str(a) + "</span>"
     st.markdown(m + "</div>", unsafe_allow_html=True)
@@ -121,12 +105,10 @@ def ciz(f, h):
     return f
 
 def cizgi(x, y):
-    return go.Figure(go.Scatter(x=x, y=y, mode="lines+markers",
-                                line=dict(color=ANA, width=3)))
+    return go.Figure(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color=ANA, width=3)))
 
 def sutun(x, y):
-    return go.Figure(go.Bar(x=x, y=y, text=y, textposition="outside",
-                            marker=dict(color=PALET), width=0.52))
+    return go.Figure(go.Bar(x=x, y=y, text=y, textposition="outside", marker=dict(color=PALET), width=0.52))
 
 @st.cache_data(ttl=30, show_spinner=False)
 def ml():
@@ -140,46 +122,30 @@ beyin.notlari_yukle(veri["notlar"])
 MODELLER = ml()
 AI = beyin.model in MODELLER
 BUGUN = datetime.date.today().strftime("%d/%m/%Y")
-GUN = ["Pazartesi", "Sali", "Carsamba", "Persembe", "Cuma",
-       "Cumartesi", "Pazar"][datetime.date.today().weekday()]
 KALAN = kocluk.kalan_gun(veri)
-S = st.session_state
-S.setdefault("gec", ["Ana Sayfa"])
-S.setdefault("gi", 0)
+
+if "sec" not in st.session_state:
+    st.session_state.sec = "Ana Sayfa"
 
 with st.sidebar:
-    efekt.marka("Süper hoca", "calisma kocu")
-    efekt.profil(veri["isim"], veri["seri"]["gun"],
-                 veri["sinav"], KALAN)
-    g1, g2, g3 = st.columns(3)
-    if g1.button("Geri", disabled=S["gi"] <= 0):
-        S["gi"] -= 1
-        S["sec"] = S["gec"][S["gi"]]
-        st.rerun()
-    if g2.button("Ana"):
-        S["sec"] = "Ana Sayfa"
-        st.rerun()
-    if g3.button("Ileri", disabled=S["gi"] >= len(S["gec"]) - 1):
-        S["gi"] += 1
-        S["sec"] = S["gec"][S["gi"]]
-        st.rerun()
+    st.markdown("## 🎓 Süper Hoca")
+    st.caption("calisma kocu")
     if AI:
-        efekt.durum("Yapay zeka hazir", "yesil")
+        st.success("Yapay zeka hazir")
     elif MODELLER:
-        efekt.durum("Model secilmedi", "sari")
+        st.warning("Model secilmedi")
     else:
-        efekt.durum("Ollama kapali", "kirmizi")
-    sayfa = st.radio("Menu", SAYFALAR, key="sec",
-                     format_func=lambda x: ADLAR.get(x, x))
-    if sayfa != S["gec"][S["gi"]]:
-        S["gec"] = (S["gec"][:S["gi"] + 1] + [sayfa])[-30:]
-        S["gi"] = len(S["gec"]) - 1
+        st.error("Ollama kapali")
+    st.divider()
+    st.radio("Menü", SAYFALAR, key="sec", format_func=lambda x: ADLAR.get(x, x))
 
+sayfa = st.session_state.sec
 plan = veri["plan"]
 bitti = len([1 for g in plan.values() if g["durum"]])
 tum = len(plan)
 yuzde = int(bitti * 100 / tum) if tum else 0
-efekt.baslik(ADLAR.get(sayfa, sayfa))
+st.header(ADLAR.get(sayfa, sayfa))
+
 C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
          cizgi=cizgi, sutun=sutun, G=G, ANA=ANA, ACIK=ACIK,
          PANEL=PANEL, PALET=PALET, SOZ=SOZ, DERS=DERS,
@@ -188,14 +154,10 @@ C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
          beyin=beyin, efekt=efekt, bitti=bitti, tum=tum,
          yuzde=yuzde, bos=bos, ACIK_MI=AI)
 
-if sayfa in ("Ana Sayfa", "Program", "Bugun", "Notlar",
-             "Net Takibi", "Pomodoro"):
+if sayfa in ("Ana Sayfa", "Program", "Bugun", "Notlar", "Net Takibi", "Pomodoro"):
     sayfa1.goster(sayfa, C)
-elif sayfa in ("Hocaya Sor", "Soru Uret", "Yapay Zeka",
-               "Gorunum", "Ayarlar"):
+elif sayfa in ("Hocaya Sor", "Soru Uret", "Yapay Zeka", "Performans", "Gorunum", "Ayarlar"):
     sayfa2.goster(sayfa, C)
-elif sayfa == "Hedefim":
-    pratik.sayfa_hedef(veri, kaydet, kart, G, beyin, ciz, ANA)
 elif sayfa == "Konular":
     kocluk.sayfa_konular(veri, kaydet, kart, G)
 elif sayfa == "Tekrar":

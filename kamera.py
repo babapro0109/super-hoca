@@ -1,138 +1,64 @@
 # -*- coding: utf-8 -*-
-import datetime
 import streamlit as st
-
-GORUNTU = {"qwen2.5vl:3b": "Hafif ve iyi - 8GB RAM (onerilen)",
-           "moondream": "En hafif - 4GB RAM",
-           "llava:7b": "Klasik secim - 8GB RAM",
-           "llama3.2-vision:11b": "En iyi ama agir - 16GB RAM"}
-
-KURAL = ("SADECE TURKCE CEVAP VER. Goruntudeki soruyu oku ve coz. "
-         "Once soruyu kisaca yaz, sonra ADIM ADIM cozumu anlat, "
-         "en sonda 'SONUC:' yazip net cevabi belirt.")
-
 
 def hazirla(v):
     v.setdefault("cozumler", [])
-    v.setdefault("goruntu_model", "qwen2.5vl:3b")
     return v
 
+def sayfa(veri, kaydet, kart, G, beyin, efekt):
+    st.caption("Fotoğraf yükle ya da çek, yapay zeka çözsün. Bilgisayarda kamera yoksa Dosya yükle seç.")
+    # Kamerayı sütun / form içine koymuyoruz, yoksa removeChild hatası veriyor
+    yontem = st.radio("Nasıl ekleyeceksin?", ["Dosya yükle", "Kamera ile çek"], horizontal=True, key="foto_yontem")
 
-def goruntu_modelleri(beyin):
-    liste = []
-    for m in beyin.modeller():
-        ad = m.lower()
-        for k in ["vl", "llava", "vision", "moondream", "minicpm"]:
-            if k in ad:
-                liste.append(m)
-                break
-    return liste
+    foto = None
+    if yontem == "Dosya yükle":
+        foto = st.file_uploader("Fotoğraf seç", type=["png", "jpg", "jpeg"], key="foto_dosya")
+    else:
+        foto = st.camera_input("Fotoğraf çek", key="foto_kamera_sabit")
 
-
-def coz(model, resim, ekstra=""):
-    try:
-        import ollama
-        istek = KURAL
-        if ekstra.strip():
-            istek += "\n\nOgrencinin notu: " + ekstra.strip()
-        for p in ollama.chat(model=model, stream=True,
-                             keep_alive="30m",
-                             messages=[{"role": "user",
-                                        "content": istek,
-                                        "images": [resim]}],
-                             options={"num_predict": 700,
-                                      "temperature": 0.3}):
-            yield p["message"]["content"]
-    except Exception as e:
-        yield "Sorun olustu: " + str(e)
-
-
-def sayfa(v, kaydet, kart, G, beyin, efekt):
-    modeller = goruntu_modelleri(beyin)
-
-    if not modeller:
-        st.warning("Goruntu okuyabilen model kurulu degil.")
-        st.divider()
-        st.subheader("Goruntu Modeli Indir")
-        sec = st.selectbox("Model", list(GORUNTU.keys()))
-        st.caption(GORUNTU[sec])
-        if st.button("Modeli Indir", type="primary", **G):
-            cb = st.progress(0.0)
-            yz = st.empty()
-            for d, o, mb in beyin.model_indir(sec):
-                cb.progress(o)
-                yz.caption(d + "  " + mb)
-            cb.progress(1.0)
-            v["goruntu_model"] = sec
-            kaydet(v, True)
-            st.cache_data.clear()
-            st.success(sec + " indirildi.")
-            st.balloons()
-            st.rerun()
+    if foto is None:
+        st.info("Önce fotoğraf ekle.")
         return
 
-    mv = modeller.index(v["goruntu_model"]) \
-        if v["goruntu_model"] in modeller else 0
-    model = st.selectbox("Goruntu modeli", modeller, index=mv)
-    if model != v["goruntu_model"]:
-        v["goruntu_model"] = model
-        kaydet(v, True)
+    st.image(foto, caption="Yüklenen fotoğraf", use_container_width=True)
 
-    kaynak = st.radio("Kaynak", ["Kamera", "Dosya"], horizontal=True,
-                      label_visibility="collapsed")
+    ek = st.text_input("Eklemek istediğin bir şey (isteğe bağlı)", key="foto_ek", placeholder="Örn: 2. soruyu çöz")
 
-    resim = None
-    if kaynak == "Kamera":
-        f = st.camera_input("Soruyu cek", label_visibility="collapsed")
-        if f:
-            resim = f.getvalue()
-    else:
-        f = st.file_uploader("Soru fotografi yukle",
-                             type=["png", "jpg", "jpeg", "webp"])
-        if f:
-            resim = f.getvalue()
-            st.image(resim, width=340)
+    if st.button("Soruyu Çöz", type="primary", key="foto_coz_btn", **G):
+        with st.spinner("Yapay zeka bakıyor..."):
+            try:
+                soru_metni = ek.strip() if ek.strip() else "Fotoğraftaki soruyu adım adım çöz."
+                # Vision model varsa resimle sor, yoksa yazıyla sor
+                cevap = None
+                if hasattr(beyin, "gorsel_coz"):
+                    from PIL import Image
+                    foto.seek(0)
+                    img = Image.open(foto)
+                    cevap = beyin.gorsel_coz(img, soru_metni)
+                elif hasattr(beyin, "resim_sor"):
+                    from PIL import Image
+                    foto.seek(0)
+                    img = Image.open(foto)
+                    cevap = beyin.resim_sor(img, soru_metni)
+                else:
+                    # Düz metin sorusu olarak sor
+                    if hasattr(beyin, "sor"):
+                        cevap = beyin.sor(soru_metni + " (Fotoğraf yüklendi, fotoğraftaki soru olarak düşün)", "ogretmen", 600)
+                    else:
+                        cevap = "Beyin hazır değil."
 
-    ek = st.text_input("Eklemek istedigin bir sey (istege bagli)")
+                st.divider()
+                st.markdown("### Cevap")
+                if hasattr(cevap, "__iter__") and not isinstance(cevap, str):
+                    st.write_stream(cevap)
+                else:
+                    st.write(cevap)
 
-    if resim and st.button("Soruyu Coz", type="primary", **G):
-        st.divider()
-        kutu = st.empty()
-        toplam = ""
-        for parca in coz(model, resim, ek):
-            toplam += parca
-            kutu.markdown(efekt.defter(toplam), unsafe_allow_html=True)
-        st.session_state.son_cozum = toplam
-
-    if st.session_state.get("son_cozum"):
-        c1, c2 = st.columns(2, gap="medium")
-        if c1.button("Cozumu Kaydet", **G):
-            z = datetime.datetime.now()
-            v["cozumler"].append({
-                "id": int(z.timestamp() * 1000),
-                "tarih": z.strftime("%d/%m/%Y %H:%M"),
-                "metin": st.session_state.son_cozum})
-            kaydet(v, True)
-            st.success("Kaydedildi.")
-            st.rerun()
-        if c2.button("Temizle", **G):
-            st.session_state.son_cozum = ""
-            st.rerun()
-
-    st.divider()
-    st.subheader("Kayitli Cozumler")
-    cz = v["cozumler"]
-    if not cz:
-        st.caption("Henuz kayitli cozum yok.")
-    else:
-        kart("Toplam Cozum", len(cz))
-        for x in cz[::-1][:15]:
-            ilk = x["metin"].strip().split("\n")[0][:60]
-            with st.expander(x["tarih"] + "   |   " + ilk):
-                st.markdown(efekt.defter(x["metin"]),
-                            unsafe_allow_html=True)
-                if st.button("Sil", key="cs" + str(x["id"]), **G):
-                    v["cozumler"] = [y for y in cz
-                                     if y["id"] != x["id"]]
-                    kaydet(v, True)
-                    st.rerun()
+                try:
+                    veri["cozumler"].append({"ek": soru_metni})
+                    kaydet(veri)
+                except Exception:
+                    pass
+            except Exception as e:
+                st.error(f"Çözülürken hata oldu: {e}")
+                st.caption("Bilgisayarda kamerayla değil, Dosya yükle ile dene.")
