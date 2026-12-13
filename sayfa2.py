@@ -3,6 +3,8 @@ import os, json, time, datetime, platform
 import streamlit as st
 from beyin import ONERILEN, HIZ
 import bellek, hiz
+import gemini
+
 MOD_BILGI = {
     "qwen2.5:1.5b": ("1 GB", "4 GB RAM", "Cok hizli", "Iyi"),
     "qwen2.5:3b": ("2 GB", "8 GB RAM", "Dengeli", "Cok iyi"),
@@ -25,6 +27,12 @@ ROL_ACK = {"koc": "Plan yapar, yonlendirir, kisa konusur",
            "motivator": "Sicak ve enerjik konusur, moral verir",
            "hata": "Yanlisin nedenini bulur, dogrusunu gosterir"}
 
+def _yazi_akisi(metin):
+    """Metni ekrana kelime kelime akıtarak yazar."""
+    for kelime in metin.split(" "):
+        yield kelime + " "
+        time.sleep(0.015)
+
 def goster(s, C):
     if s == "Hocaya Sor":
         _sohbet(C)
@@ -41,24 +49,44 @@ def goster(s, C):
 
 def _sohbet(C):
     v, by = C["veri"], C["beyin"]
-    if not C["AI"]:
-        st.warning("Yapay zeka hazir degil.")
+    gemini_var = gemini.gemini_hazir_mi()
+
+    if not C["AI"] and not gemini_var:
+        st.warning("Yapay zeka hazir degil. (Ollama ve Gemini anahtari bulunamadi)")
+    elif not C["AI"] and gemini_var:
+        st.caption("☁️ Bulut Yapay Zeka (Gemini Flash) devrede.")
+
     if "sohbet" not in st.session_state:
         st.session_state.sohbet = []
+
     for m in st.session_state.sohbet:
         with st.chat_message(m["r"]):
             st.markdown(m["t"])
+
     q = st.chat_input("Sorunu yaz...")
     if q:
         st.session_state.sohbet.append({"r": "user", "t": q})
         with st.chat_message("user"):
             st.markdown(q)
+
         with st.chat_message("assistant"):
-            c = st.write_stream(by.sohbet(q, v["sinav"]))
+            if C["AI"]:
+                c = st.write_stream(by.sohbet(q, v["sinav"]))
+            elif gemini_var:
+                with st.spinner("Süper Hoca düşünüyor..."):
+                    sistem = f"Sen Süper Hoca'sın. Öğrencinin hazırlandığı sınav: {v.get('sinav', 'Sınav')}. Samimi, öğretici, net ve motive edici yanıtlar veren bir sınav koçusun."
+                    yanit = gemini.gemini_sor(q, sistem)
+                    c = st.write_stream(_yazi_akisi(yanit))
+            else:
+                c = "Yapay zeka servisine bağlanılamadı."
+                st.error(c)
+
         st.session_state.sohbet.append({"r": "assistant", "t": c})
+
     if st.session_state.sohbet and st.button("Sohbeti Temizle"):
         st.session_state.sohbet = []
-        by.hafiza_temizle()
+        if C["AI"]:
+            by.hafiza_temizle()
         st.rerun()
 
 def _soru(C):
@@ -66,22 +94,35 @@ def _soru(C):
     kn = st.text_input("Hangi konudan", "Matematik - Problemler")
     ad = st.number_input("Kac soru", 1, 5, 3)
     zr = st.select_slider("Zorluk", ["Kolay", "Orta", "Zor"], "Orta")
+
     if st.button("Sorulari Uret", type="primary", **G):
-        st.write_stream(C["beyin"].soru_uret(v["sinav"], kn, ad,
-                                             zr.lower()))
+        if C["AI"]:
+            st.write_stream(C["beyin"].soru_uret(v["sinav"], kn, ad, zr.lower()))
+        elif gemini.gemini_hazir_mi():
+            with st.spinner("Sorular Süper Hoca tarafından üretiliyor..."):
+                prompt = f"Lütfen {v.get('sinav', 'Sınav')} için '{kn}' konusunda {ad} adet {zr} seviyesinde çoktan seçmeli soru hazırla. Her sorunun şıkları olsun ve en altta ayrıntılı çözümlü cevap anahtarı ekle."
+                yanit = gemini.gemini_sor(prompt, "Sen uzman bir soru yazarı ve sınav öğretmenisin.")
+                st.write_stream(_yazi_akisi(yanit))
+        else:
+            st.warning("Yapay zeka hazır değil.")
 
 def _ai(C):
     v, kart, G, by = C["veri"], C["kart"], C["G"], C["beyin"]
     ML = C["MODELLER"]
     b = by.ozet_bilgi()
+    gemini_var = gemini.gemini_hazir_mi()
+
     if b["calisiyor"] and b["hazir"]:
         st.success("Sistem calisiyor   -   " + b["model"] +
                    "   -   Ortalama " + str(b["ortalama"]) +
                    " saniye")
+    elif gemini_var:
+        st.info("☁️ Ollama kapalı ancak Gemini Bulut Yapay Zekası aktif ve hazır!")
     elif b["calisiyor"]:
         st.warning("Ollama calisiyor ama model secilmedi.")
     else:
         st.error("Ollama kapali. Durum sekmesine bak.")
+
     t1, t2, t3, t4 = st.tabs(["Durum", "Ayarlar", "Modeller",
                               "Test ve Deneme"])
     with t1:
@@ -90,8 +131,8 @@ def _ai(C):
             kart("Ollama", "Calisiyor" if b["calisiyor"] else "Kapali",
                  str(len(ML)) + " model kurulu")
         with b2:
-            kart("Aktif Model", b["model"],
-                 "Hazir" if b["hazir"] else "Kurulu degil")
+            kart("Aktif Model", b["model"] if b["calisiyor"] else "Gemini Flash",
+                 "Hazir" if (b["hazir"] or gemini_var) else "Kurulu degil")
         with c:
             kart("Cevap Modu", by.hiz,
                  "Uzunluk " + str(HIZ[by.hiz]["num_predict"]))
@@ -135,7 +176,7 @@ def _ai(C):
             st.write("5.  Durumu Yenile butonuna bas")
     with t2:
         if not C["AI"]:
-            st.info("Once Ollama kurulmali.")
+            st.info("Yerel model ayarlari icin Ollama gereklidir.")
         else:
             st.subheader("Aktif Model")
             sc = st.selectbox("Kurulu modeller", ML,
@@ -252,7 +293,12 @@ def _ai(C):
         if st.button("Testi Baslat", type="primary", **G):
             t = time.time()
             with st.spinner("Model yanit veriyor..."):
-                c = by.sor("Tek cumlede kendini tanit.", "koc", 60)
+                if C["AI"]:
+                    c = by.sor("Tek cumlede kendini tanit.", "koc", 60)
+                elif gemini_var:
+                    c = gemini.gemini_sor("Tek cumlede kendini tanit.", "Sen Süper Hoca sınav koçusun.")
+                else:
+                    c = "Yapay zeka kapali."
             sr = round(time.time() - t, 1)
             a, b2 = st.columns(2, gap="medium")
             with a:
@@ -263,7 +309,7 @@ def _ai(C):
                 elif sr < 15:
                     d_ = "Normal"
                 else:
-                    d_ = "Yavas - kucuk model dene"
+                    d_ = "Yavas"
                 kart("Degerlendirme", d_)
             st.info(c)
         st.divider()
@@ -275,7 +321,15 @@ def _ai(C):
                           height=80)
         uz = st.slider("Cevap uzunlugu", 100, 800, 400, step=50)
         if st.button("Gonder", type="primary", **G):
-            st.write_stream(by.akan(dn, rl, uz))
+            if C["AI"]:
+                st.write_stream(by.akan(dn, rl, uz))
+            elif gemini_var:
+                rol_aciklama = ROL_ACK.get(rl, "Uzman öğretmen")
+                with st.spinner("Cevap hazirlaniyor..."):
+                    yanit = gemini.gemini_sor(dn, f"Rolün: {ROL_AD.get(rl, 'Öğretmen')}. {rol_aciklama}. Yaklaşık {uz} kelime yanıt ver.")
+                    st.write_stream(_yazi_akisi(yanit))
+            else:
+                st.warning("Yapay zeka kapali.")
         st.divider()
         st.subheader("Bilgi Bankasi")
         st.caption("Yapay zekanin ezbere bildigi " +
