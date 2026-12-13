@@ -2,7 +2,7 @@ import json, datetime
 from pathlib import Path
 import streamlit as st
 import plotly.graph_objects as go
-import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera
+import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera, gemini
 from beyin import beyin
 import sayfa1, sayfa2
 
@@ -121,13 +121,13 @@ beyin.model = veri["model"]
 beyin.notlari_yukle(veri["notlar"])
 MODELLER = ml()
 
+# Gemini kontrolü (Doğrudan fonksiyondan)
 try:
-    from gemini import gemini as gemini_nesne
-    GEMINI_HAZIR = gemini_nesne.hazir_mi
+    GEMINI_HAZIR = gemini.gemini_hazir_mi()
 except Exception:
     GEMINI_HAZIR = False
 
-AI_OLLAMA = beyin.model in MODELLER
+AI_OLLAMA = bool(MODELLER and (beyin.model in MODELLER))
 AI = AI_OLLAMA or GEMINI_HAZIR
 
 BUGUN = datetime.date.today().strftime("%d/%m/%Y")
@@ -139,14 +139,14 @@ if "sec" not in st.session_state:
 with st.sidebar:
     st.markdown("## 🎓 Süper Hoca")
     st.caption("calisma kocu")
-    if AI_OLLAMA:
+    if GEMINI_HAZIR:
+        st.success("Yapay zeka hazir (Bulut)")
+    elif AI_OLLAMA:
         st.success("Yapay zeka hazir (Ollama)")
-    elif GEMINI_HAZIR:
-        st.success("Yapay zeka hazir (Gemini)")
     elif MODELLER:
         st.warning("Model secilmedi")
     else:
-        st.error("Ollama kapali")
+        st.info("Bulut modu aktif")
     st.divider()
     st.radio("Menü", SAYFALAR, key="sec", format_func=lambda x: ADLAR.get(x, x))
 
