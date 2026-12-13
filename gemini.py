@@ -37,7 +37,7 @@ def gemini_sor(soru,
     }
 
     try:
-        cevap = requests.post(url, json=veri, headers=baslik, timeout=35)
+        cevap = requests.post(url, json=veri, headers=baslik, timeout=50)
         if cevap.status_code == 200:
             sonuc = cevap.json()
             return sonuc["candidates"][0]["content"]["parts"][0]["text"]
@@ -79,7 +79,7 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
     }
 
     try:
-        cevap = requests.post(url, json=veri, headers=baslik, timeout=45)
+        cevap = requests.post(url, json=veri, headers=baslik, timeout=60)
         if cevap.status_code == 200:
             sonuc = cevap.json()
             return sonuc["candidates"][0]["content"]["parts"][0]["text"]
