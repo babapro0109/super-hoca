@@ -49,9 +49,10 @@ def goster(s, C):
 
 def _sohbet(C):
     v, by = C["veri"], C["beyin"]
-    gemini_var = gemini.gemini_hazir_mi()
+    gemini_var = C.get("GEMINI_HAZIR", gemini.gemini_hazir_mi())
+    ollama_var = C.get("AI_OLLAMA", False)
 
-    if not C["AI"] and not gemini_var:
+    if not ollama_var and not gemini_var:
         st.warning("Yapay zeka servisi şu an kullanılamıyor.")
 
     if "sohbet" not in st.session_state:
@@ -68,8 +69,10 @@ def _sohbet(C):
             st.markdown(q)
 
         with st.chat_message("assistant"):
-            if C["AI"]:
+            # ÖNCE OLLAMA GERÇEKTEN VAR MI KONTROL ET
+            if ollama_var:
                 c = st.write_stream(by.sohbet(q, v["sinav"]))
+            # OLLAMA YOKSA KESİNLİKLE GEMINI'YE GİT
             elif gemini_var:
                 with st.spinner("Süper Hoca düşünüyor..."):
                     sistem = f"Sen Süper Hoca'sın. Öğrencinin hazırlandığı sınav: {v.get('sinav', 'Sınav')}. Samimi, öğretici, net ve motive edici yanıtlar veren bir sınav koçusun."
@@ -83,7 +86,7 @@ def _sohbet(C):
 
     if st.session_state.sohbet and st.button("Sohbeti Temizle"):
         st.session_state.sohbet = []
-        if C["AI"]:
+        if ollama_var:
             by.hafiza_temizle()
         st.rerun()
 
@@ -92,11 +95,13 @@ def _soru(C):
     kn = st.text_input("Hangi konudan", "Matematik - Problemler")
     ad = st.number_input("Kac soru", 1, 5, 3)
     zr = st.select_slider("Zorluk", ["Kolay", "Orta", "Zor"], "Orta")
+    ollama_var = C.get("AI_OLLAMA", False)
+    gemini_var = C.get("GEMINI_HAZIR", gemini.gemini_hazir_mi())
 
     if st.button("Sorulari Uret", type="primary", **G):
-        if C["AI"]:
+        if ollama_var:
             st.write_stream(C["beyin"].soru_uret(v["sinav"], kn, ad, zr.lower()))
-        elif gemini.gemini_hazir_mi():
+        elif gemini_var:
             with st.spinner("Sorular Süper Hoca tarafından üretiliyor..."):
                 prompt = f"Lütfen {v.get('sinav', 'Sınav')} için '{kn}' konusunda {ad} adet {zr} seviyesinde çoktan seçmeli soru hazırla. Her sorunun şıkları olsun ve en altta ayrıntılı çözümlü cevap anahtarı ekle."
                 yanit = gemini.gemini_sor(prompt, "Sen uzman bir soru yazarı ve sınav öğretmenisin.")
@@ -108,9 +113,10 @@ def _ai(C):
     v, kart, G, by = C["veri"], C["kart"], C["G"], C["beyin"]
     ML = C["MODELLER"]
     b = by.ozet_bilgi()
-    gemini_var = gemini.gemini_hazir_mi()
+    ollama_var = C.get("AI_OLLAMA", False)
+    gemini_var = C.get("GEMINI_HAZIR", gemini.gemini_hazir_mi())
 
-    if b["calisiyor"] and b["hazir"]:
+    if ollama_var and b["hazir"]:
         st.success("Sistem calisiyor   -   " + b["model"] +
                    "   -   Ortalama " + str(b["ortalama"]) +
                    " saniye")
@@ -124,14 +130,14 @@ def _ai(C):
     with t1:
         a, b2, c = st.columns(3, gap="medium")
         with a:
-            if b["calisiyor"]:
+            if ollama_var:
                 kart("Motor", "Ollama (Yerel)", str(len(ML)) + " model kurulu")
             elif gemini_var:
                 kart("Motor", "Gemini Flash", "Bulut Yapay Zeka")
             else:
                 kart("Motor", "Kapali", "Servis yok")
         with b2:
-            aktif_m = b["model"] if b["calisiyor"] else ("Gemini Flash" if gemini_var else "Yok")
+            aktif_m = b["model"] if ollama_var else ("Gemini Flash" if gemini_var else "Yok")
             kart("Aktif Model", aktif_m, "Hazir" if (b["hazir"] or gemini_var) else "Secilmedi")
         with c:
             kart("Cevap Modu", by.hiz,
@@ -162,12 +168,12 @@ def _ai(C):
             st.rerun()
         if y2.button("Modeli Isit", type="primary", **G):
             with st.spinner("Model bellege yukleniyor..."):
-                if by.isit():
+                if ollama_var and by.isit():
                     st.success("Hazir. Artik cevaplar daha hizli.")
                 else:
                     st.info("Bulut modu aktifken isitmaya gerek yoktur, hazirdir.")
     with t2:
-        if not C["AI"]:
+        if not ollama_var:
             st.info("Bulut modu aktif. Yerel model degisiklikleri sadece kendi bilgisayarinizda Ollama acikken yapilabilir.")
         else:
             st.subheader("Aktif Model")
@@ -285,7 +291,7 @@ def _ai(C):
         if st.button("Testi Baslat", type="primary", **G):
             t = time.time()
             with st.spinner("Model yanit veriyor..."):
-                if C["AI"]:
+                if ollama_var:
                     c = by.sor("Tek cumlede kendini tanit.", "koc", 60)
                 elif gemini_var:
                     c = gemini.gemini_sor("Tek cumlede kendini tanit.", "Sen Süper Hoca sınav koçusun.")
@@ -313,7 +319,7 @@ def _ai(C):
                           height=80)
         uz = st.slider("Cevap uzunlugu", 100, 800, 400, step=50)
         if st.button("Gonder", type="primary", **G):
-            if C["AI"]:
+            if ollama_var:
                 st.write_stream(by.akan(dn, rl, uz))
             elif gemini_var:
                 rol_aciklama = ROL_ACK.get(rl, "Uzman öğretmen")

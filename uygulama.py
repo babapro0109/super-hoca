@@ -121,12 +121,12 @@ beyin.model = veri["model"]
 beyin.notlari_yukle(veri["notlar"])
 MODELLER = ml()
 
-# Gemini kontrolü (Doğrudan fonksiyondan)
 try:
     GEMINI_HAZIR = gemini.gemini_hazir_mi()
 except Exception:
     GEMINI_HAZIR = False
 
+# OLLAMA VE GEMINI AYRIMI
 AI_OLLAMA = bool(MODELLER and (beyin.model in MODELLER))
 AI = AI_OLLAMA or GEMINI_HAZIR
 
@@ -161,7 +161,8 @@ C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
          cizgi=cizgi, sutun=sutun, G=G, ANA=ANA, ACIK=ACIK,
          PANEL=PANEL, PALET=PALET, SOZ=SOZ, DERS=DERS,
          SINAVLAR=SINAVLAR, KATEGORI=KATEGORI, TEMA=TEMA,
-         BUGUN=BUGUN, KALAN=KALAN, AI=AI, MODELLER=MODELLER,
+         BUGUN=BUGUN, KALAN=KALAN, AI=AI, AI_OLLAMA=AI_OLLAMA,
+         GEMINI_HAZIR=GEMINI_HAZIR, MODELLER=MODELLER,
          beyin=beyin, efekt=efekt, bitti=bitti, tum=tum,
          yuzde=yuzde, bos=bos, ACIK_MI=AI)
 
