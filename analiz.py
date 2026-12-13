@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-import datetime
+import datetime, time
 import plotly.graph_objects as go
 import streamlit as st
 from kocluk import KONULAR
+import gemini
 
 SEBEP = ["Bilgi eksigi", "Dikkatsizlik", "Zaman yetmedi",
          "Soruyu yanlis anladim", "Islem hatasi", "Tahmin ettim"]
@@ -24,6 +25,33 @@ def _td(s):
         return datetime.datetime.strptime(s, "%Y-%m-%d").date()
     except Exception:
         return _bg()
+
+
+def _yazi_akisi(metin):
+    """Metni ekrana daktilo efektiyle akıtarak yazar."""
+    for kelime in metin.split(" "):
+        yield kelime + " "
+        time.sleep(0.015)
+
+
+def _ai_cevap(beyin, prompt, rol="analist", uzunluk=400):
+    """Ollama varsa Ollama'yı, yoksa Gemini Flash'ı kullanarak yanıt akışı döndürür."""
+    try:
+        if hasattr(beyin, "ozet_bilgi"):
+            b_info = beyin.ozet_bilgi()
+            if b_info.get("calisiyor") and b_info.get("hazir"):
+                return beyin.akan(prompt, rol, uzunluk)
+    except Exception:
+        pass
+
+    if gemini.gemini_hazir_mi():
+        sistem = "Sen Süper Hoca'sın. Uzman bir sınav koçu, eğitim analisti ve rehberlik öğretmenisin."
+        yanit = gemini.gemini_sor(prompt, sistem)
+        return _yazi_akisi(yanit)
+
+    def _bos():
+        yield "Yapay zeka servisine ulaşılamadı."
+    return _bos()
 
 
 def tekrar_senkron(v):
@@ -134,11 +162,12 @@ def sayfa_hata(v, kaydet, kart, G, ciz, beyin, renk, palet):
 
     st.divider()
     if st.button("AI Hatalarimi Analiz Etsin", type="primary", **G):
-        oz = ", ".join(x["ders"] + "/" + x["konu"] + " (" + x["sebep"] +
-                       ")" for x in h[-15:])
-        st.write_stream(beyin.akan(
-            v["sinav"] + " ogrencisinin hatalari: " + oz +
-            " Hangi konulara odaklanmali? 4 madde.", "analist", 350))
+        with st.spinner("Hatalar analiz ediliyor..."):
+            oz = ", ".join(x["ders"] + "/" + x["konu"] + " (" + x["sebep"] +
+                           ")" for x in h[-15:])
+            prompt = (v["sinav"] + " ogrencisinin hatalari: " + oz +
+                      " Hangi konulara odaklanmali? Ogrenciye moral vererek 4 maddede gelisim tavsiyesi yaz.")
+            st.write_stream(_ai_cevap(beyin, prompt, "analist", 350))
 
     st.divider()
     st.subheader("Hata Listesi")
@@ -153,10 +182,10 @@ def sayfa_hata(v, kaydet, kart, G, ciz, beyin, renk, palet):
             k = str(x["id"])
             c1, c2 = st.columns(2, gap="small")
             if c1.button("Bu konuyu anlat", key="ha" + k, **G):
-                st.write_stream(beyin.akan(
-                    v["sinav"] + " sinavinda " + x["konu"] +
-                    " konusunu kisaca anlat, 2 ipucu ver.",
-                    "ogretmen", 350))
+                with st.spinner("Konu özeti ve ipuçları hazırlanıyor..."):
+                    prompt = (v["sinav"] + " sinavinda " + x["konu"] +
+                              " konusunu kisaca anlat, 2 onemli puf noktasi ver.")
+                    st.write_stream(_ai_cevap(beyin, prompt, "ogretmen", 350))
             if c2.button("Sil", key="hs" + k, **G):
                 v["hatalar"] = [y for y in v["hatalar"]
                                 if y["id"] != x["id"]]
@@ -257,13 +286,14 @@ def sayfa_rapor(v, kart, G, ciz, beyin, renk):
 
     st.divider()
     if st.button("AI Haftalik Rapor Hazirlasin", type="primary", **G):
-        dn = v.get("denemeler", [])
-        sn = dn[-1]["toplam"] if dn else 0
-        bit = sum(len([1 for x in dd.values() if x == 2])
-                  for dd in v.get("konular", {}).values())
-        m = (v["sinav"] + " ogrencisi. Son 7 gun: " + str(o["soru"]) +
-             " soru, " + str(round(o["pomo"] / 60, 1)) + " saat, " +
-             str(o["gorev"]) + " gorev, " + str(o["hata"]) + " hata. "
-             "Bitirilen konu " + str(bit) + ". Son net " + str(sn) +
-             ". Bu haftayi degerlendir, 3 hedef ver.")
-        st.write_stream(beyin.akan(m, "analist", 400))
+        with st.spinner("Süper Hoca haftalık koçluk raporunu hazırlıyor..."):
+            dn = v.get("denemeler", [])
+            sn = dn[-1]["toplam"] if dn else 0
+            bit = sum(len([1 for x in dd.values() if x == 2])
+                      for dd in v.get("konular", {}).values())
+            m = (v["sinav"] + " ogrencisi. Son 7 gun: " + str(o["soru"]) +
+                 " soru, " + str(round(o["pomo"] / 60, 1)) + " saat, " +
+                 str(o["gorev"]) + " gorev, " + str(o["hata"]) + " hata. "
+                 "Bitirilen konu " + str(bit) + ". Son net " + str(sn) +
+                 ". Bu haftayi detaylica degerlendir, guclu/zayif yanlari soyle ve onumuzdeki hafta icin 3 net hedef ver.")
+            st.write_stream(_ai_cevap(beyin, m, "analist", 400))
