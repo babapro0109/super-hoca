@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-import datetime
+import datetime, time
 import plotly.graph_objects as go
 import streamlit as st
+import gemini
 
 TYT_K = {"Turkce": (40, 3.3), "Sosyal": (20, 3.4),
          "Matematik": (40, 3.3), "Fen": (20, 3.4)}
@@ -38,6 +39,33 @@ def hazirla(v):
 
 def _bg():
     return datetime.date.today().strftime("%d/%m/%Y")
+
+
+def _yazi_akisi(metin):
+    """Metni ekrana daktilo efektiyle akıtır."""
+    for kelime in metin.split(" "):
+        yield kelime + " "
+        time.sleep(0.015)
+
+
+def _ai_cevap(beyin, prompt, rol="analist", uzunluk=380):
+    """Ollama varsa Ollama'yı, yoksa Gemini Flash'ı kullanarak yanıt döndürür."""
+    try:
+        if hasattr(beyin, "ozet_bilgi"):
+            b_info = beyin.ozet_bilgi()
+            if b_info.get("calisiyor") and b_info.get("hazir"):
+                return beyin.akan(prompt, rol, uzunluk)
+    except Exception:
+        pass
+
+    if gemini.gemini_hazir_mi():
+        sistem = f"Sen Süper Hoca'sın. Uzman bir sınav koçu ve rehberlik danışmanısın. Rolün: {rol}. Öğrenciye samimi, motive edici ve yapıcı tavsiyeler ver."
+        yanit = gemini.gemini_sor(prompt, sistem)
+        return _yazi_akisi(yanit)
+
+    def _bos():
+        yield "Yapay zeka servisine ulaşılamadı."
+    return _bos()
 
 
 def tyt_puan(n):
@@ -136,11 +164,12 @@ def sayfa_puan(v, kaydet, kart, G, beyin):
 
     st.divider()
     if st.button("AI puanimi yorumlasin", type="primary", **G):
-        m = (v["sinav"] + " ogrencisi. TYT net " + str(tn) +
-             ", AYT net " + str(an) + ", alan " + alan + ", puan " +
-             str(yp) + ", siralama " + str(sr) +
-             ". Hangi derse yuklenmeli? 4 madde.")
-        st.write_stream(beyin.akan(m, "analist", 380))
+        with st.spinner("Puan ve sıralama analizi yapılıyor..."):
+            m = (v["sinav"] + " ogrencisi. TYT net " + str(tn) +
+                 ", AYT net " + str(an) + ", alan " + alan + ", puan " +
+                 str(yp) + ", siralama " + str(sr) +
+                 ". Bu netlere ve siralamaya gore hangi derse yuklenmeli? 4 maddede strateji yaz.")
+            st.write_stream(_ai_cevap(beyin, m, "analist", 380))
 
 
 def sayfa_durum(v, kaydet, kart, G, beyin, ciz, renk):
@@ -215,11 +244,12 @@ def sayfa_durum(v, kaydet, kart, G, beyin, ciz, renk):
 
     st.divider()
     if st.button("AI durumumu yorumlasin", type="primary", **G):
-        bs = sum(v.get("gunluk_soru", {}).get(bugun, {}).values())
-        m = ("Ogrencinin ortalama ruh hali " + str(om) + "/5, "
-             "ortalama uykusu " + str(ou) + " saat. Bugun " +
-             str(bs) + " soru cozdu. Degerlendir, 3 oneri ver.")
-        st.write_stream(beyin.akan(m, "motivator", 300))
+        with st.spinner("Süper Hoca gününü ve enerjini değerlendiriyor..."):
+            bs = sum(v.get("gunluk_soru", {}).get(bugun, {}).values())
+            m = ("Ogrencinin ortalama ruh hali " + str(om) + "/5, "
+                 "ortalama uykusu " + str(ou) + " saat. Bugun " +
+                 str(bs) + " soru cozdu. Bu ogrenciye sicak, icten bir koctuk tavsiyesi ver ve 3 pratik oneri sun.")
+            st.write_stream(_ai_cevap(beyin, m, "motivator", 300))
 
     with st.expander("Gecmis Kayitlar"):
         sat = []
