@@ -27,12 +27,6 @@ ROL_ACK = {"koc": "Plan yapar, yonlendirir, kisa konusur",
            "motivator": "Sicak ve enerjik konusur, moral verir",
            "hata": "Yanlisin nedenini bulur, dogrusunu gosterir"}
 
-def _yazi_akisi(metin):
-    """Metni ekrana kelime kelime akıtarak yazar."""
-    for kelime in metin.split(" "):
-        yield kelime + " "
-        time.sleep(0.015)
-
 def goster(s, C):
     if s == "Hocaya Sor":
         _sohbet(C)
@@ -69,15 +63,12 @@ def _sohbet(C):
             st.markdown(q)
 
         with st.chat_message("assistant"):
-            # ÖNCE OLLAMA GERÇEKTEN VAR MI KONTROL ET
             if ollama_var:
                 c = st.write_stream(by.sohbet(q, v["sinav"]))
-            # OLLAMA YOKSA KESİNLİKLE GEMINI'YE GİT
             elif gemini_var:
-                with st.spinner("Süper Hoca düşünüyor..."):
-                    sistem = f"Sen Süper Hoca'sın. Öğrencinin hazırlandığı sınav: {v.get('sinav', 'Sınav')}. Samimi, öğretici, net ve motive edici yanıtlar veren bir sınav koçusun."
-                    yanit = gemini.gemini_sor(q, sistem)
-                    c = st.write_stream(_yazi_akisi(yanit))
+                sistem = f"Sen Süper Hoca'sın. Öğrencinin hazırlandığı sınav: {v.get('sinav', 'Sınav')}. Samimi, öğretici, doğrudan ve motive edici yanıt veren bir sınav koçusun."
+                # 1. saniyeden itibaren kelimeleri canlı akıtır!
+                c = st.write_stream(gemini.gemini_sor_akis(q, sistem))
             else:
                 c = "Yapay zeka servisine bağlanılamadı."
                 st.error(c)
@@ -102,10 +93,8 @@ def _soru(C):
         if ollama_var:
             st.write_stream(C["beyin"].soru_uret(v["sinav"], kn, ad, zr.lower()))
         elif gemini_var:
-            with st.spinner("Sorular Süper Hoca tarafından üretiliyor..."):
-                prompt = f"Lütfen {v.get('sinav', 'Sınav')} için '{kn}' konusunda {ad} adet {zr} seviyesinde çoktan seçmeli soru hazırla. Her sorunun şıkları olsun ve en altta ayrıntılı çözümlü cevap anahtarı ekle."
-                yanit = gemini.gemini_sor(prompt, "Sen uzman bir soru yazarı ve sınav öğretmenisin.")
-                st.write_stream(_yazi_akisi(yanit))
+            prompt = f"Lütfen {v.get('sinav', 'Sınav')} için '{kn}' konusunda {ad} adet {zr} seviyesinde çoktan seçmeli soru hazırla. Her sorunun şıkları olsun ve en altta ayrıntılı çözümlü cevap anahtarı ekle."
+            st.write_stream(gemini.gemini_sor_akis(prompt, "Sen uzman bir soru yazarı ve sınav öğretmenisin."))
         else:
             st.warning("Yapay zeka hazır değil.")
 
@@ -121,7 +110,7 @@ def _ai(C):
                    "   -   Ortalama " + str(b["ortalama"]) +
                    " saniye")
     elif gemini_var:
-        st.success("☁️ Bulut Yapay Zeka (Gemini Flash) aktif ve hazır.")
+        st.success("☁️ Bulut Yapay Zeka (Gemini Flash Hızlı Mod) aktif ve hazır.")
     else:
         st.warning("Yapay zeka sistemi hazırlanıyor...")
 
@@ -133,7 +122,7 @@ def _ai(C):
             if ollama_var:
                 kart("Motor", "Ollama (Yerel)", str(len(ML)) + " model kurulu")
             elif gemini_var:
-                kart("Motor", "Gemini Flash", "Bulut Yapay Zeka")
+                kart("Motor", "Gemini Flash (Hızlı)", "Bulut Canlı Akış")
             else:
                 kart("Motor", "Kapali", "Servis yok")
         with b2:
@@ -302,9 +291,9 @@ def _ai(C):
             with a:
                 kart("Cevap Suresi", str(sr) + " saniye")
             with b2:
-                if sr < 5:
+                if sr < 3:
                     d_ = "Cok hizli"
-                elif sr < 15:
+                elif sr < 8:
                     d_ = "Normal"
                 else:
                     d_ = "Yavas"
@@ -323,9 +312,8 @@ def _ai(C):
                 st.write_stream(by.akan(dn, rl, uz))
             elif gemini_var:
                 rol_aciklama = ROL_ACK.get(rl, "Uzman öğretmen")
-                with st.spinner("Cevap hazirlaniyor..."):
-                    yanit = gemini.gemini_sor(dn, f"Rolün: {ROL_AD.get(rl, 'Öğretmen')}. {rol_aciklama}. Yaklaşık {uz} kelime yanıt ver.")
-                    st.write_stream(_yazi_akisi(yanit))
+                sistem = f"Rolün: {ROL_AD.get(rl, 'Öğretmen')}. {rol_aciklama}. Yaklaşık {uz} kelime yanıt ver."
+                st.write_stream(gemini.gemini_sor_akis(dn, sistem))
             else:
                 st.warning("Yapay zeka kapali.")
         st.divider()

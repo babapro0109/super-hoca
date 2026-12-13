@@ -1,8 +1,11 @@
 import os
-import time
+import json
 import base64
 import requests
 import streamlit as st
+
+# Sürekli yeni bağlantı kurup vakit kaybetmemek için oturum havuzu
+oturum = requests.Session()
 
 
 def api_anahtari_al():
@@ -20,104 +23,99 @@ def gemini_hazir_mi():
     return bool(api_anahtari_al())
 
 
-def _guvenli_istek_at(url, veri, baslik, timeout=40, max_deneme=3):
-    """Google sunucusu 503 (yoğunluk) verirse arkada otomatik olarak tekrar dener."""
-    son_cevap = None
-    for deneme in range(max_deneme):
-        try:
-            cevap = requests.post(url, json=veri, headers=baslik, timeout=timeout)
-            if cevap.status_code == 200:
-                return cevap
-            # 503 (Sunucu Yoğun) veya 429 (Hız sınırı) durumunda 2 saniye bekle ve tekrar dene
-            elif cevap.status_code in (503, 429):
-                time.sleep(2)
-                son_cevap = cevap
-                continue
-            else:
-                return cevap
-        except requests.exceptions.Timeout:
-            if deneme < max_deneme - 1:
-                time.sleep(1.5)
-                continue
-            raise
-    return son_cevap
-
-
-def gemini_sor(soru,
-               sistem_mesaji="Sen Süper Hoca'sın. Sınavlara hazırlanan öğrencilere samimi, motive edici ve net yanıtlar veren bir öğretmensin."):
-    """Gemini API kullanarak yazılı soruya yanıt üretir."""
+def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve motive edici bir sınav koçusun."):
+    """
+    CANLI AKIŞ (STREAMING):
+    Yapay zekanın ürettiği kelimeleri beklemeden 1. saniyeden itibaren ekrana canlı akıtır.
+    """
     api_key = api_anahtari_al()
     if not api_key:
-        return "Gemini API anahtarı bulunamadı. Lütfen Streamlit Secrets ayarını kontrol edin."
+        yield "Gemini API anahtarı bulunamadı."
+        return
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:streamGenerateContent?alt=sse&key={api_key}"
     baslik = {"Content-Type": "application/json"}
 
     tam_mesaj = f"{sistem_mesaji}\n\nÖğrencinin Sorusu: {soru}"
     veri = {
-        "contents": [
-            {"parts": [{"text": tam_mesaj}]}
-        ]
+        "contents": [{"parts": [{"text": tam_mesaj}]}],
+        "generationConfig": {
+            "maxOutputTokens": 650,
+            "temperature": 0.7
+        }
     }
 
     try:
-        cevap = _guvenli_istek_at(url, veri, baslik, timeout=45, max_deneme=3)
-        if cevap and cevap.status_code == 200:
-            sonuc = cevap.json()
-            return sonuc["candidates"][0]["content"]["parts"][0]["text"]
-        elif cevap and cevap.status_code == 503:
-            return "Google sunucularında anlık küresel bir yoğunluk var. Lütfen 3-5 saniye sonra tekrar deneyin."
-        else:
-            hata_kod = cevap.status_code if cevap else "Bilinmiyor"
-            hata_metin = cevap.text if cevap else "Cevap yok"
-            return f"Gemini Hatası ({hata_kod}): {hata_metin}"
-    except requests.exceptions.Timeout:
-        return "Yapay zeka yanıt verirken zaman aşımına uğradı. Lütfen tekrar deneyin."
+        cevap = oturum.post(url, json=veri, headers=baslik, stream=True, timeout=30)
+        if cevap.status_code != 200:
+            yield f"Bağlantı hatası ({cevap.status_code}). Lütfen tekrar deneyin."
+            return
+
+        for satir in cevap.iter_lines():
+            if satir:
+                satir_str = satir.decode("utf-8")
+                if satir_str.startswith("data: "):
+                    try:
+                        parca = json.loads(satir_str[6:])
+                        metin = parca["candidates"][0]["content"]["parts"][0]["text"]
+                        yield metin
+                    except Exception:
+                        continue
     except Exception as e:
-        return f"Bağlantı hatası: {e}"
+        yield f"Yapay zeka akışında gecikme oldu: {e}"
 
 
-def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.",
-                      sistem_mesaji="Sen Süper Hoca'sın. Fotoğraftaki soruyu adım adım, net ve anlaşılır şekilde çözen uzman bir öğretmensin."):
-    """Gemini Flash Vision kullanarak fotoğraftaki soruyu okur ve çözer."""
+def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
+    """Quiz gibi tek parça metin gereken yerler için hızlı yanıt fonksiyonu."""
     api_key = api_anahtari_al()
     if not api_key:
         return "Gemini API anahtarı bulunamadı."
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={api_key}"
+    baslik = {"Content-Type": "application/json"}
+    tam_mesaj = f"{sistem_mesaji}\n\n{soru}"
+    veri = {
+        "contents": [{"parts": [{"text": tam_mesaj}]}],
+        "generationConfig": {"maxOutputTokens": 700, "temperature": 0.7}
+    }
+
+    try:
+        cevap = oturum.post(url, json=veri, headers=baslik, timeout=30)
+        if cevap.status_code == 200:
+            return cevap.json()["candidates"][0]["content"]["parts"][0]["text"]
+        return f"Hata ({cevap.status_code})"
+    except Exception:
+        return "Bağlantı zaman aşımına uğradı."
+
+
+def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.",
+                      sistem_mesaji="Sen Süper Hoca'sın."):
+    """Fotoğraf çözümünü optimize edilmiş hızla yapar."""
+    api_key = api_anahtari_al()
+    if not api_key:
+        return "API anahtarı bulunamadı."
 
     b64_data = base64.b64encode(resim_bytes).decode("utf-8")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={api_key}"
     baslik = {"Content-Type": "application/json"}
 
-    tam_mesaj = f"{sistem_mesaji}\n\nÖğrencinin Talebi: {soru}\nLütfen fotoğraftaki soruyu dikkatle oku, şıkları incele, çözüm adımlarını detaylıca yaz ve doğru şıkkı belirt."
-
+    tam_mesaj = f"{sistem_mesaji}\n\n{soru}"
     veri = {
         "contents": [
             {
                 "parts": [
                     {"text": tam_mesaj},
-                    {
-                        "inlineData": {
-                            "mimeType": mime_type,
-                            "data": b64_data
-                        }
-                    }
+                    {"inlineData": {"mimeType": mime_type, "data": b64_data}}
                 ]
             }
-        ]
+        ],
+        "generationConfig": {"maxOutputTokens": 800, "temperature": 0.4}
     }
 
     try:
-        cevap = _guvenli_istek_at(url, veri, baslik, timeout=50, max_deneme=3)
-        if cevap and cevap.status_code == 200:
-            sonuc = cevap.json()
-            return sonuc["candidates"][0]["content"]["parts"][0]["text"]
-        elif cevap and cevap.status_code == 503:
-            return "Google görsel sunucularında anlık küresel bir yoğunluk var. Lütfen birkaç saniye sonra tekrar deneyin."
-        else:
-            hata_kod = cevap.status_code if cevap else "Bilinmiyor"
-            hata_metin = cevap.text if cevap else "Cevap yok"
-            return f"Gemini Hatası ({hata_kod}): {hata_metin}"
-    except requests.exceptions.Timeout:
-        return "Fotoğraf analiz edilirken zaman aşımına uğradı. Lütfen tekrar deneyin."
+        cevap = oturum.post(url, json=veri, headers=baslik, timeout=40)
+        if cevap.status_code == 200:
+            return cevap.json()["candidates"][0]["content"]["parts"][0]["text"]
+        return f"Görsel analiz hatası ({cevap.status_code})"
     except Exception as e:
-        return f"Görsel analiz hatası: {e}"
+        return f"Bağlantı hatası: {e}"
