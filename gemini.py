@@ -1,4 +1,5 @@
 import os
+import time
 import base64
 import requests
 import streamlit as st
@@ -19,6 +20,29 @@ def gemini_hazir_mi():
     return bool(api_anahtari_al())
 
 
+def _guvenli_istek_at(url, veri, baslik, timeout=40, max_deneme=3):
+    """Google sunucusu 503 (yoğunluk) verirse arkada otomatik olarak tekrar dener."""
+    son_cevap = None
+    for deneme in range(max_deneme):
+        try:
+            cevap = requests.post(url, json=veri, headers=baslik, timeout=timeout)
+            if cevap.status_code == 200:
+                return cevap
+            # 503 (Sunucu Yoğun) veya 429 (Hız sınırı) durumunda 2 saniye bekle ve tekrar dene
+            elif cevap.status_code in (503, 429):
+                time.sleep(2)
+                son_cevap = cevap
+                continue
+            else:
+                return cevap
+        except requests.exceptions.Timeout:
+            if deneme < max_deneme - 1:
+                time.sleep(1.5)
+                continue
+            raise
+    return son_cevap
+
+
 def gemini_sor(soru,
                sistem_mesaji="Sen Süper Hoca'sın. Sınavlara hazırlanan öğrencilere samimi, motive edici ve net yanıtlar veren bir öğretmensin."):
     """Gemini API kullanarak yazılı soruya yanıt üretir."""
@@ -37,12 +61,16 @@ def gemini_sor(soru,
     }
 
     try:
-        cevap = requests.post(url, json=veri, headers=baslik, timeout=50)
-        if cevap.status_code == 200:
+        cevap = _guvenli_istek_at(url, veri, baslik, timeout=45, max_deneme=3)
+        if cevap and cevap.status_code == 200:
             sonuc = cevap.json()
             return sonuc["candidates"][0]["content"]["parts"][0]["text"]
+        elif cevap and cevap.status_code == 503:
+            return "Google sunucularında anlık küresel bir yoğunluk var. Lütfen 3-5 saniye sonra tekrar deneyin."
         else:
-            return f"Gemini Hatası ({cevap.status_code}): {cevap.text}"
+            hata_kod = cevap.status_code if cevap else "Bilinmiyor"
+            hata_metin = cevap.text if cevap else "Cevap yok"
+            return f"Gemini Hatası ({hata_kod}): {hata_metin}"
     except requests.exceptions.Timeout:
         return "Yapay zeka yanıt verirken zaman aşımına uğradı. Lütfen tekrar deneyin."
     except Exception as e:
@@ -79,12 +107,16 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
     }
 
     try:
-        cevap = requests.post(url, json=veri, headers=baslik, timeout=60)
-        if cevap.status_code == 200:
+        cevap = _guvenli_istek_at(url, veri, baslik, timeout=50, max_deneme=3)
+        if cevap and cevap.status_code == 200:
             sonuc = cevap.json()
             return sonuc["candidates"][0]["content"]["parts"][0]["text"]
+        elif cevap and cevap.status_code == 503:
+            return "Google görsel sunucularında anlık küresel bir yoğunluk var. Lütfen birkaç saniye sonra tekrar deneyin."
         else:
-            return f"Gemini Hatası ({cevap.status_code}): {cevap.text}"
+            hata_kod = cevap.status_code if cevap else "Bilinmiyor"
+            hata_metin = cevap.text if cevap else "Cevap yok"
+            return f"Gemini Hatası ({hata_kod}): {hata_metin}"
     except requests.exceptions.Timeout:
         return "Fotoğraf analiz edilirken zaman aşımına uğradı. Lütfen tekrar deneyin."
     except Exception as e:
