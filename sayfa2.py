@@ -52,9 +52,7 @@ def _sohbet(C):
     gemini_var = gemini.gemini_hazir_mi()
 
     if not C["AI"] and not gemini_var:
-        st.warning("Yapay zeka hazir degil. (Ollama ve Gemini anahtari bulunamadi)")
-    elif not C["AI"] and gemini_var:
-        st.caption("☁️ Bulut Yapay Zeka (Gemini Flash) devrede.")
+        st.warning("Yapay zeka servisi şu an kullanılamıyor.")
 
     if "sohbet" not in st.session_state:
         st.session_state.sohbet = []
@@ -117,22 +115,24 @@ def _ai(C):
                    "   -   Ortalama " + str(b["ortalama"]) +
                    " saniye")
     elif gemini_var:
-        st.info("☁️ Ollama kapalı ancak Gemini Bulut Yapay Zekası aktif ve hazır!")
-    elif b["calisiyor"]:
-        st.warning("Ollama calisiyor ama model secilmedi.")
+        st.success("☁️ Bulut Yapay Zeka (Gemini Flash) aktif ve hazır.")
     else:
-        st.error("Ollama kapali. Durum sekmesine bak.")
+        st.warning("Yapay zeka sistemi hazırlanıyor...")
 
     t1, t2, t3, t4 = st.tabs(["Durum", "Ayarlar", "Modeller",
                               "Test ve Deneme"])
     with t1:
         a, b2, c = st.columns(3, gap="medium")
         with a:
-            kart("Ollama", "Calisiyor" if b["calisiyor"] else "Kapali",
-                 str(len(ML)) + " model kurulu")
+            if b["calisiyor"]:
+                kart("Motor", "Ollama (Yerel)", str(len(ML)) + " model kurulu")
+            elif gemini_var:
+                kart("Motor", "Gemini Flash", "Bulut Yapay Zeka")
+            else:
+                kart("Motor", "Kapali", "Servis yok")
         with b2:
-            kart("Aktif Model", b["model"] if b["calisiyor"] else "Gemini Flash",
-                 "Hazir" if (b["hazir"] or gemini_var) else "Kurulu degil")
+            aktif_m = b["model"] if b["calisiyor"] else ("Gemini Flash" if gemini_var else "Yok")
+            kart("Aktif Model", aktif_m, "Hazir" if (b["hazir"] or gemini_var) else "Secilmedi")
         with c:
             kart("Cevap Modu", by.hiz,
                  "Uzunluk " + str(HIZ[by.hiz]["num_predict"]))
@@ -165,18 +165,10 @@ def _ai(C):
                 if by.isit():
                     st.success("Hazir. Artik cevaplar daha hizli.")
                 else:
-                    st.error("Isitilamadi.")
-        if not C["AI"]:
-            st.divider()
-            st.subheader("Ollama Kurulumu")
-            st.write("1.  ollama.com/download adresine git")
-            st.write("2.  Windows icin indir ve kur")
-            st.write("3.  Bilgisayari yeniden baslat")
-            st.write("4.  Sag altta deve simgesini gor")
-            st.write("5.  Durumu Yenile butonuna bas")
+                    st.info("Bulut modu aktifken isitmaya gerek yoktur, hazirdir.")
     with t2:
         if not C["AI"]:
-            st.info("Yerel model ayarlari icin Ollama gereklidir.")
+            st.info("Bulut modu aktif. Yerel model degisiklikleri sadece kendi bilgisayarinizda Ollama acikken yapilabilir.")
         else:
             st.subheader("Aktif Model")
             sc = st.selectbox("Kurulu modeller", ML,
