@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-import re, random, datetime
+import re, random, datetime, time
 import plotly.graph_objects as go
 import streamlit as st
 from kocluk import KONULAR
+import gemini
 
 HEDEFLER = {"Tip": 500, "Dis Hekimligi": 480, "Hukuk": 460,
             "Bilgisayar Muh": 450, "Elektrik Muh": 430,
@@ -21,6 +22,50 @@ def hazirla(v):
 
 def _bg():
     return datetime.date.today().strftime("%d/%m/%Y")
+
+
+def _yazi_akisi(metin):
+    """Metni ekrana daktilo efektiyle akıtır."""
+    for kelime in metin.split(" "):
+        yield kelime + " "
+        time.sleep(0.015)
+
+
+def _ai_sor(beyin, prompt, rol="ogretmen", uzunluk=400):
+    """Düz metin yanıtı almak için (Quiz soruları ve kartlar üretirken kullanılır)."""
+    try:
+        if hasattr(beyin, "ozet_bilgi"):
+            b_info = beyin.ozet_bilgi()
+            if b_info.get("calisiyor") and b_info.get("hazir"):
+                return beyin.sor(prompt, rol, uzunluk)
+    except Exception:
+        pass
+
+    if gemini.gemini_hazir_mi():
+        sistem = f"Sen Süper Hoca'sın. Uzman bir {rol}sin. Sorulan sınav içeriğini hatasız ve kurallara tam uyarak hazırla."
+        return gemini.gemini_sor(prompt, sistem)
+    return ""
+
+
+def _ai_cevap(beyin, prompt, rol="ogretmen", uzunluk=400):
+    """Ekrana akış (stream) olarak yazdırmak için kullanılır."""
+    try:
+        if hasattr(beyin, "ozet_bilgi"):
+            b_info = beyin.ozet_bilgi()
+            if b_info.get("calisiyor") and b_info.get("hazir"):
+                return beyin.akan(prompt, rol, uzunluk)
+    except Exception:
+        pass
+
+    if gemini.gemini_hazir_mi():
+        sistem = f"Sen Süper Hoca'sın. Uzman bir {rol}sin."
+        yanit = gemini.gemini_sor(prompt, sistem)
+        return _yazi_akisi(yanit)
+
+    def _bos():
+        yield "Yapay zeka servisine ulaşılamadı."
+
+    return _bos()
 
 
 def soru_ayikla(metin):
@@ -74,16 +119,18 @@ def sayfa_quiz(v, kaydet, kart, G, beyin, ciz, renk):
         zr = st.select_slider("Zorluk", ["Kolay", "Orta", "Zor"], "Orta")
 
         if st.button("Quiz Baslat", type="primary", **G):
-            with st.spinner("Sorular hazirlaniyor..."):
-                m = beyin.sor(
-                    v["sinav"] + " seviyesinde " + k + " konusundan " +
-                    str(ad) + " adet " + zr.lower() + " coktan secmeli "
-                    "soru yaz. Her soru numarali olsun. En altta "
-                    "CEVAP ANAHTARI basligi altinda 1) A 2) C "
-                    "seklinde cevaplari ver.", "soru", ad * 180)
+            with st.spinner("Sorular Süper Hoca tarafından hazırlanıyor..."):
+                prompt = (
+                        v["sinav"] + " seviyesinde " + k + " konusundan " +
+                        str(ad) + " adet " + zr.lower() + " çoktan seçmeli soru yaz. "
+                                                          "Her sorunun A, B, C, D, E şıkları olsun. "
+                                                          "En altta mutlaka 'CEVAP ANAHTARI' başlığı altında 1) A 2) C şeklinde cevapları ver."
+                )
+                m = _ai_sor(beyin, prompt, "soru", ad * 180)
+
             s = soru_ayikla(m)
             if len(s) < 2:
-                st.error("Sorular duzgun olusmadi, tekrar dene.")
+                st.error("Sorular düzgün oluşturulamadı, lütfen tekrar deneyin.")
             else:
                 st.session_state.quiz = {"konu": k, "ders": d,
                                          "sorular": s}
@@ -158,9 +205,10 @@ def sayfa_quiz(v, kaydet, kart, G, beyin, ciz, renk):
             st.session_state.quiz = None
             st.rerun()
         if c2.button("Bu konuyu anlat", **G):
-            st.write_stream(beyin.akan(
-                v["sinav"] + " sinavinda " + q["konu"] +
-                " konusunu anlat, 3 ipucu ver.", "ogretmen", 350))
+            with st.spinner("Konu anlatımı hazırlanıyor..."):
+                prompt = (v["sinav"] + " sinavinda " + q["konu"] +
+                          " konusunu anlat, 3 onemli ipucu ver.")
+                st.write_stream(_ai_cevap(beyin, prompt, "ogretmen", 350))
 
 
 def sayfa_kart(v, kaydet, kart, G, beyin):
@@ -190,11 +238,11 @@ def sayfa_kart(v, kaydet, kart, G, beyin):
         kl = KONULAR.get(v["sinav"], {}).get(kd, ["Genel"])
         kk = b.selectbox("Konu", kl, key="akk")
         if st.button("5 Kart Uret", **G):
-            with st.spinner("Kartlar hazirlaniyor..."):
-                m = beyin.sor(v["sinav"] + " icin " + kk +
-                              " konusundan 5 ezber karti yaz. "
-                              "Her satir: soru = cevap.",
-                              "ogretmen", 350)
+            with st.spinner("Çalışma kartları Süper Hoca tarafından hazırlanıyor..."):
+                prompt = (v["sinav"] + " icin " + kk +
+                          " konusundan 5 ezber karti yaz. "
+                          "Her satir mutlaka 'soru = cevap' formatinda olsun.")
+                m = _ai_sor(beyin, prompt, "ogretmen", 350)
             n = 0
             for s in m.split("\n"):
                 if "=" in s and len(s) > 8:
@@ -317,7 +365,7 @@ def sayfa_hedef(v, kaydet, kart, G, beyin, ciz, renk):
         if hn:
             k = round(hn - son, 2)
             kart("Son Net", son, ("Hedefe " + str(k))
-                 if k > 0 else "Hedefi gectin")
+            if k > 0 else "Hedefi gectin")
         else:
             kart("Son Net", son, "Hedef net girilmedi")
 
@@ -341,11 +389,12 @@ def sayfa_hedef(v, kaydet, kart, G, beyin, ciz, renk):
 
     st.divider()
     if st.button("AI Hedef Analizi Yapsin", type="primary", **G):
-        bit = sum(len([1 for x in d.values() if x == 2])
-                  for d in v.get("konular", {}).values())
-        m = (v["sinav"] + " ogrencisi " +
-             (v["hedef_bolum"] or "bir bolum") + " hedefliyor. "
-             "Hedef puan " + str(pn) + ". Son net " + str(son) +
-             ". Bitirilen konu " + str(bit) +
-             ". Durumu degerlendir, 4 somut adim yaz.")
-        st.write_stream(beyin.akan(m, "analist", 400))
+        with st.spinner("Hedef analizi yapılıyor..."):
+            bit = sum(len([1 for x in d.values() if x == 2])
+                      for d in v.get("konular", {}).values())
+            m = (v["sinav"] + " ogrencisi " +
+                 (v["hedef_bolum"] or "bir bolum") + " hedefliyor. "
+                                                     "Hedef puan " + str(pn) + ". Son net " + str(son) +
+                 ". Bitirilen konu " + str(bit) +
+                 ". Durumu ayrintili degerlendir, ogrenciye moral ver ve 4 somut adim yaz.")
+            st.write_stream(_ai_cevap(beyin, m, "analist", 400))
