@@ -9,10 +9,10 @@ import sayfa1, sayfa2
 st.set_page_config(page_title="Süper Hoca AI", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --- ULTRA FÜTÜRİSTİK SİBER KOKPİT EFEKT MOTORU ---
+# --- ULTRA SİBER KOKPİT & HOLOGRAFİK MENÜ MOTORU ---
 SİBER_EFEKT_CSS = """
 <style>
-/* 1. DİJİTAL SİBER IZGARA (CYBER GRID BACKGROUND) */
+/* 1. SİBER KOORDİNAT ARKA PLANI */
 .stApp {
     background-color: #060913 !important;
     background-image: 
@@ -26,7 +26,7 @@ SİBER_EFEKT_CSS = """
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
-/* 2. MENÜ AÇMA DÜĞMESİ (KORUMALI VE NEON PARILTI) */
+/* 2. MENÜ AÇMA / KAPAMA BUTONU */
 header[data-testid="stHeader"] {
     background: transparent !important;
 }
@@ -38,7 +38,7 @@ header[data-testid="stHeader"] {
     border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
 
-/* 3. SOL SİBER KOKPİT MENÜSÜ */
+/* 3. SOL MENÜ SİBER PANELİ */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, rgba(8, 13, 26, 0.96) 0%, rgba(5, 8, 16, 0.98) 100%) !important;
     border-right: 1px solid rgba(59, 130, 246, 0.3) !important;
@@ -46,7 +46,7 @@ header[data-testid="stHeader"] {
     backdrop-filter: blur(16px) !important;
 }
 
-/* 4. CANLI RADAR NABIZ EFEKTİ */
+/* 4. CANLI RADAR VE EKOLAYZER */
 @keyframes cyber-pulse {
     0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
     70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
@@ -61,8 +61,6 @@ header[data-testid="stHeader"] {
     margin-right: 8px;
     animation: cyber-pulse 1.6s infinite;
 }
-
-/* 5. CANLI YAPAY ZEKA SES DALGASI / EKOLAYZER (EQUALIZER) */
 @keyframes eq-dance {
     0%, 100% { height: 4px; }
     50% { height: 18px; }
@@ -84,7 +82,71 @@ header[data-testid="stHeader"] {
 .eq-bar:nth-child(3) { animation-delay: 0.4s; }
 .eq-bar:nth-child(4) { animation-delay: 0.1s; }
 
-/* 6. HOLOGRAM VE KAYAN IŞIK EFEKTLİ KARTLAR (.kart) */
+/* 5. =================== HOLOGRAFİK SİBER MENÜ BUTONLARI =================== */
+/* Standart yuvarlak radyo ikonlarını tamamen kaldır */
+div[data-testid="stRadio"] > label {
+    display: none !important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] {
+    gap: 7px !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] > label {
+    background: rgba(15, 23, 42, 0.65) !important;
+    border: 1px solid rgba(59, 130, 246, 0.18) !important;
+    border-radius: 12px !important;
+    padding: 10px 16px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: flex !important;
+    align-items: center !important;
+    position: relative !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+/* Radyonun kendi iç dairesini gizle */
+div[data-testid="stRadio"] div[role="radiogroup"] > label > div:first-child {
+    display: none !important;
+}
+/* Menü Yazısı */
+div[data-testid="stRadio"] div[role="radiogroup"] > label div[data-testid="stMarkdownContainer"] p {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #CBD5E1 !important;
+    letter-spacing: 0.4px !important;
+    margin: 0 !important;
+    transition: color 0.2s ease !important;
+}
+
+/* MENÜ ÜZERİNE GELİNDİĞİNDE (HOVER: SAĞA KAY VE PARLA) */
+div[data-testid="stRadio"] div[role="radiogroup"] > label:hover {
+    transform: translateX(6px) !important;
+    background: linear-gradient(90deg, rgba(30, 58, 138, 0.45) 0%, rgba(15, 23, 42, 0.85) 100%) !important;
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 10px rgba(56, 189, 248, 0.1) !important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] > label:hover div[data-testid="stMarkdownContainer"] p {
+    color: #38BDF8 !important;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.6) !important;
+}
+
+/* SEÇİLİ / AKTİF OLAN MENÜ (NEON HOLOGRAM KİLİDİ) */
+div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.38) 0%, rgba(245, 158, 11, 0.18) 100%) !important;
+    border: 1px solid #38BDF8 !important;
+    border-left: 5px solid #F59E0B !important;
+    transform: translateX(8px) !important;
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.4), inset 0 0 15px rgba(245, 158, 11, 0.15) !important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) div[data-testid="stMarkdownContainer"] p {
+    color: #FFFFFF !important;
+    font-weight: 900 !important;
+    text-shadow: 0 0 12px rgba(245, 158, 11, 0.8), 0 0 20px rgba(56, 189, 248, 0.6) !important;
+}
+
+/* 6. HOLOGRAM VE KAYAN IŞIK EFEKTLİ KARTLAR */
 .kart {
     background: linear-gradient(135deg, rgba(20, 30, 52, 0.65), rgba(10, 16, 32, 0.85)) !important;
     border: 1px solid rgba(59, 130, 246, 0.2) !important;
@@ -98,7 +160,6 @@ header[data-testid="stHeader"] {
     overflow: hidden;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
-/* Kayan Lazer Işık Efekti */
 .kart::before {
     content: '';
     position: absolute;
@@ -134,7 +195,6 @@ header[data-testid="stHeader"] {
     -webkit-text-fill-color: transparent !important;
     display: block !important;
     text-shadow: 0 0 20px rgba(56, 189, 248, 0.4) !important;
-    letter-spacing: -0.5px !important;
 }
 .kart .b3 {
     font-size: 11px !important;
@@ -146,7 +206,6 @@ header[data-testid="stHeader"] {
     border-radius: 20px !important;
     display: inline-block !important;
     margin-top: 10px !important;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2) !important;
 }
 
 /* 7. DİJİTAL NEON BUTONLAR */
@@ -155,7 +214,6 @@ header[data-testid="stHeader"] {
     color: #FFFFFF !important;
     font-weight: 800 !important;
     font-size: 15px !important;
-    letter-spacing: 0.8px !important;
     border-radius: 14px !important;
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
     padding: 12px 28px !important;
@@ -166,51 +224,12 @@ header[data-testid="stHeader"] {
     transform: translateY(-2px) scale(1.02) !important;
     box-shadow: 0 0 30px rgba(245, 158, 11, 0.6) !important;
 }
-.stButton > button:not([kind="primary"]) {
-    background: rgba(17, 24, 39, 0.8) !important;
-    color: #E2E8F0 !important;
-    border-radius: 14px !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    backdrop-filter: blur(8px) !important;
-}
-.stButton > button:not([kind="primary"]):hover {
-    border-color: #38BDF8 !important;
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.35) !important;
-    color: #38BDF8 !important;
-}
 
-/* 8. LAZER İLERLEME ÇUBUĞU (PROGRESS BAR) */
+/* 8. LAZER İLERLEME ÇUBUĞU */
 .stProgress > div > div > div > div {
     background: linear-gradient(90deg, #3B82F6 0%, #10B981 50%, #F59E0B 100%) !important;
     box-shadow: 0 0 15px rgba(16, 185, 129, 0.6) !important;
     border-radius: 10px !important;
-}
-
-/* 9. CHAT BALONLARI (FÜTÜRİSTİK DİYALOG) */
-[data-testid="stChatMessage"] {
-    background: rgba(15, 23, 42, 0.75) !important;
-    border: 1px solid rgba(59, 130, 246, 0.2) !important;
-    border-radius: 18px !important;
-    padding: 16px 20px !important;
-    margin-bottom: 14px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
-}
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-    border-left: 4px solid #F59E0B !important;
-    background: linear-gradient(135deg, rgba(20, 30, 52, 0.85), rgba(11, 17, 32, 0.95)) !important;
-    box-shadow: 0 0 25px rgba(245, 158, 11, 0.12) !important;
-}
-
-/* 10. GİRDİ KUTULARI */
-.stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] {
-    background: rgba(11, 17, 32, 0.9) !important;
-    border: 1px solid rgba(59, 130, 246, 0.35) !important;
-    border-radius: 14px !important;
-    color: #FFFFFF !important;
-}
-.stTextInput input:focus, .stTextArea textarea:focus {
-    border-color: #38BDF8 !important;
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4) !important;
 }
 </style>
 """
