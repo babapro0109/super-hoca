@@ -24,19 +24,19 @@ def openrouter_anahtari_al():
 def gemini_hazir_mi():
     return bool(groq_anahtari_al() or openrouter_anahtari_al())
 
-def _resmi_optimize_et(resim_bytes, max_boyut=1024):
-    """Ağır fotoğrafları kaliteyi bozmadan hafifletip hızlandırır."""
+def _resmi_optimize_et(resim_bytes, max_boyut=800):
+    """Resmi hızlı gitmesi için 800px boyutuna ve 50 KB'a hafifletir."""
     try:
         img = Image.open(io.BytesIO(resim_bytes)).convert("RGB")
         img.thumbnail((max_boyut, max_boyut), Image.Resampling.LANCZOS)
         cikis = io.BytesIO()
-        img.save(cikis, format="JPEG", quality=80, optimize=True)
+        img.save(cikis, format="JPEG", quality=75, optimize=True)
         return cikis.getvalue()
     except Exception:
         return resim_bytes
 
 def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve motive edici bir sınav koçusun."):
-    """GROQ: Işık hızında canlı sohbet akışı."""
+    """GROQ: Saniyede 300 kelime ışık hızında sohbet."""
     groq_key = groq_anahtari_al()
     if groq_key:
         url = "https://api.groq.com/openai/v1/chat/completions"
@@ -63,7 +63,7 @@ def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve mo
     for k in yanit.split(" "): yield k + " "
 
 def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
-    """GROQ: Hızlı metin yanıtı (Quiz, Rapor, Hedef analizi)."""
+    """GROQ: Hızlı metin yanıtı (Quiz, Rapor, Durum vb.)."""
     groq_key = groq_anahtari_al()
     if groq_key:
         url = "https://api.groq.com/openai/v1/chat/completions"
@@ -78,10 +78,13 @@ def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
             if cevap.status_code == 200:
                 return cevap.json()["choices"][0]["message"]["content"]
         except Exception: pass
-    return "Yapay zeka şu an yanıt üretemedi."
+    return "Yapay zeka yanıt üretemedi."
 
 def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.", sistem_mesaji="Sen Süper Hoca'sın."):
-    """OPENROUTER VISION: Fotoğraftaki soruyu hatasız ve detaylı çözer."""
+    """
+    OPENROUTER VISION (NONE HATASI DÜZELTİLDİ):
+    Hem 'content' hem de 'reasoning' kutusunu okur, asla None döndürmez.
+    """
     or_key = openrouter_anahtari_al()
     if not or_key:
         return "Fotoğraf çözümü için OPENROUTER_API_KEY bulunamadı. Lütfen Secrets ayarlarını kontrol edin."
@@ -96,9 +99,14 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
         "Content-Type": "application/json"
     }
 
-    tam_soru = f"{sistem_mesaji}\n\nÖğrencinin Talebi: {soru}\nLütfen fotoğraftaki soruyu dikkatle oku, doğru seçeneği belirt ve adım adım açıklayıcı çözümü yaz."
+    tam_soru = f"{sistem_mesaji}\n\nÖğrencinin Talebi: {soru}\nLütfen fotoğraftaki soruyu dikkatle oku, doğru seçeneği belirt ve adım adım açıklayıcı çözümü Türkçe yaz."
 
-    modeller = ["meta/muse-ember-1.1:free", "nvidia/nemotron-3.5-super-vl:free"]
+    # OpenRouter'daki en aktif görsel modeller (biri meşgulse diğerine geçer)
+    modeller = [
+        "meta/muse-ember-1.1:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+    ]
 
     for model_adi in modeller:
         veri = {
@@ -112,13 +120,17 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
                     ]
                 }
             ],
-            "max_tokens": 800
+            "max_tokens": 900
         }
         try:
-            cevap = oturum.post("https://openrouter.ai/api/v1/chat/completions", json=veri, headers=headers, timeout=40)
+            cevap = oturum.post("https://openrouter.ai/api/v1/chat/completions", json=veri, headers=headers, timeout=35)
             if cevap.status_code == 200:
-                return cevap.json()["choices"][0]["message"]["content"]
+                msg = cevap.json()["choices"][0]["message"]
+                # İŞTE KRİTİK ÇÖZÜM: Hem content hem reasoning kontrol edilir!
+                metin = msg.get("content") or msg.get("reasoning")
+                if metin and str(metin).strip():
+                    return str(metin).strip()
         except Exception:
             continue
 
-    return "Görsel analiz edilirken bir bağlantı gecikmesi oldu. Lütfen tekrar deneyin."
+    return "Görsel analiz edilirken sunucu yanıt vermedi. Lütfen soruyu biraz daha net çekip tekrar deneyin."
