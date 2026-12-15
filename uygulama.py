@@ -9,42 +9,47 @@ import sayfa1, sayfa2
 st.set_page_config(page_title="Süper Hoca AI", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --- YENİ NESİL DİJİTAL KOMUTA MERKEZİ TASARIMI (CYBER HUD & GLASS) ---
-DIJITAL_SISTEM_CSS = """
+# --- ULTRA FÜTÜRİSTİK SİBER KOKPİT EFEKT MOTORU ---
+SİBER_EFEKT_CSS = """
 <style>
-/* 1. DERİN SİBER UZAY ARKA PLANI */
+/* 1. DİJİTAL SİBER IZGARA (CYBER GRID BACKGROUND) */
 .stApp {
-    background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.18) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.12) 0%, transparent 60%),
-                #070a12 !important;
+    background-color: #060913 !important;
+    background-image: 
+        linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.14) 0%, transparent 60%) !important;
+    background-size: 38px 38px, 38px 38px, 100% 100%, 100% 100%, 100% 100% !important;
     color: #F8FAFC !important;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
-/* 2. MENÜ BUTONU (SİBER NEON BUTON) */
+/* 2. MENÜ AÇMA DÜĞMESİ (KORUMALI VE NEON PARILTI) */
 header[data-testid="stHeader"] {
     background: transparent !important;
 }
 [data-testid="stSidebarCollapseButton"] button {
-    background: linear-gradient(135deg, #2563EB, #7C3AED) !important;
+    background: linear-gradient(135deg, #1E40AF, #7C3AED) !important;
     color: #FFFFFF !important;
     border-radius: 12px !important;
-    box-shadow: 0 0 15px rgba(124, 58, 237, 0.5) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
 
-/* 3. SOL SİBER PANEL */
+/* 3. SOL SİBER KOKPİT MENÜSÜ */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, rgba(11, 17, 32, 0.95) 0%, rgba(7, 10, 18, 0.98) 100%) !important;
-    border-right: 1px solid rgba(59, 130, 246, 0.25) !important;
-    backdrop-filter: blur(12px) !important;
+    background: linear-gradient(180deg, rgba(8, 13, 26, 0.96) 0%, rgba(5, 8, 16, 0.98) 100%) !important;
+    border-right: 1px solid rgba(59, 130, 246, 0.3) !important;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(16px) !important;
 }
 
-/* 4. CANLI RADAR / NABIZ EFEKTİ (ONLINE DOT) */
+/* 4. CANLI RADAR NABIZ EFEKTİ */
 @keyframes cyber-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
+    70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 .online-pulse {
@@ -54,106 +59,151 @@ header[data-testid="stHeader"] {
     background-color: #10B981;
     border-radius: 50%;
     margin-right: 8px;
-    animation: cyber-pulse 1.8s infinite;
+    animation: cyber-pulse 1.6s infinite;
 }
 
-/* 5. BUZLU CAM VE NEON PARILTI KARTLARI (.kart) */
+/* 5. CANLI YAPAY ZEKA SES DALGASI / EKOLAYZER (EQUALIZER) */
+@keyframes eq-dance {
+    0%, 100% { height: 4px; }
+    50% { height: 18px; }
+}
+.eq-container {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 18px;
+    margin-left: 8px;
+}
+.eq-bar {
+    width: 3px;
+    background: linear-gradient(to top, #3B82F6, #F59E0B);
+    border-radius: 2px;
+    animation: eq-dance 1.2s ease-in-out infinite;
+}
+.eq-bar:nth-child(2) { animation-delay: 0.2s; }
+.eq-bar:nth-child(3) { animation-delay: 0.4s; }
+.eq-bar:nth-child(4) { animation-delay: 0.1s; }
+
+/* 6. HOLOGRAM VE KAYAN IŞIK EFEKTLİ KARTLAR (.kart) */
 .kart {
-    background: rgba(17, 24, 39, 0.65) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-left: 4px solid #3B82F6 !important;
-    border-radius: 16px !important;
-    padding: 18px 22px !important;
-    margin-bottom: 15px !important;
-    backdrop-filter: blur(10px) !important;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    background: linear-gradient(135deg, rgba(20, 30, 52, 0.65), rgba(10, 16, 32, 0.85)) !important;
+    border: 1px solid rgba(59, 130, 246, 0.2) !important;
+    border-top: 2px solid #38BDF8 !important;
+    border-radius: 18px !important;
+    padding: 20px 24px !important;
+    margin-bottom: 16px !important;
+    backdrop-filter: blur(12px) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(56, 189, 248, 0.05) !important;
     position: relative;
     overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+/* Kayan Lazer Işık Efekti */
+.kart::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -150%;
+    width: 80%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+    transform: skewX(-25deg);
+    transition: 0.6s ease;
+}
+.kart:hover::before {
+    left: 180%;
 }
 .kart:hover {
-    transform: translateY(-4px) scale(1.01) !important;
-    border-left: 4px solid #F59E0B !important;
-    box-shadow: 0 12px 40px rgba(59, 130, 246, 0.25), 0 0 15px rgba(245, 158, 11, 0.2) !important;
+    transform: translateY(-4px) scale(1.015) !important;
+    border-top-color: #F59E0B !important;
+    border-color: rgba(245, 158, 11, 0.4) !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(56, 189, 248, 0.25) !important;
 }
 .kart .b1 {
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    letter-spacing: 1.2px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.5px !important;
     text-transform: uppercase !important;
     color: #94A3B8 !important;
     display: block !important;
-    margin-bottom: 6px !important;
+    margin-bottom: 8px !important;
 }
 .kart .b2 {
-    font-size: 28px !important;
+    font-size: 30px !important;
     font-weight: 900 !important;
-    background: linear-gradient(135deg, #FFFFFF 0%, #38BDF8 60%, #F59E0B 100%) !important;
+    background: linear-gradient(135deg, #FFFFFF 20%, #38BDF8 65%, #F59E0B 100%) !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
     display: block !important;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.4) !important;
     letter-spacing: -0.5px !important;
 }
 .kart .b3 {
     font-size: 11px !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     color: #38BDF8 !important;
-    background: rgba(56, 189, 248, 0.15) !important;
-    border: 1px solid rgba(56, 189, 248, 0.3) !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
     padding: 3px 12px !important;
     border-radius: 20px !important;
     display: inline-block !important;
-    margin-top: 8px !important;
-    text-transform: uppercase !important;
+    margin-top: 10px !important;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2) !important;
 }
 
-/* 6. DİJİTAL NEON BUTONLAR */
+/* 7. DİJİTAL NEON BUTONLAR */
 .stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #2563EB 0%, #7C3AED 50%, #F59E0B 100%) !important;
     color: #FFFFFF !important;
     font-weight: 800 !important;
     font-size: 15px !important;
-    letter-spacing: 0.5px !important;
+    letter-spacing: 0.8px !important;
     border-radius: 14px !important;
-    border: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
     padding: 12px 28px !important;
-    box-shadow: 0 0 20px rgba(37, 99, 235, 0.45) !important;
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.45), 0 0 35px rgba(245, 158, 11, 0.25) !important;
     transition: all 0.25s ease !important;
 }
 .stButton > button[kind="primary"]:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 0 25px rgba(245, 158, 11, 0.6) !important;
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.6) !important;
 }
 .stButton > button:not([kind="primary"]) {
     background: rgba(17, 24, 39, 0.8) !important;
     color: #E2E8F0 !important;
     border-radius: 14px !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
     backdrop-filter: blur(8px) !important;
 }
 .stButton > button:not([kind="primary"]):hover {
     border-color: #38BDF8 !important;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3) !important;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.35) !important;
     color: #38BDF8 !important;
 }
 
-/* 7. FÜTÜRİSTİK SOHBET BALONLARI */
+/* 8. LAZER İLERLEME ÇUBUĞU (PROGRESS BAR) */
+.stProgress > div > div > div > div {
+    background: linear-gradient(90deg, #3B82F6 0%, #10B981 50%, #F59E0B 100%) !important;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.6) !important;
+    border-radius: 10px !important;
+}
+
+/* 9. CHAT BALONLARI (FÜTÜRİSTİK DİYALOG) */
 [data-testid="stChatMessage"] {
-    background: rgba(17, 24, 39, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(15, 23, 42, 0.75) !important;
+    border: 1px solid rgba(59, 130, 246, 0.2) !important;
     border-radius: 18px !important;
     padding: 16px 20px !important;
     margin-bottom: 14px !important;
-    backdrop-filter: blur(8px) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-    border-left: 4px solid #10B981 !important;
-    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1) !important;
+    border-left: 4px solid #F59E0B !important;
+    background: linear-gradient(135deg, rgba(20, 30, 52, 0.85), rgba(11, 17, 32, 0.95)) !important;
+    box-shadow: 0 0 25px rgba(245, 158, 11, 0.12) !important;
 }
 
-/* 8. SİBER METİN KUTULARI */
+/* 10. GİRDİ KUTULARI */
 .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] {
-    background: rgba(11, 17, 32, 0.85) !important;
+    background: rgba(11, 17, 32, 0.9) !important;
     border: 1px solid rgba(59, 130, 246, 0.35) !important;
     border-radius: 14px !important;
     color: #FFFFFF !important;
@@ -164,7 +214,7 @@ header[data-testid="stHeader"] {
 }
 </style>
 """
-st.markdown(DIJITAL_SISTEM_CSS, unsafe_allow_html=True)
+st.markdown(SİBER_EFEKT_CSS, unsafe_allow_html=True)
 
 try:
     G = ({"width": "stretch"} if tuple(map(int, st.__version__.split(".")[:2])) >= (1, 49) else {"use_container_width": True})
@@ -290,16 +340,24 @@ if "sec" not in st.session_state:
 
 with st.sidebar:
     st.markdown("""
-        <div style='margin-bottom:12px;'>
-            <h2 style='color:#F59E0B; margin:0; font-size:24px; font-weight:800; letter-spacing:-0.5px;'>⚡ SÜPER HOCA AI</h2>
-            <div style='font-size:12px; color:#94A3B8; margin-top:4px;'>
-                <span class='online-pulse'></span>SİSTEM AKTİF • CANLI KOKPİT
+        <div style='margin-bottom:14px;'>
+            <div style='display:flex; align-items:center;'>
+                <h2 style='color:#F59E0B; margin:0; font-size:24px; font-weight:900; letter-spacing:-0.5px;'>⚡ SÜPER HOCA AI</h2>
+                <div class='eq-container'>
+                    <div class='eq-bar'></div>
+                    <div class='eq-bar'></div>
+                    <div class='eq-bar'></div>
+                    <div class='eq-bar'></div>
+                </div>
+            </div>
+            <div style='font-size:11.5px; color:#94A3B8; margin-top:5px; font-weight:600; letter-spacing:0.5px;'>
+                <span class='online-pulse'></span>KOKPİT ÇEVRİMİÇİ • NPU AKTİF
             </div>
         </div>
     """, unsafe_allow_html=True)
 
     if YAPAY_ZEKA_AKTIF:
-        st.markdown("<div style='background:rgba(16,185,129,0.12); border:1px solid #10B981; border-radius:10px; padding:6px 12px; font-size:12px; color:#10B981; font-weight:700;'>⚡ Groq NPU & OCR Aktif (2.7s)</div>", unsafe_allow_html=True)
+        st.markdown("<div style='background:rgba(16,185,129,0.12); border:1px solid #10B981; border-radius:10px; padding:6px 12px; font-size:11.5px; color:#10B981; font-weight:800; letter-spacing:0.4px;'>⚡ GROQ ULTRA NPU (2.7s)</div>", unsafe_allow_html=True)
     elif AI_OLLAMA:
         st.success("💻 Yerel AI Aktif (Ollama)")
     else:
@@ -314,7 +372,7 @@ bitti = len([1 for g in plan.values() if g["durum"]])
 tum = len(plan)
 yuzde = int(bitti * 100 / tum) if tum else 0
 
-st.markdown(f"<h1 style='font-size:28px; font-weight:800; letter-spacing:-0.5px; margin-bottom:20px;'>{ADLAR.get(sayfa, sayfa)}</h1>", unsafe_allow_html=True)
+st.markdown(f"<h1 style='font-size:28px; font-weight:900; letter-spacing:-0.5px; margin-bottom:18px;'>{ADLAR.get(sayfa, sayfa)}</h1>", unsafe_allow_html=True)
 
 C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
          cizgi=cizgi, sutun=sutun, G=G, ANA=ANA, ACIK=ACIK,
