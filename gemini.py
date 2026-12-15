@@ -13,30 +13,30 @@ def groq_anahtari_al():
         pass
     return os.environ.get("GROQ_API_KEY", "")
 
-def gemini_anahtari_al():
+def openrouter_anahtari_al():
     try:
-        if "GEMINI_API_KEY" in st.secrets:
-            return st.secrets["GEMINI_API_KEY"]
+        if "OPENROUTER_API_KEY" in st.secrets:
+            return st.secrets["OPENROUTER_API_KEY"]
     except Exception:
         pass
-    return os.environ.get("GEMINI_API_KEY", "")
+    return os.environ.get("OPENROUTER_API_KEY", "")
 
 def gemini_hazir_mi():
-    return bool(groq_anahtari_al() or gemini_anahtari_al())
+    return bool(groq_anahtari_al() or openrouter_anahtari_al())
 
 def _resmi_optimize_et(resim_bytes, max_boyut=1024):
-    """Ağır fotoğrafları 10 MB'tan 150 KB'a indirip hızlandırır."""
+    """Ağır fotoğrafları kaliteyi bozmadan hafifletip hızlandırır."""
     try:
         img = Image.open(io.BytesIO(resim_bytes)).convert("RGB")
         img.thumbnail((max_boyut, max_boyut), Image.Resampling.LANCZOS)
         cikis = io.BytesIO()
-        img.save(cikis, format="JPEG", quality=82, optimize=True)
+        img.save(cikis, format="JPEG", quality=80, optimize=True)
         return cikis.getvalue()
     except Exception:
         return resim_bytes
 
 def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve motive edici bir sınav koçusun."):
-    """GROQ ile ışık hızında canlı sohbet."""
+    """GROQ: Işık hızında canlı sohbet akışı."""
     groq_key = groq_anahtari_al()
     if groq_key:
         url = "https://api.groq.com/openai/v1/chat/completions"
@@ -63,7 +63,7 @@ def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve mo
     for k in yanit.split(" "): yield k + " "
 
 def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
-    """GROQ ile hızlı metin yanıtı."""
+    """GROQ: Hızlı metin yanıtı (Quiz, Rapor, Hedef analizi)."""
     groq_key = groq_anahtari_al()
     if groq_key:
         url = "https://api.groq.com/openai/v1/chat/completions"
@@ -81,40 +81,44 @@ def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
     return "Yapay zeka şu an yanıt üretemedi."
 
 def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.", sistem_mesaji="Sen Süper Hoca'sın."):
-    """
-    FOTOĞRAF ÇÖZÜCÜ (503 YOĞUNLUK KALKANLI + OTOMATİK TEKRAR DENEMELİ):
-    Google sunucusu yoğunsa pes etmez, arkada 3 kez tekrar deneyerek cevabı alır.
-    """
-    gem_key = gemini_anahtari_al()
-    if not gem_key:
-        return "Fotoğraf çözümü için GEMINI_API_KEY bulunamadı. Lütfen Secrets ayarını kontrol edin."
+    """OPENROUTER VISION: Fotoğraftaki soruyu hatasız ve detaylı çözer."""
+    or_key = openrouter_anahtari_al()
+    if not or_key:
+        return "Fotoğraf çözümü için OPENROUTER_API_KEY bulunamadı. Lütfen Secrets ayarlarını kontrol edin."
 
     kucuk_resim = _resmi_optimize_et(resim_bytes)
     b64_data = base64.b64encode(kucuk_resim).decode("utf-8")
 
-    baslik = {"Content-Type": "application/json"}
-    tam_soru = f"{sistem_mesaji}\n\nÖğrencinin Talebi: {soru}\nLütfen fotoğraftaki soruyu dikkatle oku, doğru seçeneği belirt ve adım adım açıklayıcı çözümü yaz."
-
-    veri = {
-        "contents": [{"parts": [{"text": tam_soru}, {"inlineData": {"mimeType": "image/jpeg", "data": b64_data}}]}],
-        "generationConfig": {"maxOutputTokens": 800, "temperature": 0.2}
+    headers = {
+        "Authorization": f"Bearer {or_key}",
+        "HTTP-Referer": "https://super-hoca-gx7nzadlxj9kq2jvn8kdxb.streamlit.app/",
+        "X-Title": "Super Hoca",
+        "Content-Type": "application/json"
     }
 
-    # Alternatif modeller (biri yoğunsa diğerini dener)
-    modeller = ["gemini-flash-latest", "gemini-2.0-flash"]
+    tam_soru = f"{sistem_mesaji}\n\nÖğrencinin Talebi: {soru}\nLütfen fotoğraftaki soruyu dikkatle oku, doğru seçeneği belirt ve adım adım açıklayıcı çözümü yaz."
+
+    modeller = ["meta/muse-ember-1.1:free", "nvidia/nemotron-3.5-super-vl:free"]
 
     for model_adi in modeller:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_adi}:generateContent?key={gem_key}"
-        for deneme in range(2):
-            try:
-                cevap = oturum.post(url, json=veri, headers=baslik, timeout=25)
-                if cevap.status_code == 200:
-                    return cevap.json()["candidates"][0]["content"]["parts"][0]["text"]
-                elif cevap.status_code in (503, 429):
-                    time.sleep(1.5)  # 1.5 saniye bekle ve tekrar dene
-                    continue
-            except Exception:
-                time.sleep(1.5)
-                continue
+        veri = {
+            "model": model_adi,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": tam_soru},
+                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_data}"}}
+                    ]
+                }
+            ],
+            "max_tokens": 800
+        }
+        try:
+            cevap = oturum.post("https://openrouter.ai/api/v1/chat/completions", json=veri, headers=headers, timeout=40)
+            if cevap.status_code == 200:
+                return cevap.json()["choices"][0]["message"]["content"]
+        except Exception:
+            continue
 
-    return "Google sunucularında anlık küresel bir yoğunluk oldu. Lütfen 3-5 saniye sonra tekrar deneyin."
+    return "Görsel analiz edilirken bir bağlantı gecikmesi oldu. Lütfen tekrar deneyin."
