@@ -24,12 +24,13 @@ def openrouter_anahtari_al():
 def gemini_hazir_mi():
     return bool(groq_anahtari_al() or openrouter_anahtari_al())
 
-def _resmi_optimize_et(resim_bytes, max_boyut=900):
+def _resmi_optimize_et(resim_bytes, max_boyut=750):
+    """Resmi hızlı gitmesi için 50 KB'a hafifletir, netliği korur."""
     try:
         img = Image.open(io.BytesIO(resim_bytes)).convert("RGB")
         img.thumbnail((max_boyut, max_boyut), Image.Resampling.LANCZOS)
         cikis = io.BytesIO()
-        img.save(cikis, format="JPEG", quality=80, optimize=True)
+        img.save(cikis, format="JPEG", quality=75, optimize=True)
         return cikis.getvalue()
     except Exception:
         return resim_bytes
@@ -70,7 +71,7 @@ def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
         veri = {
             "model": GROQ_MODEL,
             "messages": [{"role": "system", "content": sistem_mesaji}, {"role": "user", "content": soru}],
-            "temperature": 0.7, "max_tokens": 700
+            "temperature": 0.7, "max_tokens": 800
         }
         try:
             cevap = oturum.post(url, json=veri, headers=headers, timeout=15)
@@ -81,12 +82,12 @@ def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
 
 def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.", sistem_mesaji="Sen Süper Hoca'sın."):
     """
-    KUSURSUZ FOTOĞRAF ÇÖZÜCÜ (VISION + GROQ TÜRKÇE MOTORU):
-    Görsel model soruyu okur; Groq ise ışık hızında Türkçe ve adım adım çözümü yazar!
+    FOTOĞRAF ÇÖZÜCÜ (OPENROUTER VISION + GROQ TÜRKÇE MOTORU):
+    Resmi doğrudan okuyan modele gönderir, ardından Groq ile Türkçe çözdürür.
     """
     or_key = openrouter_anahtari_al()
     if not or_key:
-        return "Fotoğraf çözümü için OPENROUTER_API_KEY bulunamadı."
+        return "Fotoğraf çözümü için OPENROUTER_API_KEY bulunamadı. Lütfen Streamlit Secrets ayarlarını kontrol edin."
 
     kucuk_resim = _resmi_optimize_et(resim_bytes)
     b64_data = base64.b64encode(kucuk_resim).decode("utf-8")
@@ -98,55 +99,43 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
         "Content-Type": "application/json"
     }
 
-    tam_talimat = (
-        "Sen uzman bir sınav öğretmenisin. Fotoğraftaki soruyu ve şıklarını çok dikkatli oku. "
-        "Soruyu adım adım çöz, doğru seçeneği belirt ve açıklamayı TAMAMEN TÜRKÇE olarak yaz. "
-        "İngilizce tek bir kelime dahi kullanma. Doğrudan çözüme başla."
-    )
-
-    # Türkçe ve mantıkta en güçlü modeller:
-    modeller = [
-        "google/gemma-4-26b-a4b-it:free",
-        "google/gemma-4-31b-it:free",
-        "meta/muse-ember-1.1:free"
-    ]
+    # Soruyu kesin olarak okuyan model
+    veri = {
+        "model": "meta/muse-ember-1.1:free",
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Transcribe the question, all math equations, and choices (A, B, C, D, E) from this image in detail. Then solve it step by step."
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/jpeg;base64,{b64_data}"}
+                    }
+                ]
+            }
+        ],
+        "max_tokens": 1000
+    }
 
     ham_cevap = ""
-    for model_adi in modeller:
-        veri = {
-            "model": model_adi,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": tam_talimat},
-                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_data}"}}
-                    ]
-                }
-            ],
-            "max_tokens": 1200
-        }
-        try:
-            cevap = oturum.post("https://openrouter.ai/api/v1/chat/completions", json=veri, headers=headers, timeout=35)
-            if cevap.status_code == 200:
-                msg = cevap.json()["choices"][0]["message"]
-                icerik = msg.get("content") or msg.get("reasoning") or ""
-                if icerik.strip():
-                    ham_cevap = icerik.strip()
-                    break
-        except Exception:
-            continue
+    try:
+        cevap = oturum.post("https://openrouter.ai/api/v1/chat/completions", json=veri, headers=headers, timeout=55)
+        if cevap.status_code == 200:
+            msg = cevap.json()["choices"][0]["message"]
+            ham_cevap = msg.get("content") or msg.get("reasoning") or ""
+    except Exception:
+        pass
 
-    if not ham_cevap:
-        return "Fotoğraf analiz edilirken sunucu yanıt vermedi. Lütfen fotoğrafı biraz daha net çekip tekrar deneyin."
+    if not ham_cevap.strip():
+        return "Görsel analiz edilirken sunucu yanıt vermedi. Lütfen soruyu biraz daha yakından çekip tekrar deneyin."
 
-    # EĞER MODEL İNGİLİZCE veya PLAN VERDİYSE, BİZİM TÜRKÇE CANAVARI GROQ DEVREYE GİRER VE ŞAHESERE DÖNÜŞTÜRÜR:
-    if len(ham_cevap) < 250 or "Solving" in ham_cevap or "equation" in ham_cevap.lower():
-        prompt = (
-            f"Bir öğrenci sınav sorusu fotoğrafı yükledi ve soru analizi şöyle yapıldı:\n'{ham_cevap}'\n\n"
-            f"Lütfen bir Süper Hoca olarak bu soruyu öğrenciye adım adım, çok net ve samimi bir Türkçe ile çöz. "
-            f"Formülleri açıkla, doğru şıkkı net şekilde belirt."
-        )
-        return gemini_sor(prompt, "Sen Süper Hoca'sın. Sınav sorularını adım adım, net ve motive edici şekilde çözen uzman bir öğretmensin.")
-
-    return ham_cevap
+    # GROQ MOTORU CEVABI ALIR VE 1 SANİYEDE TÜRKÇE ÇÖZÜME DÖK ER:
+    prompt = (
+        f"Öğrencinin sınav sorusu fotoğrafından şu soru bilgileri çıkarıldı:\n{ham_cevap}\n\n"
+        f"Lütfen bir Süper Hoca olarak bu soruyu öğrenciye adım adım, çok net, anlaşılır ve samimi bir Türkçe ile çöz. "
+        f"Çözüm aşamalarını maddeler halinde göster, doğru seçeneği belirt ve soruyla ilgili kritik bir püf noktası ver."
+    )
+    return gemini_sor(prompt, "Sen Süper Hoca'sın. Sınav sorularını adım adım net ve motive edici çözen uzman bir öğretmensin.")
