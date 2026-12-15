@@ -9,10 +9,35 @@ import sayfa1, sayfa2
 st.set_page_config(page_title="Süper Hoca AI", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --- SİBER MENÜ VE ARKA PLAN CSS'İ ---
+# --- SİBER MENÜ, ARKA PLAN VE GİZLEME CSS'İ ---
 SIBER_EFEKT_CSS = """
 <style>
-/* 1. SİBER KOORDİNAT ARKA PLANI */
+/* 1. SAĞ ÜSTTEKİ GITHUB SİMGESİNİ, 3 NOKTAYI VE DEPLOY BUTONUNU GİZLE */
+#MainMenu {visibility: hidden !important; display: none !important;}
+footer {visibility: hidden !important; display: none !important;}
+[data-testid="stToolbar"] {visibility: hidden !important; display: none !important;}
+[data-testid="stDecoration"] {visibility: hidden !important; display: none !important;}
+.stDeployButton {display: none !important;}
+[data-testid="stToolbarActions"] {display: none !important;}
+[data-testid="stHeaderActionElements"] {display: none !important;}
+header a[href*="github"] {display: none !important;}
+
+/* 2. SOLDAKİ MENÜ AÇMA / KAPAMA BUTONUNU KORU VE GÖRÜNÜR TUT */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
+[data-testid="stSidebarCollapseButton"] {
+    visibility: visible !important;
+    display: block !important;
+}
+[data-testid="stSidebarCollapseButton"] button {
+    background: linear-gradient(135deg, #1E40AF, #7C3AED) !important;
+    color: #FFFFFF !important;
+    border-radius: 12px !important;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.6) !important;
+}
+
+/* 3. SİBER KOORDİNAT ARKA PLANI */
 .stApp {
     background-color: #060913 !important;
     background-image: 
@@ -24,24 +49,13 @@ SIBER_EFEKT_CSS = """
     color: #F8FAFC !important;
 }
 
-/* 2. MENÜ BUTONU */
-header[data-testid="stHeader"] {
-    background: transparent !important;
-}
-[data-testid="stSidebarCollapseButton"] button {
-    background: linear-gradient(135deg, #1E40AF, #7C3AED) !important;
-    color: #FFFFFF !important;
-    border-radius: 12px !important;
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.6) !important;
-}
-
-/* 3. SOL SİBER PANEL */
+/* 4. SOL SİBER PANEL */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #090e1d 0%, #050811 100%) !important;
     border-right: 1px solid rgba(59, 130, 246, 0.3) !important;
 }
 
-/* 4. CANLI NABIZ VE EKOLAYZER */
+/* 5. CANLI NABIZ VE EKOLAYZER */
 @keyframes cyber-pulse {
     0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
     70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
@@ -77,7 +91,7 @@ header[data-testid="stHeader"] {
 .eq-bar:nth-child(3) { animation-delay: 0.4s; }
 .eq-bar:nth-child(4) { animation-delay: 0.1s; }
 
-/* 5. MENÜ BUTONLARI */
+/* 6. MENÜ BUTONLARI */
 [data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child,
 [data-testid="stSidebar"] div[role="radiogroup"] input,
 [data-testid="stSidebar"] div[role="radiogroup"] svg {
@@ -137,7 +151,7 @@ header[data-testid="stHeader"] {
     text-shadow: 0 0 10px rgba(245, 158, 11, 0.8) !important;
 }
 
-/* 6. KARTLAR */
+/* 7. KARTLAR */
 .kart {
     background: linear-gradient(135deg, rgba(20, 30, 52, 0.7), rgba(10, 16, 32, 0.85)) !important;
     border: 1px solid rgba(59, 130, 246, 0.2) !important;
@@ -209,7 +223,6 @@ KATEGORI = ["Genel", "Matematik", "Turkce", "Fen", "Sosyal",
             "Formul", "Kelime", "Hata Defteri"]
 SINAVLAR = list(kocluk.KONULAR)
 
-# TEKNİK SAYFALAR (YAPAY ZEKA VE PERFORMANS) KALDIRILDI, SADECE ÖĞRENCİ SAYFALARI:
 SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Soru Takibi", "Pomodoro", "Gunluk Durum", "Notlar",
             "Soru Coz", "Hizli Quiz", "Kartlar", "Soru Uret",
