@@ -6,137 +6,165 @@ import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera, gemini
 from beyin import beyin
 import sayfa1, sayfa2
 
-st.set_page_config(page_title="Süper Hoca", page_icon="🎓",
+st.set_page_config(page_title="Süper Hoca AI", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --- İÇ AÇICI, RENKLİ VE MODERN TASARIM MOTORU ---
-MODERN_RENKLI_CSS = """
+# --- YENİ NESİL DİJİTAL KOMUTA MERKEZİ TASARIMI (CYBER HUD & GLASS) ---
+DIJITAL_SISTEM_CSS = """
 <style>
-/* 1. FERAH VE CANLI ARKA PLAN */
+/* 1. DERİN SİBER UZAY ARKA PLANI */
 .stApp {
-    background: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.15) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 50%),
-                #0b0f19 !important;
+    background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.18) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.12) 0%, transparent 60%),
+                #070a12 !important;
     color: #F8FAFC !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
-/* 2. MENÜ AÇMA / KAPAMA BUTONUNU KORU VE CANLANDIR */
+/* 2. MENÜ BUTONU (SİBER NEON BUTON) */
 header[data-testid="stHeader"] {
     background: transparent !important;
 }
 [data-testid="stSidebarCollapseButton"] button {
-    background: linear-gradient(135deg, #3B82F6, #F59E0B) !important;
+    background: linear-gradient(135deg, #2563EB, #7C3AED) !important;
     color: #FFFFFF !important;
     border-radius: 12px !important;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4) !important;
-    border: none !important;
+    box-shadow: 0 0 15px rgba(124, 58, 237, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
 
-/* 3. SOL MENÜ */
+/* 3. SOL SİBER PANEL */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0d1527 0%, #080c16 100%) !important;
-    border-right: 1px solid rgba(59, 130, 246, 0.2) !important;
+    background: linear-gradient(180deg, rgba(11, 17, 32, 0.95) 0%, rgba(7, 10, 18, 0.98) 100%) !important;
+    border-right: 1px solid rgba(59, 130, 246, 0.25) !important;
+    backdrop-filter: blur(12px) !important;
 }
 
-/* 4. RENGARENK VE MODERN KARTLAR */
+/* 4. CANLI RADAR / NABIZ EFEKTİ (ONLINE DOT) */
+@keyframes cyber-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.online-pulse {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #10B981;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: cyber-pulse 1.8s infinite;
+}
+
+/* 5. BUZLU CAM VE NEON PARILTI KARTLARI (.kart) */
 .kart {
-    background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95)) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-top: 3px solid #3B82F6 !important;
-    border-radius: 18px !important;
+    background: rgba(17, 24, 39, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-left: 4px solid #3B82F6 !important;
+    border-radius: 16px !important;
     padding: 18px 22px !important;
     margin-bottom: 15px !important;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 0 15px rgba(59, 130, 246, 0.1) !important;
-    transition: all 0.25s ease-in-out !important;
+    backdrop-filter: blur(10px) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative;
+    overflow: hidden;
 }
 .kart:hover {
-    transform: translateY(-3px) !important;
-    border-top: 3px solid #F59E0B !important;
-    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.4), 0 0 20px rgba(245, 158, 11, 0.2) !important;
+    transform: translateY(-4px) scale(1.01) !important;
+    border-left: 4px solid #F59E0B !important;
+    box-shadow: 0 12px 40px rgba(59, 130, 246, 0.25), 0 0 15px rgba(245, 158, 11, 0.2) !important;
 }
 .kart .b1 {
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.8px !important;
+    letter-spacing: 1.2px !important;
     text-transform: uppercase !important;
     color: #94A3B8 !important;
     display: block !important;
     margin-bottom: 6px !important;
 }
 .kart .b2 {
-    font-size: 26px !important;
-    font-weight: 800 !important;
-    background: linear-gradient(135deg, #FFFFFF 30%, #F59E0B 100%) !important;
+    font-size: 28px !important;
+    font-weight: 900 !important;
+    background: linear-gradient(135deg, #FFFFFF 0%, #38BDF8 60%, #F59E0B 100%) !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
     display: block !important;
+    letter-spacing: -0.5px !important;
 }
 .kart .b3 {
-    font-size: 12px !important;
+    font-size: 11px !important;
     font-weight: 600 !important;
     color: #38BDF8 !important;
-    background: rgba(56, 189, 248, 0.12) !important;
-    padding: 3px 10px !important;
+    background: rgba(56, 189, 248, 0.15) !important;
+    border: 1px solid rgba(56, 189, 248, 0.3) !important;
+    padding: 3px 12px !important;
     border-radius: 20px !important;
     display: inline-block !important;
     margin-top: 8px !important;
+    text-transform: uppercase !important;
 }
 
-/* 5. GÖZ ALICI CANLI BUTONLAR */
+/* 6. DİJİTAL NEON BUTONLAR */
 .stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #F59E0B 100%) !important;
+    background: linear-gradient(135deg, #2563EB 0%, #7C3AED 50%, #F59E0B 100%) !important;
     color: #FFFFFF !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     font-size: 15px !important;
+    letter-spacing: 0.5px !important;
     border-radius: 14px !important;
     border: none !important;
-    padding: 10px 24px !important;
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35) !important;
-    transition: all 0.2s ease !important;
+    padding: 12px 28px !important;
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.45) !important;
+    transition: all 0.25s ease !important;
 }
 .stButton > button[kind="primary"]:hover {
-    transform: translateY(-2px) scale(1.02) !important;
-    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 0 25px rgba(245, 158, 11, 0.6) !important;
 }
 .stButton > button:not([kind="primary"]) {
-    background: rgba(30, 41, 59, 0.7) !important;
+    background: rgba(17, 24, 39, 0.8) !important;
     color: #E2E8F0 !important;
     border-radius: 14px !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    backdrop-filter: blur(8px) !important;
 }
 .stButton > button:not([kind="primary"]):hover {
     border-color: #38BDF8 !important;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3) !important;
     color: #38BDF8 !important;
 }
 
-/* 6. CHAT MESAJLARI */
+/* 7. FÜTÜRİSTİK SOHBET BALONLARI */
 [data-testid="stChatMessage"] {
-    background: rgba(30, 41, 59, 0.6) !important;
+    background: rgba(17, 24, 39, 0.75) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 16px !important;
-    padding: 14px 18px !important;
-    margin-bottom: 12px !important;
+    border-radius: 18px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 14px !important;
+    backdrop-filter: blur(8px) !important;
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-    border-left: 4px solid #F59E0B !important;
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9)) !important;
+    border-left: 4px solid #10B981 !important;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1) !important;
 }
 
-/* 7. GİRDİ KUTULARI */
+/* 8. SİBER METİN KUTULARI */
 .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] {
-    background: rgba(15, 23, 42, 0.8) !important;
-    border: 1px solid rgba(59, 130, 246, 0.3) !important;
-    border-radius: 12px !important;
+    background: rgba(11, 17, 32, 0.85) !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    border-radius: 14px !important;
     color: #FFFFFF !important;
 }
 .stTextInput input:focus, .stTextArea textarea:focus {
-    border-color: #F59E0B !important;
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.3) !important;
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4) !important;
 }
 </style>
 """
-st.markdown(MODERN_RENKLI_CSS, unsafe_allow_html=True)
+st.markdown(DIJITAL_SISTEM_CSS, unsafe_allow_html=True)
 
 try:
     G = ({"width": "stretch"} if tuple(map(int, st.__version__.split(".")[:2])) >= (1, 49) else {"use_container_width": True})
@@ -144,14 +172,14 @@ except Exception:
     G = {"use_container_width": True}
 
 TEMA = {
-    "Enerji & Odak": ("#3B82F6", "#F59E0B", "#1E293B", "#0B0F19", "#2563EB")
+    "Cyber HUD": ("#3B82F6", "#F59E0B", "#111827", "#070A12", "#2563EB")
 }
-PALET = ["#3B82F6", "#F59E0B", "#10B981", "#EC4899",
-         "#8B5CF6", "#06B6D4", "#F97316", "#14B8A6"]
-SOZ = ["Bugün yaptığın küçük bir tekrar, yarın hayalindeki üniversiteyi getirir. ✨",
-       "Zor sorular seni korkutmasın; her yanlış, doğruya giden en güçlü adımdır. 🔥",
-       "Disiplin, canın istemediğinde bile o masaya oturabilme gücüdür. 🚀",
-       "Kendine inan! Süper Hoca her adımda seninle. 🎓"]
+PALET = ["#3B82F6", "#F59E0B", "#10B981", "#8B5CF6",
+         "#EC4899", "#06B6D4", "#F97316", "#14B8A6"]
+SOZ = ["Sistem devrede. Bugün çözdüğün her soru hedefini bir adım daha yaklaştırıyor. ⚡",
+       "Hata yapmaktan korkma; algoritmalar da hatalarından öğrenir. Zihnini açık tut! 🧠",
+       "Disiplin, gelecekteki başarın için yaptığın en değerli yatırımdır. 🚀",
+       "Süper Hoca Kokpiti hazır! Bugün sınırlarını zorlamaya var mısın? 🎓"]
 DERS = {"YKS-TYT": ["Turkce", "Matematik", "Fen", "Sosyal"],
         "YKS-AYT": ["Matematik", "Fizik", "Kimya", "Biyoloji", "Edebiyat"],
         "KPSS": ["Turkce", "Matematik", "Tarih", "Cografya", "Vatandaslik"],
@@ -161,7 +189,6 @@ KATEGORI = ["Genel", "Matematik", "Turkce", "Fen", "Sosyal",
             "Formul", "Kelime", "Hata Defteri"]
 SINAVLAR = list(kocluk.KONULAR)
 
-# TEMA SEÇİMİ (GÖRÜNÜM) MENÜDEN KALDIRILDI:
 SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Soru Takibi", "Pomodoro", "Gunluk Durum", "Notlar",
             "Soru Coz", "Hizli Quiz", "Kartlar", "Soru Uret",
@@ -169,17 +196,17 @@ SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Hata Defteri", "Haftalik Rapor", "Basarilarim",
             "Hocaya Sor", "Yapay Zeka", "Performans", "Ayarlar"]
 
-ADLAR = {"Ana Sayfa": "🏠 Ana Sayfa", "Program": "📅 Haftalık Program",
-         "Bugun": "⚡ Bugün Ne Var?", "Konular": "📚 Konu Takibi", "Tekrar": "🔄 Akıllı Tekrar",
-         "Soru Takibi": "📊 Soru Takibi", "Pomodoro": "⏱️ Odaklan (Pomodoro)",
-         "Gunluk Durum": "🌟 Günlük Durum", "Notlar": "📝 Ders Notlarım",
-         "Soru Coz": "📸 Fotoğraftan Soru Çöz", "Hizli Quiz": "🎯 Hızlı Quiz",
-         "Kartlar": "🃏 Hafıza Kartları", "Soru Uret": "✨ Soru Üretici",
-         "Sinav Modu": "⏳ Sınav Simülatörü", "Net Takibi": "📈 Net Takibi",
-         "Puan Hesapla": "🧮 Net & Puan Hesapla", "Hata Defteri": "📕 Hata Defterim",
-         "Haftalik Rapor": "📋 Haftalık Karne", "Basarilarim": "🏆 Başarı Rozetlerim",
-         "Hocaya Sor": "💬 Hocaya Sor (AI)", "Yapay Zeka": "🤖 Yapay Zeka Durumu",
-         "Performans": "⚡ Hız & Bellek", "Ayarlar": "⚙️ Ayarlar"}
+ADLAR = {"Ana Sayfa": "⚡ Komuta Merkezi", "Program": "📅 Haftalık Plan",
+         "Bugun": "🎯 Günlük Hedef", "Konular": "📚 Konu Ağacı", "Tekrar": "🔄 Akıllı Bellek",
+         "Soru Takibi": "📊 İlerleme Analizi", "Pomodoro": "⏱️ Derin Odak (HUD)",
+         "Gunluk Durum": "🌟 Enerji Seviyesi", "Notlar": "📝 Dijital Notlar",
+         "Soru Coz": "📸 Yapay Zeka Soru Çözücü", "Hizli Quiz": "🎯 Anlık Quiz Simülasyonu",
+         "Kartlar": "🃏 Nöron Kartları", "Soru Uret": "✨ Otomatik Soru Jeneratörü",
+         "Sinav Modu": "⏳ Sınav Simülatörü", "Net Takibi": "📈 Net Analizörü",
+         "Puan Hesapla": "🧮 Puan Motoru", "Hata Defteri": "📕 Hata Tarayıcı",
+         "Haftalik Rapor": "📋 AI Haftalık Karnesi", "Basarilarim": "🏆 Rozetler & XP",
+         "Hocaya Sor": "💬 Süper Hoca AI (Canlı)", "Yapay Zeka": "🤖 Çekirdek Durumu",
+         "Performans": "⚡ Bellek & Hız HUD", "Ayarlar": "⚙️ Sistem Ayarları"}
 
 DOSYA = Path(__file__).resolve().with_name("veriler.json")
 bellek.DOSYA = str(DOSYA)
@@ -187,7 +214,7 @@ bellek.DOSYA = str(DOSYA)
 def bos():
     return {"plan": {}, "log": [], "denemeler": [], "notlar": [],
             "pomodoro": [], "sinav": "YKS-TYT", "saat": 4, "hedef": 0,
-            "isim": "", "tema": "Enerji & Odak", "model": "qwen2.5:3b",
+            "isim": "", "tema": "Cyber HUD", "model": "qwen2.5:3b",
             "hafif": False}
 
 if DOSYA.exists():
@@ -215,7 +242,7 @@ if "gun" not in st.session_state:
     kocluk.seri_guncelle(veri)
     kaydet(veri)
 
-ANA, ACIK, PANEL, ARKA, KENAR = TEMA["Enerji & Odak"]
+ANA, ACIK, PANEL, ARKA, KENAR = TEMA["Cyber HUD"]
 
 def kart(b, d, a=""):
     m = "<div class='kart'><span class='b1'>" + str(b) + "</span><span class='b2'>" + str(d) + "</span>"
@@ -231,7 +258,7 @@ def ciz(f, h):
     return f
 
 def cizgi(x, y):
-    return go.Figure(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color="#3B82F6", width=3)))
+    return go.Figure(go.Scatter(x=x, y=y, mode="lines+markers", line=dict(color="#38BDF8", width=3)))
 
 def sutun(x, y):
     return go.Figure(go.Bar(x=x, y=y, text=y, textposition="outside", marker=dict(color=PALET), width=0.52))
@@ -262,14 +289,22 @@ if "sec" not in st.session_state:
     st.session_state.sec = "Ana Sayfa"
 
 with st.sidebar:
-    st.markdown("<h2 style='color:#F59E0B; margin-bottom:0;'>🎓 Süper Hoca</h2>", unsafe_allow_html=True)
-    st.caption("✨ Kişisel Sınav Koçun & Soru Çözücü")
+    st.markdown("""
+        <div style='margin-bottom:12px;'>
+            <h2 style='color:#F59E0B; margin:0; font-size:24px; font-weight:800; letter-spacing:-0.5px;'>⚡ SÜPER HOCA AI</h2>
+            <div style='font-size:12px; color:#94A3B8; margin-top:4px;'>
+                <span class='online-pulse'></span>SİSTEM AKTİF • CANLI KOKPİT
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+
     if YAPAY_ZEKA_AKTIF:
-        st.success("⚡ Bulut AI Aktif (Işık Hızında)")
+        st.markdown("<div style='background:rgba(16,185,129,0.12); border:1px solid #10B981; border-radius:10px; padding:6px 12px; font-size:12px; color:#10B981; font-weight:700;'>⚡ Groq NPU & OCR Aktif (2.7s)</div>", unsafe_allow_html=True)
     elif AI_OLLAMA:
         st.success("💻 Yerel AI Aktif (Ollama)")
     else:
-        st.info("☁️ Bulut Modu Devrede")
+        st.info("☁️ Bulut Motoru Devrede")
+
     st.divider()
     st.radio("Menü", SAYFALAR, key="sec", format_func=lambda x: ADLAR.get(x, x))
 
@@ -278,7 +313,8 @@ plan = veri["plan"]
 bitti = len([1 for g in plan.values() if g["durum"]])
 tum = len(plan)
 yuzde = int(bitti * 100 / tum) if tum else 0
-st.header(ADLAR.get(sayfa, sayfa))
+
+st.markdown(f"<h1 style='font-size:28px; font-weight:800; letter-spacing:-0.5px; margin-bottom:20px;'>{ADLAR.get(sayfa, sayfa)}</h1>", unsafe_allow_html=True)
 
 C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
          cizgi=cizgi, sutun=sutun, G=G, ANA=ANA, ACIK=ACIK,
