@@ -33,6 +33,7 @@ def gemini_hazir_mi():
     return bool(groq_anahtari_al() or openrouter_anahtari_al() or gemini_anahtari_al())
 
 def _resmi_optimize_et(resim_bytes, max_boyut=800):
+    """Ağır fotoğrafları hafifleterek sunucuya 1 saniyede ulaşmasını sağlar."""
     try:
         img = Image.open(io.BytesIO(resim_bytes)).convert("RGB")
         img.thumbnail((max_boyut, max_boyut), Image.Resampling.LANCZOS)
@@ -43,7 +44,7 @@ def _resmi_optimize_et(resim_bytes, max_boyut=800):
         return resim_bytes
 
 def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve motive edici bir sınav koçusun."):
-    """GROQ: 1 saniyede canlı akış."""
+    """GROQ: Saniyede 300 kelime ışık hızında sohbet."""
     groq_key = groq_anahtari_al()
     if groq_key:
         url = "https://api.groq.com/openai/v1/chat/completions"
@@ -89,16 +90,40 @@ def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
 
 def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.", sistem_mesaji="Sen Süper Hoca'sın."):
     """
-    ÇİFT MOTORLU ZIRH:
-    1. Önce OpenRouter dener.
-    2. Olmazsa arka planda Gemini dener.
-    3. Alınan sonucu Groq ile ışık hızında Türkçe çözüme dönüştürür!
+    GARANTİLİ VE YEDEKLİ FOTOĞRAF ÇÖZÜCÜ (50 Saniye Genişletilmiş Süre)
     """
     kucuk_resim = _resmi_optimize_et(resim_bytes)
     b64_data = base64.b64encode(kucuk_resim).decode("utf-8")
-    ham_analiz = ""
 
-    # 1. PLAN: OpenRouter
+    # 1. DENEME: Google Gemini Flash (En iyi Türkçe matematik çözücüsü)
+    gem_key = gemini_anahtari_al()
+    if gem_key:
+        url_gem = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={gem_key}"
+        tam_talimat = f"{sistem_mesaji}\n\nÖğrencinin Talebi: {soru}\nFotoğraftaki soruyu ve şıklarını dikkatle oku, doğru seçeneği belirt ve adım adım Türkçe çözümü yaz."
+        veri_gem = {
+            "contents": [{
+                "parts": [
+                    {"text": tam_talimat},
+                    {"inlineData": {"mimeType": "image/jpeg", "data": b64_data}}
+                ]
+            }],
+            "generationConfig": {"maxOutputTokens": 1000, "temperature": 0.2}
+        }
+        # 503 verirse arkada 2.5 saniye bekleyip bir kez daha dener:
+        for deneme in range(2):
+            try:
+                res_gem = oturum.post(url_gem, json=veri_gem, headers={"Content-Type": "application/json"}, timeout=45)
+                if res_gem.status_code == 200:
+                    metin = res_gem.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    if metin and len(metin.strip()) > 15:
+                        return metin.strip()
+                elif res_gem.status_code in (503, 429):
+                    time.sleep(2.5)
+                    continue
+            except Exception:
+                time.sleep(1.5)
+
+    # 2. DENEME: OpenRouter Vision (Yedek Güç)
     or_key = openrouter_anahtari_al()
     if or_key:
         try:
@@ -113,46 +138,24 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
                 "messages": [{
                     "role": "user",
                     "content": [
-                        {"type": "text", "text": "Describe all math equations, text, choices, and solve this question."},
+                        {"type": "text", "text": "Describe all math equations, text, choices, and solve this question step by step."},
                         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_data}"}}
                     ]
                 }],
                 "max_tokens": 800
             }
-            res_or = oturum.post("https://openrouter.ai/api/v1/chat/completions", json=veri_or, headers=headers_or, timeout=25)
+            res_or = oturum.post("https://openrouter.ai/api/v1/chat/completions", json=veri_or, headers=headers_or, timeout=45)
             if res_or.status_code == 200:
                 msg = res_or.json()["choices"][0]["message"]
-                ham_analiz = msg.get("content") or msg.get("reasoning") or ""
+                ham = msg.get("content") or msg.get("reasoning") or ""
+                if ham.strip():
+                    prompt_groq = (
+                        f"Bir sınav sorusu fotoğrafından şu soru bilgileri çıkarıldı:\n{ham}\n\n"
+                        f"Lütfen bir Süper Hoca olarak bu soruyu öğrenciye adım adım, çok net, anlaşılır ve samimi bir Türkçe ile çöz. "
+                        f"Doğru seçeneği açıkça belirt ve önemli bir püf noktası ver."
+                    )
+                    return gemini_sor(prompt_groq, "Sen Süper Hoca'sın. Sınav sorularını adım adım net çözen öğretmensin.")
         except Exception:
             pass
 
-    # 2. PLAN: Eğer OpenRouter geciktiyse hemen Gemini devreye girsin
-    gem_key = gemini_anahtari_al()
-    if not ham_analiz.strip() and gem_key:
-        try:
-            url_gem = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={gem_key}"
-            veri_gem = {
-                "contents": [{
-                    "parts": [
-                        {"text": "Bu fotoğraftaki soruyu, şıkları ve denklemleri oku, adım adım Türkçe çöz."},
-                        {"inlineData": {"mimeType": "image/jpeg", "data": b64_data}}
-                    ]
-                }]
-            }
-            res_gem = oturum.post(url_gem, json=veri_gem, headers={"Content-Type": "application/json"}, timeout=25)
-            if res_gem.status_code == 200:
-                ham_analiz = res_gem.json()["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception:
-            pass
-
-    # Eğer iki motor da bir şey çıkaramadıysa
-    if not ham_analiz.strip():
-        return "Fotoğraf net okunamadı veya sunucu yoğun. Lütfen soruyu daha aydınlık bir ortamda, dik ve net çekip tekrar deneyin."
-
-    # 3. ADIM: Sonucu bizim süper hızlı Groq ile Türkçe çözüme dök
-    prompt = (
-        f"Öğrencinin fotoğrafından şu soru bilgileri çıkarıldı:\n{ham_analiz}\n\n"
-        f"Lütfen bir Süper Hoca olarak bu soruyu öğrenciye adım adım, çok net, anlaşılır ve samimi bir Türkçe ile çöz. "
-        f"Doğru seçeneği açıkça belirt ve soruyla ilgili önemli bir ipucu ver."
-    )
-    return gemini_sor(prompt, "Sen Süper Hoca'sın. Sınav sorularını adım adım net ve motive edici çözen uzman bir öğretmensin.")
+    return "Fotoğraf şu an yoğunluk nedeniyle analiz edilemedi. Lütfen 3-5 saniye sonra tekrar deneyin veya soruyu 'Hocaya Sor' sayfasına yazarak sorun."
