@@ -9,7 +9,7 @@ import sayfa1, sayfa2
 st.set_page_config(page_title="Süper Hoca AI", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --- KESİN VE ZORLAYICI SİBER MENÜ VE ARKA PLAN CSS'İ ---
+# --- SİBER MENÜ VE ARKA PLAN CSS'İ ---
 SIBER_EFEKT_CSS = """
 <style>
 /* 1. SİBER KOORDİNAT ARKA PLANI */
@@ -77,15 +77,13 @@ header[data-testid="stHeader"] {
 .eq-bar:nth-child(3) { animation-delay: 0.4s; }
 .eq-bar:nth-child(4) { animation-delay: 0.1s; }
 
-/* 5. =================== MENÜ BUTONLARINI SİBER TUŞLARA ÇEVİRME =================== */
-/* O eski yuvarlak radyo ikonlarını ve dairelerini tamamen sil */
+/* 5. MENÜ BUTONLARI */
 [data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child,
 [data-testid="stSidebar"] div[role="radiogroup"] input,
 [data-testid="stSidebar"] div[role="radiogroup"] svg {
     display: none !important;
 }
 
-/* Her menü maddesini fütüristik bir tuş yap */
 [data-testid="stSidebar"] [data-baseweb="radio"],
 [data-testid="stSidebar"] div[role="radiogroup"] label {
     background: rgba(17, 24, 39, 0.7) !important;
@@ -101,7 +99,6 @@ header[data-testid="stHeader"] {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Menüdeki yazı rengi */
 [data-testid="stSidebar"] [data-baseweb="radio"] div,
 [data-testid="stSidebar"] [data-baseweb="radio"] p,
 [data-testid="stSidebar"] div[role="radiogroup"] label p {
@@ -111,7 +108,6 @@ header[data-testid="stHeader"] {
     letter-spacing: 0.4px !important;
 }
 
-/* MENÜ ÜZERİNE GELİNDİĞİNDE (SAĞA KAY + NEON PARLA) */
 [data-testid="stSidebar"] [data-baseweb="radio"]:hover,
 [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
     transform: translateX(6px) !important;
@@ -125,7 +121,6 @@ header[data-testid="stHeader"] {
     text-shadow: 0 0 8px rgba(56, 189, 248, 0.6) !important;
 }
 
-/* SEÇİLİ / AKTİF OLAN MENÜ (ALTIN SARI & MAVİ HOLOGRAM) */
 [data-testid="stSidebar"] [data-baseweb="radio"]:has(input:checked),
 [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked),
 [data-testid="stSidebar"] [data-baseweb="radio"][aria-checked="true"] {
@@ -142,7 +137,7 @@ header[data-testid="stHeader"] {
     text-shadow: 0 0 10px rgba(245, 158, 11, 0.8) !important;
 }
 
-/* 6. HOLOGRAM VE KAYAN IŞIK KARTLARI */
+/* 6. KARTLAR */
 .kart {
     background: linear-gradient(135deg, rgba(20, 30, 52, 0.7), rgba(10, 16, 32, 0.85)) !important;
     border: 1px solid rgba(59, 130, 246, 0.2) !important;
@@ -214,12 +209,13 @@ KATEGORI = ["Genel", "Matematik", "Turkce", "Fen", "Sosyal",
             "Formul", "Kelime", "Hata Defteri"]
 SINAVLAR = list(kocluk.KONULAR)
 
+# TEKNİK SAYFALAR (YAPAY ZEKA VE PERFORMANS) KALDIRILDI, SADECE ÖĞRENCİ SAYFALARI:
 SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Soru Takibi", "Pomodoro", "Gunluk Durum", "Notlar",
             "Soru Coz", "Hizli Quiz", "Kartlar", "Soru Uret",
             "Sinav Modu", "Net Takibi", "Puan Hesapla",
             "Hata Defteri", "Haftalik Rapor", "Basarilarim",
-            "Hocaya Sor", "Yapay Zeka", "Performans", "Ayarlar"]
+            "Hocaya Sor", "Ayarlar"]
 
 ADLAR = {"Ana Sayfa": "⚡ Komuta Merkezi", "Program": "📅 Haftalık Plan",
          "Bugun": "🎯 Günlük Hedef", "Konular": "📚 Konu Ağacı", "Tekrar": "🔄 Akıllı Bellek",
@@ -230,8 +226,7 @@ ADLAR = {"Ana Sayfa": "⚡ Komuta Merkezi", "Program": "📅 Haftalık Plan",
          "Sinav Modu": "⏳ Sınav Simülatörü", "Net Takibi": "📈 Net Analizörü",
          "Puan Hesapla": "🧮 Puan Motoru", "Hata Defteri": "📕 Hata Tarayıcı",
          "Haftalik Rapor": "📋 AI Haftalık Karnesi", "Basarilarim": "🏆 Rozetler & XP",
-         "Hocaya Sor": "💬 Süper Hoca AI (Canlı)", "Yapay Zeka": "🤖 Çekirdek Durumu",
-         "Performans": "⚡ Bellek & Hız HUD", "Ayarlar": "⚙️ Sistem Ayarları"}
+         "Hocaya Sor": "💬 Süper Hoca AI (Canlı)", "Ayarlar": "⚙️ Sistem Ayarları"}
 
 DOSYA = Path(__file__).resolve().with_name("veriler.json")
 bellek.DOSYA = str(DOSYA)
@@ -360,7 +355,7 @@ C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
 
 if sayfa in ("Ana Sayfa", "Program", "Bugun", "Notlar", "Net Takibi", "Pomodoro"):
     sayfa1.goster(sayfa, C)
-elif sayfa in ("Hocaya Sor", "Soru Uret", "Yapay Zeka", "Performans", "Ayarlar"):
+elif sayfa in ("Hocaya Sor", "Soru Uret", "Ayarlar"):
     sayfa2.goster(sayfa, C)
 elif sayfa == "Konular":
     kocluk.sayfa_konular(veri, kaydet, kart, G)
