@@ -12,7 +12,7 @@ st.set_page_config(page_title="Süper Hoca", page_icon="🎓",
 # --- İÇ AÇICI, RENKLİ VE MODERN TASARIM MOTORU ---
 MODERN_RENKLI_CSS = """
 <style>
-/* 1. FERAH VE CANLI ARKA PLAN (Karanlık havayı yok eder) */
+/* 1. FERAH VE CANLI ARKA PLAN */
 .stApp {
     background: radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
                 radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.15) 0px, transparent 50%),
@@ -33,13 +33,13 @@ header[data-testid="stHeader"] {
     border: none !important;
 }
 
-/* 3. SOL MENÜ: ŞIK SİYAH/LACİVERT VE SARI/MAVİ PARILTI */
+/* 3. SOL MENÜ */
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0d1527 0%, #080c16 100%) !important;
     border-right: 1px solid rgba(59, 130, 246, 0.2) !important;
 }
 
-/* 4. RENGARENK VE MODERN KARTLAR (.kart) */
+/* 4. RENGARENK VE MODERN KARTLAR */
 .kart {
     background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95)) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -83,7 +83,7 @@ header[data-testid="stHeader"] {
     margin-top: 8px !important;
 }
 
-/* 5. GÖZ ALICI CANLI BUTONLAR (MAVİ & SARI GEÇİŞLİ) */
+/* 5. GÖZ ALICI CANLI BUTONLAR */
 .stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #F59E0B 100%) !important;
     color: #FFFFFF !important;
@@ -110,7 +110,7 @@ header[data-testid="stHeader"] {
     color: #38BDF8 !important;
 }
 
-/* 6. CHAT MESAJLARI (HOCAYA SOR ALANI) */
+/* 6. CHAT MESAJLARI */
 [data-testid="stChatMessage"] {
     background: rgba(30, 41, 59, 0.6) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -123,7 +123,7 @@ header[data-testid="stHeader"] {
     background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9)) !important;
 }
 
-/* 7. FORM KUTULARI VE GİRDİ ALANLARI */
+/* 7. GİRDİ KUTULARI */
 .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] {
     background: rgba(15, 23, 42, 0.8) !important;
     border: 1px solid rgba(59, 130, 246, 0.3) !important;
@@ -144,10 +144,7 @@ except Exception:
     G = {"use_container_width": True}
 
 TEMA = {
-    "Enerji & Odak": ("#3B82F6", "#F59E0B", "#1E293B", "#0B0F19", "#2563EB"),
-    "Pudra Pembesi": ("#F4AAC6", "#FFDEEB", "#684455", "#4F3442", "#563648"),
-    "Gece Mavisi": ("#6D8EFF", "#A8BCFF", "#171C28", "#0C0F16", "#11151F"),
-    "Zumrut": ("#4ADE80", "#8CEFAF", "#13201A", "#0A100D", "#0E1813")
+    "Enerji & Odak": ("#3B82F6", "#F59E0B", "#1E293B", "#0B0F19", "#2563EB")
 }
 PALET = ["#3B82F6", "#F59E0B", "#10B981", "#EC4899",
          "#8B5CF6", "#06B6D4", "#F97316", "#14B8A6"]
@@ -163,12 +160,15 @@ DERS = {"YKS-TYT": ["Turkce", "Matematik", "Fen", "Sosyal"],
 KATEGORI = ["Genel", "Matematik", "Turkce", "Fen", "Sosyal",
             "Formul", "Kelime", "Hata Defteri"]
 SINAVLAR = list(kocluk.KONULAR)
+
+# TEMA SEÇİMİ (GÖRÜNÜM) MENÜDEN KALDIRILDI:
 SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Soru Takibi", "Pomodoro", "Gunluk Durum", "Notlar",
             "Soru Coz", "Hizli Quiz", "Kartlar", "Soru Uret",
             "Sinav Modu", "Net Takibi", "Puan Hesapla",
             "Hata Defteri", "Haftalik Rapor", "Basarilarim",
-            "Hocaya Sor", "Yapay Zeka", "Performans", "Gorunum", "Ayarlar"]
+            "Hocaya Sor", "Yapay Zeka", "Performans", "Ayarlar"]
+
 ADLAR = {"Ana Sayfa": "🏠 Ana Sayfa", "Program": "📅 Haftalık Program",
          "Bugun": "⚡ Bugün Ne Var?", "Konular": "📚 Konu Takibi", "Tekrar": "🔄 Akıllı Tekrar",
          "Soru Takibi": "📊 Soru Takibi", "Pomodoro": "⏱️ Odaklan (Pomodoro)",
@@ -179,8 +179,7 @@ ADLAR = {"Ana Sayfa": "🏠 Ana Sayfa", "Program": "📅 Haftalık Program",
          "Puan Hesapla": "🧮 Net & Puan Hesapla", "Hata Defteri": "📕 Hata Defterim",
          "Haftalik Rapor": "📋 Haftalık Karne", "Basarilarim": "🏆 Başarı Rozetlerim",
          "Hocaya Sor": "💬 Hocaya Sor (AI)", "Yapay Zeka": "🤖 Yapay Zeka Durumu",
-         "Performans": "⚡ Hız & Bellek",
-         "Gorunum": "🎨 Tema Seçimi", "Ayarlar": "⚙️ Ayarlar"}
+         "Performans": "⚡ Hız & Bellek", "Ayarlar": "⚙️ Ayarlar"}
 
 DOSYA = Path(__file__).resolve().with_name("veriler.json")
 bellek.DOSYA = str(DOSYA)
@@ -216,7 +215,7 @@ if "gun" not in st.session_state:
     kocluk.seri_guncelle(veri)
     kaydet(veri)
 
-ANA, ACIK, PANEL, ARKA, KENAR = TEMA.get(veri.get("tema", "Enerji & Odak"), TEMA["Enerji & Odak"])
+ANA, ACIK, PANEL, ARKA, KENAR = TEMA["Enerji & Odak"]
 
 def kart(b, d, a=""):
     m = "<div class='kart'><span class='b1'>" + str(b) + "</span><span class='b2'>" + str(d) + "</span>"
@@ -292,7 +291,7 @@ C = dict(veri=veri, kaydet=kaydet, log=log, kart=kart, ciz=ciz,
 
 if sayfa in ("Ana Sayfa", "Program", "Bugun", "Notlar", "Net Takibi", "Pomodoro"):
     sayfa1.goster(sayfa, C)
-elif sayfa in ("Hocaya Sor", "Soru Uret", "Yapay Zeka", "Performans", "Gorunum", "Ayarlar"):
+elif sayfa in ("Hocaya Sor", "Soru Uret", "Yapay Zeka", "Performans", "Ayarlar"):
     sayfa2.goster(sayfa, C)
 elif sayfa == "Konular":
     kocluk.sayfa_konular(veri, kaydet, kart, G)
