@@ -43,51 +43,175 @@ def _sohbet(C):
     v = C["veri"]
     gemini_var = C.get("GEMINI_HAZIR", gemini.gemini_hazir_mi())
 
-    # --- SOHBET SAYFASINA ÖZEL CANLI STÜDYO CSS'İ ---
+    # --- NEŞELİ BOT VE CANLI KARAKTER CSS'İ ---
     st.markdown("""
         <style>
-        .studio-banner {
-            background: linear-gradient(135deg, rgba(30, 58, 138, 0.5) 0%, rgba(245, 158, 11, 0.15) 100%);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 20px;
-            padding: 22px 26px;
-            margin-bottom: 20px;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        @keyframes bot-salinim {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
         }
-        .studio-title {
-            font-size: 22px;
+        @keyframes goz-kirp {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        @keyframes anten-isik {
+            0%, 100% { box-shadow: 0 0 8px #F59E0B; }
+            50% { box-shadow: 0 0 20px #F59E0B, 0 0 30px #EF4444; }
+        }
+        .bot-kapsayici {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.45) 0%, rgba(245, 158, 11, 0.15) 100%);
+            border: 2px solid rgba(59, 130, 246, 0.35);
+            border-radius: 24px;
+            padding: 20px 24px;
+            margin-bottom: 22px;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+        .bot-govde {
+            animation: bot-salinim 3s ease-in-out infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            min-width: 90px;
+        }
+        .bot-kep {
+            font-size: 28px;
+            position: absolute;
+            top: -22px;
+            right: 12px;
+            transform: rotate(15deg);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+        }
+        .bot-kafa {
+            width: 76px;
+            height: 64px;
+            background: linear-gradient(145deg, #1E293B, #0F172A);
+            border: 2px solid #38BDF8;
+            border-radius: 20px;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .bot-anten {
+            width: 4px;
+            height: 12px;
+            background: #38BDF8;
+            position: absolute;
+            top: -12px;
+            border-radius: 2px;
+        }
+        .bot-anten-top {
+            width: 10px;
+            height: 10px;
+            background: #F59E0B;
+            border-radius: 50%;
+            position: absolute;
+            top: -20px;
+            animation: anten-isik 1.5s infinite;
+        }
+        .bot-ekran {
+            width: 60px;
+            height: 44px;
+            background: #030712;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .bot-gozler {
+            display: flex;
+            gap: 14px;
+        }
+        .bot-goz {
+            width: 10px;
+            height: 10px;
+            background: #38BDF8;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #38BDF8;
+            animation: goz-kirp 4s infinite;
+        }
+        .bot-agiz {
+            width: 22px;
+            height: 10px;
+            border-bottom: 3px solid #F59E0B;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 2px 4px rgba(245, 158, 11, 0.5);
+        }
+        .bot-balon {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 18px;
+            padding: 14px 18px;
+            position: relative;
+            flex-grow: 1;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        .bot-balon:before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-right: 10px solid rgba(245, 158, 11, 0.35);
+        }
+        .bot-isim {
+            font-size: 17px;
             font-weight: 900;
-            background: linear-gradient(135deg, #FFFFFF 30%, #F59E0B 100%);
+            background: linear-gradient(135deg, #FFFFFF, #F59E0B);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-        .quick-btn {
-            background: rgba(30, 41, 59, 0.7) !important;
-            border: 1px solid rgba(56, 189, 248, 0.3) !important;
-            border-radius: 12px !important;
-            color: #E2E8F0 !important;
-            font-size: 13px !important;
-            font-weight: 600 !important;
-            transition: all 0.2s ease !important;
+        .bot-mesaj {
+            color: #E2E8F0;
+            font-size: 14px;
+            margin-top: 4px;
+            line-height: 1.45;
         }
         </style>
     """, unsafe_allow_html=True)
 
-    # 1. CANLI STÜDYO BANNERI
+    # 1. NEŞELİ ROBOT HOCA VE GÜLEN GÖZLER KARŞILAMASI
     st.markdown(f"""
-        <div class='studio-banner'>
-            <div class='studio-title'>🎓 Süper Hoca Canlı Koçluk Stüdyosu</div>
-            <div style='color:#94A3B8; font-size:14px; line-height:1.5;'>
-                Hazırlandığın Sınav: <b style='color:#38BDF8;'>{v.get('sinav', 'Sınav')}</b> | 
-                Durum: <span style='color:#10B981; font-weight:700;'>● 7/24 Çevrimiçi (Groq NPU)</span><br>
-                Aklına takılan soruyu sor, sınav stratejisi belirle veya ders çalışırken moral depola!
+        <div class='bot-kapsayici'>
+            <div class='bot-govde'>
+                <div class='bot-kep'>🎓</div>
+                <div class='bot-anten-top'></div>
+                <div class='bot-anten'></div>
+                <div class='bot-kafa'>
+                    <div class='bot-ekran'>
+                        <div class='bot-gozler'>
+                            <div class='bot-goz'></div>
+                            <div class='bot-goz'></div>
+                        </div>
+                        <div class='bot-agiz'></div>
+                    </div>
+                </div>
+            </div>
+            <div class='bot-balon'>
+                <div class='bot-isim'>🤖 Süper Bot <span style='font-size:11px; background:#10B981; color:#fff; padding:2px 8px; border-radius:10px; -webkit-text-fill-color:#fff;'>NEŞELİ & HAZIR</span></div>
+                <div class='bot-mesaj'>
+                    Selam şampiyon! 🌟 Bugün enerjim tavan! <b>{v.get('sinav', 'Sınav')}</b> için aklına takılan ne varsa sor; birlikte çözelim, netleri uçuralım! Hazırım, sorunu patlat! 😄🚀
+                </div>
             </div>
         </div>
     """, unsafe_allow_html=True)
 
-    # 2. UZMAN MODU SEÇİCİ
+    # 2. HOCA MODU SEÇİCİ
     mod_secim = st.radio(
         "Hocanın Modunu Seç:",
         ["🎯 Sınav Koçu", "👨‍🏫 Konu Anlatıcı", "🔥 Yüksek Motivasyon", "💡 Sınav Taktisyeni"],
@@ -96,47 +220,48 @@ def _sohbet(C):
     )
 
     sistem_mesajlari = {
-        "🎯 Sınav Koçu": f"Sen Süper Hoca'sın. Öğrenci {v.get('sinav', 'Sınav')} sınavına hazırlanıyor. Net artırma stratejileri, çalışma planı ve disiplin odaklı konuşan deneyimli bir koçsun.",
-        "👨‍🏫 Konu Anlatıcı": f"Sen Süper Hoca'sın. Konuları hikayeleştirerek, en anlaşılır benzetmelerle ve formüllerin mantığını öğreterek anlatan harika bir öğretmensin.",
-        "🔥 Yüksek Motivasyon": f"Sen Süper Hoca'sın. Enerjisi tavan yapmış, pes etmeyi asla kabul etmeyen, öğrencinin içindeki şampiyonu uyandıran ateşleyici bir motivasyon koçusun.",
-        "💡 Sınav Taktisyeni": f"Sen Süper Hoca'sın. Sınav anı yönetimi, süre yetiştirme, turlama taktiği, soru eleme sanatında uzmanlaşmış taktiksel bir rehbersin."
+        "🎯 Sınav Koçu": f"Sen Süper Hoca'sın. Öğrenci {v.get('sinav', 'Sınav')} sınavına hazırlanıyor. Net artırma stratejileri, çalışma planı ve disiplin odaklı konuşan, çok samimi ve neşeli bir koçsun.",
+        "👨‍🏫 Konu Anlatıcı": f"Sen Süper Hoca'sın. Konuları hikayeleştirerek, en eğlenceli ve anlaşılır benzetmelerle anlatan güler yüzlü bir öğretmensin.",
+        "🔥 Yüksek Motivasyon": f"Sen Süper Hoca'sın. Enerjisi tavan yapmış, asla pes ettirmeyen, 'Sen bu sınavın canına okursun!' diyen ateşleyici neşeli bir motivatörsün.",
+        "💡 Sınav Taktisyeni": f"Sen Süper Hoca'sın. Sınav anı yönetimi, süre turlama taktiği, soru eleme tüyoları veren eğlenceli bir rehbersin."
     }
     aktif_sistem = sistem_mesajlari.get(mod_secim, sistem_mesajlari["🎯 Sınav Koçu"])
 
     if "sohbet" not in st.session_state:
         st.session_state.sohbet = []
 
-    # 3. EĞER SOHBET BOŞSA: HIZLI VE RENKLİ BAŞLATICI KARTLAR GÖSTER
+    # 3. HIZLI VE RENKLİ BAŞLATICI KARTLAR (SOHBET BOŞSA)
     tetiklenen_soru = None
     if not st.session_state.sohbet:
-        st.markdown("<p style='font-size:13px; font-weight:700; color:#F59E0B; text-transform:uppercase; letter-spacing:1px; margin-top:10px;'>⚡ Hızlı Başlatıcılar (Tek Tıkla Sor):</p>", unsafe_allow_html=True)
+        st.markdown("<p style='font-size:12px; font-weight:800; color:#F59E0B; text-transform:uppercase; letter-spacing:1px; margin-top:6px;'>⚡ Neşeli Başlatıcılar (Dokun ve Başla):</p>", unsafe_allow_html=True)
         col1, col2 = st.columns(2, gap="small")
         with col1:
-            if st.button("🔥 Bugün hiç çalışasım yok, acil moral ver!", use_container_width=True):
-                tetiklenen_soru = "Bugün hiç çalışasım yok, masaya oturamıyorum. Bana acil moral ve motivasyon verir misin?"
-            if st.button("📈 Matematik netlerimi nasıl hızlı artırırım?", use_container_width=True):
-                tetiklenen_soru = "Matematikte netlerim bir yerde tıkandı, yukarı çıkmıyor. Netlerimi hızlıca artırmak için bana 3 somut taktik ver."
+            if st.button("🔥 Bugün hiç çalışasım yok, acil neşe ve moral ver!", use_container_width=True):
+                tetiklenen_soru = "Bugün hiç çalışasım yok, masaya oturamıyorum. Bana acil neşeli bir moral ve motivasyon verir misin?"
+            if st.button("📈 Matematik netlerimi nasıl 10 net artırırım?", use_container_width=True):
+                tetiklenen_soru = "Matematikte netlerim tıkandı. Netlerimi hızlıca artırmak için bana 3 pratik taktik ver."
         with col2:
-            if st.button("⏱️ Denemelerde süre yetiştiremiyorum, ne yapmalıyım?", use_container_width=True):
-                tetiklenen_soru = "Deneme çözerken sürem asla yetmiyor, son sorulara bakamıyorum. Süre yönetimi için turlama taktiğini anlatır mısın?"
-            if st.button("🧠 Paragraf çözerken odaklanamıyorum!", use_container_width=True):
-                tetiklenen_soru = "Uzun paragraf ve problem sorularını okurken dikkatim dağılıyor, soruyu baştan okumak zorunda kalıyorum. Çözümü nedir?"
+            if st.button("⏱️ Denemelerde süre yetiştiremiyorum, ne yapayım?", use_container_width=True):
+                tetiklenen_soru = "Deneme çözerken sürem yetmiyor. Süre yönetimi ve turlama taktiğini en eğlenceli şekilde anlatır mısın?"
+            if st.button("🧠 Paragraf çözerken uykum geliyor, dikkatim dağılıyor!", use_container_width=True):
+                tetiklenen_soru = "Uzun paragraf ve problem sorularını okurken dikkatim dağılıyor. Buna nasıl son veririm?"
 
-    # 4. SOHBET GEÇMİŞİNİ YAZDIR
+    # 4. SOHBET GEÇMİŞİ (NEŞELİ BOT VE ÖĞRENCİ AVATARLARIYLA)
     for m in st.session_state.sohbet:
-        with st.chat_message(m["r"]):
+        avatar_icon = "🧑‍🎓" if m["r"] == "user" else "🤖"
+        with st.chat_message(m["r"], avatar=avatar_icon):
             st.markdown(m["t"])
 
-    # 5. KULLANICI GİRDİSİ (Metin kutusu veya hızlı buton)
-    q = st.chat_input("Hocaya sorunu veya takıldığın konuyu yaz...")
+    # 5. KULLANICI GİRDİSİ
+    q = st.chat_input("Süper Bot'a sorunu yaz veya dertleş...")
     sorulacak_soru = tetiklenen_soru or q
 
     if sorulacak_soru:
         st.session_state.sohbet.append({"r": "user", "t": sorulacak_soru})
-        with st.chat_message("user"):
+        with st.chat_message("user", avatar="🧑‍🎓"):
             st.markdown(sorulacak_soru)
 
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant", avatar="🤖"):
             if gemini_var:
                 c = st.write_stream(gemini.gemini_sor_akis(sorulacak_soru, aktif_sistem))
             else:
@@ -147,7 +272,7 @@ def _sohbet(C):
         if tetiklenen_soru:
             st.rerun()
 
-    # 6. SOHBET AKSİYONLARI (Temizle)
+    # 6. SOHBETİ TEMİZLE
     if st.session_state.sohbet:
         st.write("")
         c1, c2 = st.columns([1, 4])
