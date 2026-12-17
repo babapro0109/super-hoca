@@ -3,7 +3,7 @@ import os, json, re, datetime, time, random
 import streamlit as st
 import gemini
 
-# --- TÜM SINAVLAR VE MÜFREDAT KONU AĞACI ---
+# --- TÜM SINAVLAR VE MÜFREDAT KONULARI ---
 TUM_SINAVLAR = {
     "YKS-TYT": {
         "Türkçe & Paragraf": ["Paragrafta Anlam & Ana Fikir", "Cümlede Anlam & Çıkarım", "Anlatım Teknikleri", "Metin Yorumlama"],
@@ -53,7 +53,7 @@ VARSAYILAN_SORULAR = [
     },
     {
         "no": 5, "baslik": "Kasa Soygunu ve Mantıksal İspat",
-        "soru": "Metin:\n“Bir şirketin kasasından mesai bitiminde önemli evraklar çalınmıştır. Olay anında binada sadece Ahmet, Burak, Cemal ve Deniz bulunmaktadır. Şüphelilerin ifadeleri şöyledir:\n• Ahmet: 'Hırsızlığı Burak yaptı, onu kasanın yanında gördüm.'\n• Burak: 'Cemal yalan söylüyor, kasanın şifresini sadece Deniz biliyordu.'\n• Cemal: 'Hırsızlığı kesinlikle Ahmet yapmadı.'\n• Deniz: 'Burak doğru söylüyor, ben şifreyi biliyordum ama kasaya dokunmadım.'\nDedektif bu 4 kişiden SADECE BİRİNİN DOĞRU söylediğini tespit etmiştir.”\n\nSoru:\nEvrakları çalan kimdir? İfadelerin doğruluk analizini yaparak gerekçeli ispatını yazınız.",
+        "soru": "Metin:\n“Bir şirketin kasasından mesai bitiminde önemli evraklar çalınmıştır. Olay anında binada sadece Ahmet, Burak, Cemal ve Deniz bulunmaktadır. Şüphelilerin dedektife verdiği ifadeler şöyledir:\n• Ahmet: 'Hırsızlığı Burak yaptı, onu kasanın yanında gördüm.'\n• Burak: 'Cemal yalan söylüyor, kasanın şifresini sadece Deniz biliyordu.'\n• Cemal: 'Hırsızlığı kesinlikle Ahmet yapmadı.'\n• Deniz: 'Burak doğru söylüyor, ben şifreyi biliyordum ama kasaya dokunmadım.'\nDedektif bu 4 kişiden SADECE BİRİNİN DOĞRU söylediğini tespit etmiştir.”\n\nSoru:\nEvrakları çalan kimdir? İfadelerin doğruluk analizini yaparak gerekçeli ispatını yazınız.",
         "cevap": "Hırsız AHMET'tir. Burak doğru söylüyorsa Cemal yalan söylüyor demektir. Cemal'in 'Ahmet yapmadı' sözü yalansa hırsız Ahmet'tir. Bu durumda diğer ifadelerin tamamı yalan çıkar ve tek doğru kuralı sağlanır."
     },
     {
@@ -84,7 +84,6 @@ VARSAYILAN_SORULAR = [
 ]
 
 def _a4_yazdirilabilir_html(sorular, sinav, ders, konu, ogrenci):
-    """Yazıcıda sıfır israflı, çift taraflı A4 şablonu (Siyah-Beyaz net baskı)."""
     soru_kartlari = ""
     for s in sorular:
         f_soru = s['soru'].replace('\n', '<br>')
@@ -99,7 +98,6 @@ def _a4_yazdirilabilir_html(sorular, sinav, ders, konu, ogrenci):
             <div class="cevap-cizgi">Öğrenci Analiz ve Çözümü: ____________________________________________________________________</div>
         </div>
         """
-        f_cvp = s['cevap'].replace('\n', ' ')
 
     cevap_kartlari = "".join([f"<div class='cevap-satir'><b>Soru {s['no']}:</b> {s['cevap']}</div>" for s in sorular])
 
@@ -112,8 +110,8 @@ def _a4_yazdirilabilir_html(sorular, sinav, ders, konu, ogrenci):
 @page {{ size: A4 portrait; margin: 10mm 12mm; }}
 body {{
     font-family: -apple-system, 'Segoe UI', Arial, sans-serif;
-    color: #000000;
-    background: #ffffff;
+    color: #000000 !important;
+    background: #ffffff !important;
     margin: 0; padding: 0;
     font-size: 9.5pt;
     line-height: 1.35;
@@ -121,15 +119,15 @@ body {{
 .no-print {{ text-align: right; padding: 8px 14px; background: #f1f5f9; margin-bottom: 12px; }}
 .p-btn {{ background: #000000; color: #fff; border: none; padding: 8px 18px; font-weight: 800; border-radius: 4px; cursor: pointer; font-size: 13px; }}
 .kitapcik-header {{ border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }}
-.cift-sutun-izgara {{ column-count: 2; column-gap: 9mm; column-rule: 1px solid #cbd5e1; }}
-.print-soru {{ break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #94a3b8; }}
-.soru-header {{ font-size: 10pt; font-weight: 900; margin-bottom: 4px; color: #000000; }}
-.no-kutu {{ background: #000000; color: #ffffff; padding: 2px 6px; border-radius: 3px; font-size: 9pt; }}
-.baslik-kutu {{ color: #000000; margin-left: 4px; }}
-.soru-metin {{ color: #000000; font-weight: 600; font-size: 9.5pt; line-height: 1.35; }}
-.cevap-cizgi {{ margin-top: 6px; color: #64748b; font-size: 8.5pt; }}
+.cift-sutun-izgara {{ column-count: 2; column-gap: 9mm; column-rule: 1px solid #000000; }}
+.print-soru {{ break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #000000; }}
+.soru-header {{ font-size: 10pt; font-weight: 900; margin-bottom: 4px; color: #000000 !important; }}
+.no-kutu {{ background: #000000; color: #ffffff !important; padding: 2px 6px; border-radius: 3px; font-size: 9pt; }}
+.baslik-kutu {{ color: #000000 !important; margin-left: 4px; font-weight: 900; }}
+.soru-metin {{ color: #000000 !important; font-weight: 600; font-size: 9.5pt; line-height: 1.35; }}
+.cevap-cizgi {{ margin-top: 6px; color: #333333 !important; font-size: 8.5pt; }}
 .cevap-alani {{ margin-top: 15px; padding-top: 8px; border-top: 1.5px solid #000000; break-inside: avoid; }}
-.cevap-satir {{ font-size: 8.5pt; color: #000000; margin-bottom: 3px; line-height: 1.3; }}
+.cevap-satir {{ font-size: 8.5pt; color: #000000 !important; margin-bottom: 3px; line-height: 1.3; }}
 @media print {{ .no-print {{ display: none !important; }} }}
 </style>
 </head>
@@ -138,9 +136,9 @@ body {{
 <div class="kitapcik-header">
     <div>
         <span style="font-size: 13pt; font-weight: 900; color:#000000;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</span>
-        <div style="font-size: 9.5pt; color: #000000; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} ({len(sorular)} SORU)</div>
+        <div style="font-size: 9.5pt; color: #000000; font-weight: 900; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} ({len(sorular)} SORU)</div>
     </div>
-    <div style="font-size: 8.5pt; color: #000000; font-weight: 700;">Öğrenci: {ogrenci} | Kitapçık: A</div>
+    <div style="font-size: 8.5pt; color: #000000; font-weight: 800;">Öğrenci: {ogrenci} | Kitapçık: A</div>
 </div>
 <div class="cift-sutun-izgara">{soru_kartlari}</div>
 <div class="cevap-alani">
@@ -152,7 +150,7 @@ body {{
     return html
 
 def sayfa(veri, kaydet, kart, G):
-    # CSS: TÜM MAVİLER VE SİLİK RENKLER SİLİNDİ, TAMAMEN KÖMÜR SİYAHI VE NET!
+    # KESİN CSS: MAVİ TAMAMEN SIFIRLANDI, HER ŞEY SİMSİYAH VE KÖMÜR GİBİ NET!
     st.markdown("""
 <style>
 /* Sol menü yazıları */
@@ -164,48 +162,64 @@ def sayfa(veri, kaydet, kart, G):
     width: 100% !important;
     max-width: 880px !important;
     margin: 15px auto 30px auto !important;
-    padding: 40px 50px !important;
-    border-radius: 6px !important;
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.75), 0 2px 10px rgba(0,0,0,0.3) !important;
-    border: 2px solid #94A3B8 !important;
+    padding: 35px 45px !important;
+    border-radius: 4px !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6) !important;
+    border: 2px solid #000000 !important;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif !important;
 }
 
-/* TÜM YAZILAR ZORUNLU OLARAK SİMSİYAH! (HİÇBİR MAVİ KALMADI) */
-.fiziksel-a4-kagit, .fiziksel-a4-kagit * {
+/* KARTIN İÇİNDEKİ HER ŞEYİ KESİN SİYAH YAP */
+.fiziksel-a4-kagit, 
+.fiziksel-a4-kagit h1, 
+.fiziksel-a4-kagit h2, 
+.fiziksel-a4-kagit h3, 
+.fiziksel-a4-kagit p, 
+.fiziksel-a4-kagit span, 
+.fiziksel-a4-kagit div {
     color: #000000 !important;
 }
 
-.a4-soru-blogu {
-    margin-bottom: 25px;
-    padding-bottom: 18px;
-    border-bottom: 1.5px dashed #64748B;
+.a4-soru-kapsayici {
+    background-color: #FFFFFF !important;
+    border-bottom: 1.5px dashed #000000 !important;
+    padding-bottom: 18px !important;
+    margin-bottom: 22px !important;
 }
 
-.a4-soru-no-rozet {
+.a4-soru-no-kare {
     display: inline-block;
-    background: #000000;
+    background: #000000 !important;
     color: #FFFFFF !important;
-    font-size: 13px;
-    font-weight: 900;
-    padding: 3px 9px;
-    border-radius: 4px;
-    margin-right: 8px;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    padding: 2px 8px !important;
+    border-radius: 3px !important;
+    margin-right: 8px !important;
 }
 
-.a4-baslik-yazi {
-    font-size: 15px;
-    font-weight: 900;
+.a4-soru-basligi {
+    font-size: 15px !important;
+    font-weight: 900 !important;
     color: #000000 !important;
-    text-transform: uppercase;
+    text-transform: uppercase !important;
 }
 
-.a4-metin-govde {
-    font-size: 15.5px;
-    font-weight: 600;
+.a4-soru-paragrafi {
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
     color: #000000 !important;
-    line-height: 1.65;
-    margin-top: 10px;
+    line-height: 1.65 !important;
+    margin-top: 10px !important;
+}
+
+/* TEXT AREA İÇİ VE DIŞI KESİN OKUNUR OLSUN */
+.stTextArea textarea {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -237,7 +251,7 @@ def sayfa(veri, kaydet, kart, G):
     with col_dl2:
         pdf_html = _a4_yazdirilabilir_html(aktif_sorular, secilen_sinav, secilen_ders, secilen_konu, ogrenci_adi)
         st.download_button(
-            label=f"🖨️ A4 Kitapçığı Yazdır / İndir",
+            label="🖨️ A4 Kitapçığı Yazdır / İndir",
             data=pdf_html,
             file_name=f"A4_{secilen_sinav}_{secilen_ders}_{len(aktif_sorular)}Soru.html",
             mime="text/html",
@@ -245,13 +259,13 @@ def sayfa(veri, kaydet, kart, G):
             type="primary"
         )
 
-    # 2. İŞTE BEMBEYAZ A4 KAĞIDI VE SİMSİYAH NET YAZILAR!
+    # 2. BEYAZ A4 KAĞIDI ÜST BAŞLIĞI (SİMSİYAH ÇERÇEVELİ)
     st.markdown(f"""
     <div class='fiziksel-a4-kagit'>
-        <div style='border-bottom: 3px solid #000000; padding-bottom: 12px; margin-bottom: 22px; display:flex; justify-content:space-between; align-items:flex-end;'>
+        <div style='border-bottom: 3px solid #000000; padding-bottom: 10px; margin-bottom: 20px; display:flex; justify-content:space-between; align-items:flex-end;'>
             <div>
                 <div style='font-size:18px; font-weight:900; color:#000000;'>📄 T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
-                <div style='font-size:13px; color:#000000; font-weight:800; margin-top:3px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()}</div>
+                <div style='font-size:13px; color:#000000; font-weight:800; margin-top:2px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()}</div>
             </div>
             <div style='text-align:right; font-size:12px; color:#000000; font-weight:800;'>
                 Öğrenci: {ogrenci_adi} | Kitapçık: A
@@ -259,29 +273,31 @@ def sayfa(veri, kaydet, kart, G):
         </div>
     """, unsafe_allow_html=True)
 
-    # Bütün Sorular A4 Kağıdının İçinde Alt Alta Sırayla Akıyor (Tamamen Siyah):
+    # Bütün Sorular Siyah Yazıyla Sırayla Akıyor:
     for i, s in enumerate(aktif_sorular):
         f_soru = s['soru'].replace('\n', '<br>')
         b_ad = s.get('baslik', secilen_konu)
 
         st.markdown(f"""
-            <div class='a4-soru-blogu'>
-                <div><span class='a4-soru-no-rozet'>SORU {s['no']}</span>
-                <span class='a4-baslik-yazi'>{b_ad}</span></div>
-                <div class='a4-metin-govde'>{f_soru}</div>
+            <div class='a4-soru-kapsayici'>
+                <div>
+                    <span class='a4-soru-no-kare'>SORU {s['no']}</span>
+                    <span class='a4-soru-basligi'>{b_ad}</span>
+                </div>
+                <div class='a4-soru-paragrafi'>{f_soru}</div>
             </div>
         """, unsafe_allow_html=True)
 
         ogrenci_cevap = st.text_area(
             f"Soru {s['no']} Çözüm ve Analiziniz:",
-            key=f"cevap_alani_son_{session_key}_{i}",
-            height=140,
-            placeholder=f"Soru {s['no']} hakkındaki detaylı çıkarımınızı, gerekçenizi ve cevabınızı buraya yazın..."
+            key=f"cevap_kara_{session_key}_{i}",
+            height=130,
+            placeholder=f"Soru {s['no']} hakkındaki detaylı çıkarımınızı buraya yazın..."
         )
 
         col_btn, col_exp = st.columns([1.8, 3])
         with col_btn:
-            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_puan_son_{session_key}_{i}"):
+            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_puan_kara_{session_key}_{i}"):
                 if ogrenci_cevap.strip():
                     with st.spinner("Süper Hoca analizinizi inceliyor ve başarılarınıza işliyor..."):
                         prompt = (
@@ -316,7 +332,7 @@ def sayfa(veri, kaydet, kart, G):
 
     # A4 Kağıdının Kapanışı
     st.markdown("""
-        <div style='border-top:2px solid #000000; padding-top:10px; margin-top:20px; display:flex; justify-content:space-between; font-size:12px; color:#000000; font-weight:800;'>
+        <div style='border-top:2px solid #000000; padding-top:10px; margin-top:20px; display:flex; justify-content:space-between; font-size:12px; color:#000000; font-weight:900;'>
             <span>Süper Hoca AI Sınav ve Muhakeme Enstitüsü</span>
             <span>Test Bitti. Cevaplarınızı kontrol ediniz.</span>
         </div>
