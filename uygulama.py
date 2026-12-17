@@ -2,17 +2,17 @@ import json, datetime
 from pathlib import Path
 import streamlit as st
 import plotly.graph_objects as go
-import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera, gemini
+import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera, gemini, soru_bankasi
 from beyin import beyin
 import sayfa1, sayfa2
 
 st.set_page_config(page_title="Süper Hoca AI", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --- SİBER MENÜ, ARKA PLAN VE 3 ÇİZGİ BUTON CSS'İ ---
+# --- SİBER MENÜ VE ARKA PLAN CSS'İ ---
 SIBER_EFEKT_CSS = """
 <style>
-/* 1. KENARDAKİ 3 ÇİZGİ / MENÜ AÇMA BUTONUNU GERİ GETİR VE PARLAT */
+/* 1. KENARDAKİ 3 ÇİZGİ MENÜ BUTONU */
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapseButton"] {
     display: flex !important;
@@ -40,7 +40,7 @@ SIBER_EFEKT_CSS = """
     display: block !important;
 }
 
-/* 2. SADECE GITHUB SİMGESİ VE DEPLOY BUTONUNU GİZLE */
+/* 2. GITHUB SİMGESİ VE DEPLOY BUTONUNU GİZLE */
 header a[href*="github.com"] { display: none !important; }
 .stDeployButton { display: none !important; }
 [data-testid="stToolbarActions"] { display: none !important; }
@@ -231,9 +231,10 @@ KATEGORI = ["Genel", "Matematik", "Turkce", "Fen", "Sosyal",
             "Formul", "Kelime", "Hata Defteri"]
 SINAVLAR = list(kocluk.KONULAR)
 
+# MENÜYE "Soru Bankasi" EKLENDİ:
 SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Soru Takibi", "Pomodoro", "Gunluk Durum", "Notlar",
-            "Soru Coz", "Hizli Quiz", "Kartlar", "Soru Uret",
+            "Soru Coz", "Soru Bankasi", "Hizli Quiz", "Kartlar", "Soru Uret",
             "Sinav Modu", "Net Takibi", "Puan Hesapla",
             "Hata Defteri", "Haftalik Rapor", "Basarilarim",
             "Hocaya Sor", "Ayarlar"]
@@ -242,7 +243,9 @@ ADLAR = {"Ana Sayfa": "⚡ Komuta Merkezi", "Program": "📅 Haftalık Plan",
          "Bugun": "🎯 Günlük Hedef", "Konular": "📚 Konu Ağacı", "Tekrar": "🔄 Akıllı Bellek",
          "Soru Takibi": "📊 İlerleme Analizi", "Pomodoro": "⏱️ Derin Odak (HUD)",
          "Gunluk Durum": "🌟 Enerji Seviyesi", "Notlar": "📝 Dijital Notlar",
-         "Soru Coz": "📸 Yapay Zeka Soru Çözücü", "Hizli Quiz": "🎯 Anlık Quiz Simülasyonu",
+         "Soru Coz": "📸 Yapay Zeka Soru Çözücü",
+         "Soru Bankasi": "📚 2025/2026 Soru Bankası",
+         "Hizli Quiz": "🎯 Anlık Quiz Simülasyonu",
          "Kartlar": "🃏 Nöron Kartları", "Soru Uret": "✨ Otomatik Soru Jeneratörü",
          "Sinav Modu": "⏳ Sınav Simülatörü", "Net Takibi": "📈 Net Analizörü",
          "Puan Hesapla": "🧮 Puan Motoru", "Hata Defteri": "📕 Hata Tarayıcı",
@@ -388,6 +391,8 @@ elif sayfa == "Gunluk Durum":
     ekstra.sayfa_durum(veri, kaydet, kart, G, beyin, ciz, ANA)
 elif sayfa == "Soru Coz":
     kamera.sayfa(veri, kaydet, kart, G, beyin, efekt)
+elif sayfa == "Soru Bankasi":
+    soru_bankasi.sayfa(veri, kaydet, kart, G)
 elif sayfa == "Hizli Quiz":
     pratik.sayfa_quiz(veri, kaydet, kart, G, beyin, ciz, ANA)
 elif sayfa == "Kartlar":
