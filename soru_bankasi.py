@@ -7,8 +7,7 @@ import gemini
 SINAV_DERS_KONULAR = {
     "YKS-TYT": {
         "Türkçe & Paragraf": [
-            "Paragrafta Anlam & Ana Fikir", "Paragrafta Yapı & Akış", "Paragrafta Yardımcı Düşünceler",
-            "Cümlede Anlam & Çıkarım", "Sözcükte Anlam & Çağrışım", "Anlatım Teknikleri & Düşünceyi Geliştirme",
+            "Paragrafta Anlam & Ana Fikir", "Cümlede Anlam & Çıkarım", "Anlatım Teknikleri & Düşünceyi Geliştirme",
             "Metin Karşılaştırma & Çıkarım", "Yazım Kuralları & Noktalama", "Dilbilgisi & Cümle Analizi"
         ],
         "Matematik & Mantık": [
@@ -50,8 +49,7 @@ SINAV_DERS_KONULAR = {
             "I. ve II. Dünya Savaşları", "Soğuk Savaş ve Türk Dış Politikası"
         ],
         "Coğrafya (AYT)": [
-            "Ekosistemler ve Madde Döngüleri", "Türkiye'nin Ekonomi Politikaları",
-            "Küresel Ticaret ve Üretim Bölgeleri",
+            "Ekosistemler ve Madde Döngüleri", "Türkiye'nin Ekonomi Politikaları", "Küresel Ticaret ve Üretim Bölgeleri",
             "Çevre Sorunları ve Küresel Çözümler"
         ]
     },
@@ -81,228 +79,226 @@ SINAV_DERS_KONULAR = {
     }
 }
 
-# --- TEMEL ZENGİN SORU HAVUZU (30 ADET HAZIR SORU) ---
-CEKIRDEK_SORULAR = [
-    {"no": 1, "baslik": "Dijital Bellek ve Unutma Hakkı",
-     "soru": "Metin:\n“Geleneksel çağlarda unutmak zihnin bir kusuru değil, insanı geçmişin yükünden kurtaran arınma kalkanıydı. İnsan unutabildiği için affeder, yeni bir sayfa açabilirdi. Oysa dijital çağ, devasa sunucularıyla belleği mutlak ve silinmez kıldı. Sosyal medyadaki her anımız üzerimize kazınıyor. 'Unutulma hakkı' talebi insanın geçmişin dijital prangalarından kurtarma arzusudur.”\n\nSoru:\nYazarın 'unutma' eylemine yüklediği psikolojik işlevi, dijital belleğin dayatmasıyla karşılaştırarak 'geçmişin dijital prangaları' ifadesini analiz ediniz.",
-     "cevap": "Unutmak insan ruhunun kendini yenilemesi için zorunludur. Dijital bellek insanı geçmiş hatalarıyla ebediyen yaftalamakta, bağışlama ve dönüşüm imkanını elinden almaktadır."},
-    {"no": 2, "baslik": "Hız Kültürü ve Sabırsızlığın Estetiği",
-     "soru": "Metin:\n“Günümüz insanı, süresi birkaç dakikayı geçen bir videoya bile tahammül edemeyen bir dikkat erozyonunun kurbanıdır. Her şeyin anında tüketildiği bir dünyada 'beklemek' zaman israfı sayılmaktadır. Halbuki derin düşünce ve hakiki bir sanat eseriyle temas kurmak; sabırla oyalanmayı ve zihinsel bir kuluçka dönemini şart koşar.”\n\nSoru:\nBu parçada eleştirilen modern 'hız kültürü'nün bireyin düşünme derinliği ve sanat algısı üzerindeki tahribatını açıklayınız.",
-     "cevap": "Hız yüzeyselliği besler ve derinleşmeyi engeller. Sanat ve felsefe sabır ister; her şeyi hızlıca tüketmeye alışan zihin hakiki bilgelik ve estetik deneyimden yoksun kalır."},
-    {"no": 3, "baslik": "Kasa Soygunu ve Çelişkili İfadeler",
-     "soru": "Metin:\n“Bir şirketin kasasından mesai bitiminde önemli evraklar çalınmıştır. Olay anında binada sadece Ahmet, Burak, Cemal ve Deniz bulunmaktadır. Şüphelilerin ifadeleri şöyledir:\n• Ahmet: 'Hırsızlığı Burak yaptı, onu kasanın yanında gördüm.'\n• Burak: 'Cemal yalan söylüyor, kasanın şifresini sadece Deniz biliyordu.'\n• Cemal: 'Hırsızlığı kesinlikle Ahmet yapmadı.'\n• Deniz: 'Burak doğru söylüyor, ben şifreyi biliyordum ama kasaya dokunmadım.'\nDedektif bu 4 kişiden SADECE BİRİNİN DOĞRU söylediğini tespit etmiştir.”\n\nSoru:\nEvrakları çalan kişi kimdir? İfadelerin doğruluk analizini yaparak gerekçelendiriniz.",
-     "cevap": "Hırsız AHMET'tir. Burak doğru söylüyorsa Cemal yalan söylüyor demektir. Cemal'in 'Ahmet yapmadı' sözü yalansa hırsız Ahmet'tir. Bu durumda diğer ifadelerin tamamı yalan çıkar ve tek doğru şartı sağlanır."},
-    {"no": 4, "baslik": "Divan ve Garip Şiirinde Zihniyet",
-     "soru": "Metin:\n“Divan edebiyatında şair, saray çevresinin yüksek zevkine hitap eden soyut mazmunlar dünyasında aşkı kutsardı. 1941'de Orhan Veli ve arkadaşları Garip hareketiyle; 'Hiçbir şeyden çekmedi dünyada / Nasırdan çektiği kadar' diyerek Süleyman Efendi'nin nasırını şiirin başköşesine oturttu.”\n\nSoru:\nDivan şiirinin seçkinci dili ile Garip akımının sokak dili arasındaki zihniyet devrimini şiir anlayışları üzerinden karşılaştırınız.",
-     "cevap": "Divan şiiri biçimsel kurallarla seçkinlere hitap ederken; Garip akımı vezin ve kafiyeyi yıkarak sıradan insanın günlük dertlerini şiirin öznesi yapmıştır."},
-    {"no": 5, "baslik": "Amasya Genelgesi ve İhtilal Çağrısı",
-     "soru": "Metin:\n“22 Haziran 1919'da ilan edilen Amasya Genelgesi'nin 'Vatanın bütünlüğü tehlikededir. İstanbul Hükümeti görevini yapamamaktadır. Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddeleri, Osmanlı monarşisine karşı verilmiş örtülü bir ültimatomdur.”\n\nSoru:\nAmasya Genelgesi'nin kurtuluş savaşının amacı, gerekçesi ve yöntemini belirleyen bir 'ihtilal bildirgesi' olmasını meşruiyet açısından tahlil ediniz.",
-     "cevap": "İstanbul Hükümeti'nin acziyeti gerekçe, bağımsızlık amaç, milletin azim ve kararı yöntemdir. Egemenliğin kaynağını saraydan halka devrederek cumhuriyetin meşruiyet zeminini kurmuştur."},
-    {"no": 6, "baslik": "Zemin Sıvılaşması ve Deprem",
-     "soru": "Metin:\n“Depremlerde en büyük yıkımlar genellikle fay hattının tam üstünde değil, faydan kilometrelerce uzaktaki alüvyal ovalarda gerçekleşir. Yüksek yeraltı su seviyesine sahip gevşek kumlu zeminler sarsıntıda taşıma gücünü kaybederek sıvı gibi davranır (zemin sıvılaşması).”\n\nSoru:\nZemin sıvılaşması mekanizmasını göz önüne alarak tarım ovalarının imara açılmasının afet riski açısından sonuçlarını yorumlayınız.",
-     "cevap": "Alüvyal araziler sismik dalgaları büyüterek binaların dengesini bozar. Tarım arazilerinin yapılaşmaya açılması afetin şiddetini katlar; binalar sağlam kayalık zeminlere inşa edilmelidir."},
-    {"no": 7, "baslik": "Platon'un Mağarası ve Algı",
-     "soru": "Metin:\n“Platon'un mağara alegorisinde zincirlenmiş mahkumlar yalnızca duvara vuran gölgeleri izler ve bu siluetleri tek hakikat zannederler. İçlerinden biri zincirlerini kırıp dışarı çıktığında güneş ışığından gözleri kamaşsa da asıl hakikati (ideaları) kavrar.”\n\nSoru:\nPlaton'un mağarasındaki 'gölgeler' ile günümüz sosyal medya filtre balonları arasındaki benzerliği tahlil ediniz.",
-     "cevap": "Kullanıcılar algoritmaların sunduğu filtrelenmiş verileri tek hakikat sanmaktadır. Mağaradaki gölgeler gibi sanal içerikler de birer illüzyondur; hakiki bilgi eleştirel sorgulamayla konfor alanından çıkmayı gerektirir."},
-    {"no": 8, "baslik": "Wason Dört Kart Kuralı",
-     "soru": "Metin:\n“Masanın üzerinde [E], [K], [4], [7] kartları durmaktadır. 'Bir yüzde sesli harf varsa diğer yüzde çift sayı olmalıdır' kuralını doğrulamak için en az hangi iki kartı çevirmek zorundasınız?”\n\nSoru:\nWason seçim görevinde [E] ve [7] kartlarının çevrilme mantığını doğrulama yanlılığı açısından açıklayınız.",
-     "cevap": "[E] seslidir, arkasında çift sayı aranır. [7] tek sayıdır, arkasında sesli çıkarsa kural çöker. İnsanlar doğrulamaya odaklanırken bilimsel akıl çürütücü kanıtı (7'yi) aramayı gerektirir."},
-    {"no": 9, "baslik": "1000 Şişe ve İkili Mantık",
-     "soru": "Metin:\n“1000 şurup şişesinden 1 tanesi ölümcül zehir içermektedir ve 24 saatte öldürmektedir. Elinizde 10 denek faresi ve sadece 24 saatlik tek bir test süresi vardır.”\n\nSoru:\nİkili sayı sistemi (binary) mantığını kurarak zehirli şişeyi tek hamlede nasıl kesin olarak bulursunuz?",
-     "cevap": "Şişeler 10 bitlik binary kodla numaralandırılır (2^10=1024). Her fare bir basamağı temsil eder. Ölen fareler 1, yaşayanlar 0 yazılarak çıkan binary sayı zehirli şişeyi doğrudan verir."},
-    {"no": 10, "baslik": "Monty Hall Problemi",
-     "soru": "Metin:\n“3 kapıdan birinde araba ikisinde keçi vardır. 1. kapıyı seçtiniz, sunucu kalan iki kapıdan keçili olan 3. kapıyı açıp eledi ve 'Seçimini 2. kapıyla değiştirmek ister misin?' dedi.”\n\nSoru:\nKazanma olasılığınızı artırmak için kapınızı değiştirmeli misiniz yoksa kalmalı mısınız? Olasılık hesabıyla açıklayınız.",
-     "cevap": "Kesinlikle değiştirilmelidir. İlk seçilen kapının ihtimali 1/3'tür. Sunucu keçiyi bilerek elediği için kalan diğer kapının kazanma ihtimali 2/3'e (2 katına) çıkar."},
-    {"no": 11, "baslik": "Görelilik ve İkizler Paradoksu",
-     "soru": "Işık hızının %90'ına ulaşan uzay gemisiyle dönen ikizin Dünya'dakinden daha genç kalmasının uzay-zaman gerekçesini açıklayınız.",
-     "cevap": "Uzay ve zaman birbirine bağlıdır; uzayda hızlanan bir nesnenin zamandaki ilerleyişi durgun gözlemciye göre yavaşlar."},
-    {"no": 12, "baslik": "Aral Gölü Ekolojik Faciası",
-     "soru": "Aral Gölü'nü besleyen nehirlerin pamuk tarlalarına akıtılmasının bölgesel iklim üzerindeki yıkıcı etkisini açıklayınız.",
-     "cevap": "Gölün %90'ı kuruyarak tuz çölüne döndü, bölge termal tamponunu kaybedip aşırı karasallaştı ve kum fırtınaları tarımı mahvetti."},
-    {"no": 13, "baslik": "Tanzimat ve Bihruz Bey Tipi",
-     "soru": "Recaizade Mahmut Ekrem'in Araba Sevdası romanındaki Bihruz Bey karakteri üzerinden yüzeysel Batılılaşma eleştirisini değerlendiriniz.",
-     "cevap": "Batı'nın bilim ve ahlakını almak yerine sadece lüks tüketim ve modasını taklit eden 'alafranga züppe' tipinin gülünç ve yıkıcı durumunu sergiler."},
-    {"no": 14, "baslik": "Baltalimanı ve Sanayisizleşme",
-     "soru": "1838 Baltalimanı Antlaşması ile yabancı tüccarlara iç gümrük muafiyeti verilmesinin Osmanlı lonca teşkilatına etkisini açıklayınız.",
-     "cevap": "Fabrika üretimi ucuz İngiliz malları pazarı istila etmiş, yerli el tezgahları rekabet edemeyerek iflas etmiştir."},
-    {"no": 15, "baslik": "Descartes ve Düşünüyorum Öyleyse Varım",
-     "soru": "Descartes'ın her şeyden şüphe ederken 'Düşünüyorum öyleyse varım' sonucuna ulaşmasının epistemolojik mantığını açıklayınız.",
-     "cevap": "Şüphe etmek bir düşünme eylemidir; düşünce ise düşünen bir bilincin varlığını zorunlu kılar. Şüphe kendi varlığının ispatıdır."}
-]
+# --- HER DERS İÇİN EKSİKSİZ 15 UZUN SORU HAVUZU ---
+BRANS_HAVUZLARI = {
+    "Türkçe & Paragraf": [
+        {"no": 1, "soru": "Geleneksel çağda unutmak zihnin bir kusuru değil, insanı geçmişin yükünden kurtaran arınma kalkanıydı. İnsan unutabildiği için affeder, yeni bir sayfa açabilirdi. Oysa dijital çağ, devasa sunucularıyla belleği mutlak ve silinmez kıldı. Sosyal medyadaki her anımız üzerimize kazınıyor. 'Unutulma hakkı' talebi insanın geçmişin dijital prangalarından kurtarma arzusudur. Yazarın unutmaya yüklediği psikolojik işlevi dijital belleğin dayatmasıyla karşılaştırarak yorumlayınız.", "cevap": "Unutmak insan ruhunun kendini yenilemesi için zorunludur. Dijital bellek insanı geçmiş hatalarıyla ebediyen yaftalamakta, bağışlama ve dönüşüm imkanını elinden almaktadır."},
+        {"no": 2, "soru": "Birkaç dakikalık videoya tahammül edemeyen modern dikkat erozyonu derin tefekkürü yok etmektedir. Sanat ve felsefe durup beklemeyi şart koşarken hız kültürü bilgelik yerine yüzeysel enformasyon kırıntılarını koymaktadır. Hız kültürünün bireyin düşünme derinliği üzerindeki tahribatını açıklayınız.", "cevap": "Hız yüzeyselliği besler ve derinleşmeyi engeller. Sanat ve felsefe sabır ister; her şeyi hızlıca tüketmeye alışan zihin hakiki bilgelik ve estetik deneyimden yoksun kalır."},
+        {"no": 3, "soru": "Geleneksel mahalle insani ölçekte dayanışma üretirken gökyüzünü yırtan beton kuleler bireyi cam kafeslere hapsetti. 'Mekan mimari bir ahlaktır' sözüyle vurgulanan temel ilişkiyi mekan ve insan psikolojisi üzerinden değerlendiriniz.", "cevap": "Fiziki mekanın tasarımı bireyin sosyalleşme, empati kurma ve yalnızlaşma biçimini doğrudan belirler."},
+        {"no": 4, "soru": "Hüzün, keder, yeis ve kahır gibi zengin nüansları tek bir sarı ağlayan emojiye indirgeyen bir neslin düşünce üretme kapasitesindeki temel kısıt ne olacaktır?", "cevap": "Dilde kelimesi olmayan soyut duygular zihinde işlenemez; kavram yoksullaşması düşünceyi sığlaştırır."},
+        {"no": 5, "soru": "Bir algoritma Rembrandt üslubunda kusursuz bir portre çizebilir ama ona sanat eseri denemez. Sanatı teknik mükemmellikten ayıran asıl insani unsur nedir?", "cevap": "Sanatçının varoluşsal sancısı, acıları ve bilincidir; makinede acı ve ölüm kaygısı yoktur."},
+        {"no": 6, "soru": "Fromm'un 'Sahip Olmak' ile 'Olmak' ayrımında, sürekli eşya satın alarak içsel boşluğu kapatmaya çalışan insanın düştüğü yanılsama nedir?", "cevap": "Kimliğin satın alınan nesnelerle tamamlanacağını sanması; oysa gerçek doyum insanın kendi özünü üretmesindedir."},
+        {"no": 7, "soru": "Bir ağaca tırmanma yarışına maymunla balığı aynı anda sokan eğitim sistemi balığa ne hissettirir? Eleştirilen mantık nedir?", "cevap": "Balık hayatı boyunca aptal olduğuna inanır; tek tip standart sınav bireysel dehaları köreltir."},
+        {"no": 8, "soru": "Popper'a göre bir teoriyi bilimsel kılan doğrulanabilir olması değil çürütülebilir (yanlışlanabilir) olmasıdır. Bu yaklaşım dogmatizmi nasıl önler?", "cevap": "Hiçbir bilgiyi mutlak tabulaştırmaz, sürekli şüphe ve test ile yeni doğrulara kapı aralar."},
+        {"no": 9, "soru": "İnsanın kendini doğanın efendisi sayıp onu hammadde deposu görmesinin doğurduğu küresel kriz hangi felsefi yanılgıdan kaynaklanır?", "cevap": "İnsanın doğadan bağımsız olduğu zannı; oysa insan doğaya muhtaçtır, doğa insana değil."},
+        {"no": 10, "soru": "'Geçmişini bilmeyen millet hafızasını kaybetmiş insana benzer' benzetmesinde kolektif hafızanın toplumsal gelecekteki rolü nedir?", "cevap": "Geçmişin krizlerinden ders çıkarılmadığında aynı felaketler kaçınılmaz olarak tekrar yaşanır."},
+        {"no": 11, "soru": "Dijital bildirim bombardımanı altında kitap sayfalarında derinleşemeyen zihnin kaybettiği en büyük zihinsel yetenek nedir?", "cevap": "Düşünceleri sentezleme, uzun vadeli sabır ve alt metinleri kavrama derinliğidir."},
+        {"no": 12, "soru": "Bireylerin sosyal medyada sadece kendi fikirlerini doğrulayan çevreleri takip etmesi eleştirel aklı nasıl zehirler?", "cevap": "Farklı argümanlarla temas kesilir, önyargılar kemikleşir ve dogmatik bir kutuplaşma doğar."},
+        {"no": 13, "soru": "Yaşadığı her anı fotoğraflayıp onay (beğeni) arayan günümüz insanının 'yaşama eylemi' ile 'gösterme eylemi' arasındaki çelişki nedir?", "cevap": "Anın tadını çıkarmak yerine başkalarının gözündeki imajı kutsanmakta, gerçek deneyim yitirilmektedir."},
+        {"no": 14, "soru": "Aşırı süslü ve sanatlı bir üslubun anlatımda duruluk ilkesini zedeleyerek okurla bağ kuramamasının sebebi nedir?", "cevap": "Biçim içeriğin önüne geçer, duygu süsün altında ezilerek yapaylaşır."},
+        {"no": 15, "soru": "Düşüncenin kabalaşması ile dildeki nezaket kelimelerinin kaybolması arasındaki doğrusal bağı açıklayınız.", "cevap": "Kelimeler zihinsel tavrı şekillendirir; dildeki kabalık toplumsal hoşgörüsüzlüğü ve öfkeyi tetikler."}
+    ],
+    "Edebiyat": [
+        {"no": 1, "soru": "Divan şiirindeki 'saray estetiği ve soyut mazmunlar' ile Garip akımının 'nasır ve kundura' gibi sıradan unsurları şiire sokma hamlesini edebi zihniyet devrimi açısından kıyaslayınız.", "cevap": "Divan şiiri seçkin zümreye hitap eden soyut kurallara dayanırken; Garip akımı vezin ve kafiyeyi yıkarak sıradan insanın günlük dertlerini şiirin merkezine oturtmuştur."},
+        {"no": 2, "soru": "Oğuz Atay'ın 'Tutunamayanlar' romanındaki Selim Işık karakterinin iç monologlara çekilmesinin altındaki Doğu-Batı medeniyet çatışması ve yabancılaşmayı değerlendiriniz.", "cevap": "Geleneksel bağları kopmuş ancak Batı modernizmini de tam oturtamamış Türk aydınının yaşadığı kimlik bunalımı ve riyakar topluma uyum sağlayamama trajedisidir."},
+        {"no": 3, "soru": "Recaizade Mahmut Ekrem'in 'Araba Sevdası' romanındaki Bihruz Bey karakteri üzerinden Tanzimat sonrası yüzeysel Batılılaşma eleştirisini değerlendiriniz.", "cevap": "Batı'nın bilim ve rasyonalizmini almak yerine sadece lüks tüketim ve modasını taklit eden 'alafranga züppe' tipinin gülünç ve yıkıcı durumunu sergiler."},
+        {"no": 4, "soru": "Genç Kalemler dergisindeki 'Yeni Lisan' hareketinin dildeki yabancı kuralları tasfiye edip halk Türkçesini yazı dili yapmasının milli kimlik inşasındaki rolünü açıklayınız.", "cevap": "Aydın ile halk arasındaki dil kopukluğunu gidererek milli edebiyatın ve ortak ulusal bilincin doğmasını sağlamıştır."},
+        {"no": 5, "soru": "İkinci Yeni şairlerinin (Cemal Süreya, Ece Ayhan) dili deforme ederek soyut imgelere yönelmesinin 1950'ler siyasal atmosferiyle bağını değerlendiriniz.", "cevap": "Baskıcı siyasi şartlarda düz anlatımın yetersiz kalması şairleri soyut imgelere itmiş; dili kırarak kurulu düzenin mantığına estetik bir başkaldırı yapmışlardır."},
+        {"no": 6, "soru": "Yaşar Kemal'in 'İnce Memed' romanında dağlara çıkan Memed'in eşkıyalığının bireysel bir suç değil, sınıfsal bir adalet arayışı olmasını yorumlayınız.", "cevap": "Eşkıyalık feodal toprak ağalığının yarattığı hukuksuzluğa karşı köylünün yegane çaresidir; Memed ezilen bir halkın hürriyeti ve toprağı için isyan etmiştir."},
+        {"no": 7, "soru": "Fuzuli'nin 'Leyla ile Mecnun' mesnevisinde Mecnun'un somut Leyla'yı reddedip içindeki aşka sarılmasını 'Mecazi aşktan Hakiki aşka geçiş' açısından açıklayınız.", "cevap": "Mecnun Leyla'nın fani suretinde Tanrı'nın mutlak güzelliğini görmüş; benliğini yok ederek Yaratan'ın nurunda erimiştir. Sureti aşıp manaya ulaşmıştır."},
+        {"no": 8, "soru": "Postmodern romanlarda yazarın araya girip 'Bu bir romandır, kurgudur' demesinin (üstkurmaca) klasik realizmin gerçeklik algısını nasıl yıktığını açıklayınız.", "cevap": "Gerçekliğin mutlak olduğu inancını yıkar; metnin bir ayna değil, sadece dilden ibaret kurgusal bir oyun olduğunu okura hatırlatır."},
+        {"no": 9, "soru": "Servet-i Fünun şairlerindeki 'kaçış psikolojisi' ve melankolinin (Yeşil Yurt tasarısı) edebi temalara yansımasını dönemsel sansürle açıklayınız.", "cevap": "Siyasi baskı ve sansür nedeniyle toplumsal meselelerden kopan şairler, içe kapanık ve ağır bir dille düş-gerçek çatışmasını ve karamsarlığı işlemişlerdir."},
+        {"no": 10, "soru": "Dede Korkut Hikayeleri'nde eski bozkır 'Alp' tipi ile İslamiyet sonrası 'Gazi' tipinin kaynaşmasını geçiş dönemi özellikleri açısından değerlendiriniz.", "cevap": "Eski Türk savaşçı töresi ile İslami cihat anlayışı kaynaşmış; kahramanların töreye bağlılığı ile dini motivasyonu iç içe geçmiştir."},
+        {"no": 11, "soru": "Ahmet Hamdi Tanpınar'ın 'Saatleri Ayarlama Enstitüsü'nde saatin modernleşme metaforu olarak kullanılmasını Doğu-Batı ikilemi üzerinden açıklayınız.", "cevap": "Saat hem Batı'nın rasyonel zaman disiplinini hem de Doğu'nun kaderci ritmini temsil eder; enstitü ise toplumun yaşadığı biçimsel modernleşme parodisini simgeler."},
+        {"no": 12, "soru": "Milli Mücadele romanlarında (Yaban, Ateşten Gömlek) aydın ile köylü arasındaki mesafe ve yabancılaşmanın ele alınış biçimini değerlendiriniz.", "cevap": "Yakup Kadri Yaban'da aydının köylüyü yüzyıllarca ihmal etmesinin özeleştirisini yapar; aydın ile halk arasındaki derin kopukluk acı bir gerçeklikle sergilenir."},
+        {"no": 13, "soru": "Halk edebiyatında koşma ve semailerdeki doğa betimlemelerinin somut ve yalın olmasının Divan şiirinin soyut bahar tasvirleriyle farkını açıklayınız.", "cevap": "Halk şairi bizzat yaşadığı yaylayı, çiçeği ve derdi aracısız anlatır; Divan şairi ise kitabi ve soyut mazmunlarla idealize edilmiş bir doğa tasavvur eder."},
+        {"no": 14, "soru": "Cumhuriyet Dönemi 1980 sonrası Türk şiirinde bireyselleşme, içe kapanış ve poetik çoğulculuğun nedenlerini açıklayınız.", "cevap": "1980 askeri darbesinin toplumsal ve siyasal hareketleri bastırması, şairleri ideolojik angajmanlardan koparıp bireysel ontolojik kaygılara ve imge zenginliğine yöneltmiştir."},
+        {"no": 15, "soru": "Tasavvuf edebiyatında Yunus Emre'nin 'Sevelim sevilelim / Dünya kimseye kalmaz' çağrısının evrensel hümanist değerini değerlendiriniz.", "cevap": "Dini taassubun ve etnik ayrımların ötesinde insanı Yaratan'ın bir emaneti ve tecellisi olarak gören, sevgi ve barışa dayalı evrensel bir ahlak felsefesidir."}
+    ],
+    "Matematik & Mantık": [
+        {"no": 1, "soru": "4 şüpheliden sadece biri doğru söylüyor: Ahmet: 'Burak çaldı', Burak: 'Cemal yalan söylüyor', Cemal: 'Ahmet çalmadı', Deniz: 'Burak doğru söylüyor'. Hırsız kimdir? Gerekçelendiriniz.", "cevap": "Hırsız AHMET'tir. Burak doğruysa Cemal yalan söyler; Cemal'in 'Ahmet yapmadı' sözü yalansa hırsız Ahmet'tir. Diğer tüm ifadeler yalan kuralını sağlar."},
+        {"no": 2, "soru": "1000 şişeden 1'i zehirlidir ve 24 saatte öldürür. 10 fare ve 24 saatte zehirli şişe binary kodla nasıl kesin bulunur?", "cevap": "Şişeler 10 bitlik binary kodla numaralandırılır (2^10=1024). Ölen fareler 1, yaşayanlar 0 yazılarak şişe doğrudan bulunur."},
+        {"no": 3, "soru": "3 kapıdan birinde araba ikisinde keçi var. Birini seçtiniz, sunucu kalanlardan keçili olanı eledi. Kapı değiştirilmeli midir?", "cevap": "Kesinlikle değiştirilmelidir. İlk kapının ihtimali 1/3'tür; sunucunun elemesiyle kalan diğer kapı 2/3 kazanma şansına çıkar."},
+        {"no": 4, "soru": "A: 1 dk, B: 2 dk, C: 7 dk, D: 10 dk köprüden en çok iki kişi tek meşaleyle en az kaç dakikada geçer? Adımları yazınız.", "cevap": "17 dakikada. A-B geçer (2), A döner (1), en yavaşlar C-D geçer (10), B döner (2), A-B geçer (2). Toplam 17 dk."},
+        {"no": 5, "soru": "Fiyat sabit tutulup paket gramajı %20 azaltıldığında ürünün birim fiyatındaki reel zam yüzdesi kaçtır? İspatlayınız.", "cevap": "100 TL / 80 gr = 1.25 TL/gr olur; birim fiyattaki artış tam %25'tir."},
+        {"no": 6, "soru": "Tamamen dolu sonsuz odalı Hilbert Oteli'ne yeni gelen 1 müşteriye kimse dışarı atılmadan nasıl oda açılır?", "cevap": "Her misafir n numaralı odadan n+1 numaralı odaya kaydırılır, 1 numaralı oda yeni müşteriye boşaltılır."},
+        {"no": 7, "soru": "2 mavi 3 kırmızı şapkadan ikisini gören ilk iki bilge rengini bilemezse 3. bilge kendi rengini nasıl kırmızı bulur?", "cevap": "Diğer ikisi mavi olsaydı 1. bilge anlardı; 2. de bilemediğine göre 3. bilge mavi olamaz, kırmızıdır."},
+        {"no": 8, "soru": "[E], [K], [4], [7] kartlarında 'Seslinin arkası çift olmalı' kuralını doğrulamak için hangi iki kart çevrilmelidir?", "cevap": "[E] ve [7] kartları. Seslinin arkasında çift aranır, tek sayı olan 7'nin arkasında sesli çıkarsa kural çöker."},
+        {"no": 9, "soru": "Biri hep doğrucu biri hep yalancı iki kardeşten doğru yolu bulmak için sorulacak tek soru nedir?", "cevap": "'Kardeşine sorsaydım doğru yol hangisi derdi?' sorusu. İkisi de yalan yolu gösterir, tersine gidilir."},
+        {"no": 10, "soru": "Biri 7 biri 11 dakikalık iki kum saatiyle tam 15 dakika nasıl ölçülür?", "cevap": "İkisi başlar; 7 bittiğinde 11'likte 4 dk kalır (süre başlar). 11 bitince ters çevrilir: 4 + 11 = 15 dk."},
+        {"no": 11, "soru": "Her gün alanını 2'ye katlayan nilüfer gölü 30 günde kaplıyorsa gölün yarısı kaçıncı günde kaplıdır?", "cevap": "29. günde. Her gün ikiye katlandığı için yarım göl bir sonraki gün tam göle ulaşır."},
+        {"no": 12, "soru": "Bir sınıfta en az iki kişinin doğum gününün aynı olma olasılığının %50'yi aşması için kaç kişi yeterlidir?", "cevap": "Sadece 23 kişi yeterlidir; kombinasyonel ikili eşleşmeler olasılığı hızla katlar."},
+        {"no": 13, "soru": "9 madeni paradan 1'i sahte ve hafiftir. İki kefeli teraziyle en az kaç tartımda kesin bulunur?", "cevap": "En az 2 tartımda. Paralar 3-3-3 ayrılır, ilk tartımda grup bulunur, ikinci tartımda tek para bulunur."},
+        {"no": 14, "soru": "İki suçlu birbirini ele vermezse 1 yıl, biri satarsa 0'a 10 yıl, ikisi satarsa 5 yıl yatar. Neden 5 yılı seçerler?", "cevap": "Karşılıklı güvensizlik rasyonel bireyi en kötü senaryodan kaçmaya (itirafa) zorlar (Nash dengesi)."},
+        {"no": 15, "soru": "20 metre kuyudaki salyangoz gündüz 5 m tırmanıp gece 4 m kayarsa kuyudan kaçıncı günde çıkar?", "cevap": "16. günde. 15. gün sonunda 15 metrededir; 16. gün gündüz 5 m tırmanarak 20. metreye (çıkışa) ulaşır."}
+    ],
+    "Tarih": [
+        {"no": 1, "soru": "'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır' maddesi Osmanlı monarşisine karşı neden örtülü bir ihtilal çağrısıdır?", "cevap": "Egemenliğin kaynağını saraydan alıp halkın iradesine bağlayarak cumhuriyetin meşruiyet temelini atmıştır."},
+        {"no": 2, "soru": "Baltalimanı Antlaşması ile yabancı tüccarlara iç gümrük muafiyeti verilmesi Osmanlı yerli lonca esnafını nasıl çökertmiştir?", "cevap": "Fabrika üretimi ucuz İngiliz malları pazarı istila etmiş, yerli el tezgahları rekabet edemeyerek iflas etmiştir."},
+        {"no": 3, "soru": "Ümit Burnu'nun keşfiyle ticaret yollarının okyanuslara kayması Osmanlı'nın jeopolitik ve mali gücünü nasıl sarsmıştır?", "cevap": "Akdeniz transit gümrük gelirleri buharlaşmış, devleti kapitülasyon tavizlerine mahkum etmiştir."},
+        {"no": 4, "soru": "Milliyetçilik akımının çok uluslu Osmanlı'da özellikle Hristiyan Balkan tebaasında hızla isyana dönüşme gerekçesi nedir?", "cevap": "Büyük devletlerin kışkırtması ve her milletin kendi bağımsız devletini kurma ideali imparatorluğu parçalamıştır."},
+        {"no": 5, "soru": "Padişahın 'Ben dahi bu kanunlara uyacağım' demesi Türk anayasal tarihinde neden mutlak bir kırılma noktasıdır?", "cevap": "Padişah keyfi otoritesini ilk kez yazılı bir yasanın altına bağlamış, hukuk devleti anlayışı doğmuştur."},
+        {"no": 6, "soru": "Merkezi Roma otoritesinin çökmesiyle halkın yerel şato sahiplerine sığınması Avrupa'da hangi sosyo-ekonomik düzeni doğurdu?", "cevap": "Can güvenliği karşılığı toprağını teslim eden köylülerle toprağa dayalı feodalite (derebeylik) düzeni kuruldu."},
+        {"no": 7, "soru": "Gediz Muharebesi sonrası gerilla Kuvayı Milliye birliklerinin kaldırılarak düzenli orduya geçilmesinin zorunlu askeri sebebi nedir?", "cevap": "Gerilla işgali oyalayabilirdi ancak düzenli Yunan ordusunu yurttan taarruzla atacak disipline sahip değildi."},
+        {"no": 8, "soru": "Lozan'da Türkiye'nin kapitülasyonların koşulsuz kaldırılmasında diretmesinin tam bağımsızlık ilkesiyle bağı nedir?", "cevap": "Yabancılara yargı ve vergi muafiyeti tanıyan kapitülasyonlar bir devletin egemenliğini felç eden en ağır prangaydı."},
+        {"no": 9, "soru": "Kut inancına sahip hakanın yetkilerinin Töre kuralları ve Kurultay ile sınırlandırılması yönetimde neyi engellemiştir?", "cevap": "Hakanın keyfi bir tiran olmasını engellemiş, halka ve adalete hesap verme zorunluluğu getirmiştir."},
+        {"no": 10, "soru": "Medrese, mektep ve yabancı okulların tek çatı altında MEB'e bağlanması toplumdaki hangi tehlikeli yarılmayı önlemiştir?", "cevap": "Aynı millet içinde birbiriyle çatışan üç farklı dünya görüşünde nesil yetişmesini engelleyip kültür birliği kurmuştur."},
+        {"no": 11, "soru": "II. Mahmut'un taşradaki güçlü ayanlarla Sened-i İttifak imzalamasının merkezi otorite açısından çelişkisi nedir?", "cevap": "Padişah kendi otoritesine rakip yerel güçleri hukuken tanımak zorunda kalmış, zayıflığını belgelemiştir."},
+        {"no": 12, "soru": "İtilaf devletlerinin Mondros 7. maddesini (stratejik noktaları işgal hakkı) koydurma gayesi neydi?", "cevap": "Tüm Anadolu'yu uluslararası hukuka uygunmuş gibi göstererek istedikleri an işgal etme kılıfı hazırlamaktı."},
+        {"no": 13, "soru": "TBMM açıldıktan hemen sonra çıkarılan Hıyanet-i Vataniye Kanunu ve İstiklal Mahkemeleri neyi amaçlamıştır?", "cevap": "Meclisin otoritesini tanımayan iç isyanları bastırmak ve asker kaçaklarını engelleyerek orduyu ayakta tutmaktır."},
+        {"no": 14, "soru": "Kurtuluş Savaşı'nda tek bir mermi dahi atılmadan Doğu Trakya ve Boğazların kurtarılmasını sağlayan diplomatik zafer hangisidir?", "cevap": "Mudanya Ateşkes Antlaşması'dır; askeri başarı diplomasi masasında büyük bir kazanım getirmiştir."},
+        {"no": 15, "soru": "Aşar vergisinin kaldırılması ve kadınlara seçme-seçilme hakkı verilmesi hangi temel ilkelerin birleşimidir?", "cevap": "Millet iradesini genele yayan Cumhuriyetçilik ile sınıfsız imtiyazsız adalet öngören Halkçılık ilkesidir."}
+    ],
+    "Coğrafya": [
+        {"no": 1, "soru": "Depremde faydan uzaktaki sulu tarım ovalarındaki binaların temeliyle batmasının jeolojik mekanizması (zemin sıvılaşması) nedir?", "cevap": "Sarsıntı anında yeraltı suyu kum tanelerini ayırır, zemin taşıma gücünü kaybedip sıvı gibi davranır."},
+        {"no": 2, "soru": "Aral Gölü'nü besleyen nehirlerin pamuk tarlalarına akıtılmasının yarattığı iklimsel ve ekolojik felaket nedir?", "cevap": "Gölün %90'ı kuruyarak dev bir tuz çölüne döndü, bölge termal tamponunu kaybedip aşırı karasallaştı."},
+        {"no": 3, "soru": "Metropol merkezlerinin kırsala göre 6-8 derece daha sıcak olmasını tetikleyen 'Şehir Isı Adası' faktörleri nelerdir?", "cevap": "Asfalt/betonun ısıyı tutması, yüksek binaların rüzgarı kesmesi ve klima/araç yapay ısı emisyonlarıdır."},
+        {"no": 4, "soru": "Dünya deniz petrol ticaretinin Hürmüz ve Malakka gibi dar boğazlara bağımlı olmasının yarattığı jeopolitik risk nedir?", "cevap": "Tek bir boğazın çatışmayla kapanması küresel petrol tedarik zincirini ve fabrika üretimlerini kilitler."},
+        {"no": 5, "soru": "Gelişmiş ülkelerde nüfus piramidinin tabanının daralıp zirvesinin genişlemesi hangi sosyal ve ekonomik krizi doğurur?", "cevap": "Vergi ödeyen genç işgücünün erimesi ve artan emekli sağlık harcamalarıyla sosyal güvenliğin batmasıdır."},
+        {"no": 6, "soru": "İç Anadolu'da aşırı mısır sulaması için derin kuyulardan su çekilmesinin obruk oluşumunu tetikleme sebebi nedir?", "cevap": "Karstik yeraltı su boşlukları boşalır; üzerindeki toprağın ağırlığını taşıyamayan tavan aniden çöker."},
+        {"no": 7, "soru": "Güneydoğu Asya'da 2 milyar insanın gıda güvenliğinin tek bir mevsimlik Muson rüzgarına bağlı olması riski nedir?", "cevap": "Musonun gecikmesi açlık ve kuraklığa, aşırı yağması sellere yol açarak doğrudan gıda krizini tetikler."},
+        {"no": 8, "soru": "Her şey dahil devasa kıyı otellerinin (kitle turizmi) yerel su ve doğayı tüketmesine karşı ekoturizmin farkı nedir?", "cevap": "Ekoturizm doğal dokuyu bozmadan yerel halka doğrudan gelir bırakan sürdürülebilir bir kalkınma sunar."},
+        {"no": 9, "soru": "Afrika Sahel kuşağında çölün güneye ilerlemesiyle topraklarını kaybeden kitlelerin yarattığı 'iklim mülteciliği' krizini açıklayınız.", "cevap": "Kaynak kıtlığı etnik kabile savaşlarını tetikler ve milyonlarca insanı iklim mültecisi olarak göçe zorlar."},
+        {"no": 10, "soru": "Okyanusa atılan plastiklerin parçalanıp planktonlardan balıklara ve insana dönme sürecinin (biyolojik birikim) tehlikesi nedir?", "cevap": "Doğada yok olmayan mikroskobik plastik partikülleri besin zinciriyle insanın sofrasına ve bünyesine geri döner."},
+        {"no": 11, "soru": "Güneşe daha yakın olmasına rağmen dağların zirvesinin ovalardan çok daha soğuk olmasının atmosferik sebebi nedir?", "cevap": "Atmosfer güneşten doğrudan değil yerden yansıyan ışınlarla ısınır; yükseldikçe gaz yoğunluğu ve ısı tutma azalır."},
+        {"no": 12, "soru": "Amazon yağmur ormanlarının tarla açmak için yakılmasının küresel ısınmayı çifte katlama sebebi nedir?", "cevap": "Hem oksijen üreten devasa karbon yutakları yok edilir hem de yanma sırasında atmosfere milyarlarca ton CO2 salınır."},
+        {"no": 13, "soru": "İstanbul Boğazı'nda üst akıntının Karadeniz'den, alt akıntının Akdeniz'den olmasının hidrolojik sebebi nedir?", "cevap": "Karadeniz'in seviye ve su fazlalığı üst akıntıyı; Akdeniz'in yüksek tuzluluk ve yoğunluğu ise dip akıntısını doğurur."},
+        {"no": 14, "soru": "Atmosferde CO2 ve metan gazlarının artmasının güneşten gelen ısıyı tutup gezegeni ısıtma mekanizması nedir?", "cevap": "Sera etkisidir; yeryüzünden uzaya kaçması gereken kızılötesi ısı enerjisi bu gazlar tarafından soğurulup geri yansıtılır."},
+        {"no": 15, "soru": "Doğu Anadolu'da aşırı dik yamaçlarda değil 30-45 derece eğimli yamaçlarda çığ riskinin daha yüksek olma sebebi nedir?", "cevap": "Çok dik yamaçta kar birikemez dökülür; 30-45 derecede devasa kar kütlesi birikir ve yerçekimiyle aniden kayar."}
+    ],
+    "Felsefe": [
+        {"no": 1, "soru": "[E], [K], [4], [7] kartlarında 'Seslinin arkası çift olmalı' kuralını doğrulamak için hangi iki kart çevrilmelidir?", "cevap": "[E] ve [7] kartları. Seslinin arkasında çift aranır, tek sayı olan 7'nin arkasında sesli çıkarsa kural çöker."},
+        {"no": 2, "soru": "Platon'un mağarasındaki zincirli insanların duvardaki gölgeleri tek hakikat sanması günümüz dijital dünyasında neye tekabül eder?", "cevap": "Sosyal medya algoritmalarının sunduğu filtrelenmiş yapay yankı odalarını mutlak gerçeklik zannetmeye tekabül eder."},
+        {"no": 3, "soru": "Descartes'ın her şeyden şüphe ederken 'Düşünüyorum öyleyse varım' sonucuna ulaşmasının sarsılmaz mantığı nedir?", "cevap": "Şüphe etmek bir düşünme eylemidir; düşünce ise düşünen bir bilincin varlığını zorunlu kılar."},
+        {"no": 4, "soru": "Bir esnafın müşteri kaybetmemek için dürüst tartması neden ahlaki değildir de vazife olduğu için tartması ahlakidir?", "cevap": "Menfaate dayalı eylem koşulludur; gerçek ahlak hiçbir dünyevi karşılık gözetmeyen saf iyi niyetli ödev bilincidir."},
+        {"no": 5, "soru": "İnsanda varoluşun özden önce gelmesi ve fıtrat mazeretinin olmaması neden 'özgürlüğe mahkumiyet' olarak nitelenir?", "cevap": "İnsan seçim yapmaktan kaçamaz; tüm eylemlerinin ve kimliğinin mutlak sorumluluğu tek başına kendi omuzlarındadır."},
+        {"no": 6, "soru": "Freni patlayan trenin 5 kişiyi kurtarmak için 1 kişiyi ezmesi faydacılık ile hak temelli ahlak arasında nasıl çatışır?", "cevap": "Faydacılık toplam can kaybını azaltmayı savunur; hak temelli etik masum bir insanı araç olarak feda etmeyi cinayet sayar."},
+        {"no": 7, "soru": "Devletin olmadığı doğa durumunda 'insan insanın kurdudur' diyen Hobbes'a göre devletin varlık meşruiyeti nedir?", "cevap": "Herkesin herkesle savaşını bitiren, bireylere can ve mal güvenliği sağlayan tek meşru zor kullanma gücü olmasıdır."},
+        {"no": 8, "soru": "İnsan zihninin doğuştan boş bir levha (Tabula Rasa) olduğunu savunan ampirizmin soyluluk anlayışına vurduğu darbe nedir?", "cevap": "Kanda doğuştan gelen asalet iddiasını yıkmış; bilginin ve karakterin çevre ve eğitimle inşa edildiğini kanıtlamıştır."},
+        {"no": 9, "soru": "Nietzsche'nin güçsüzlerin hınç duygusundan doğan boyun eğme ahlakını (köle ahlakı) eleştirip Üstinsan'ı savunma sebebi nedir?", "cevap": "Köle ahlakı vasatlığı yüceltip yaşam enerjisini köreltir; Üstinsan dayatılan sürü ahlakını aşıp kendi değerini yaratandır."},
+        {"no": 10, "soru": "Bostrom'un bir süper uygarlığın simülasyonunda yaşıyor olma ihtimalimizin gerçeğe göre katbekat yüksek olduğu tezi neye dayanır?", "cevap": "Sanal evrenler üretilebiliyorsa simülasyon sayısı fiziksel evren sayısını trilyonlarca katlar; duyular sinyalden ibarettir."},
+        {"no": 11, "soru": "'Sorgulanmamış bir hayat yaşanmaya değmez' diyen Sokrates'in at sineği metaforuyla topluma yüklediği görev nedir?", "cevap": "Toplumun yerleşik dogmalarını ve rehavetini sorgulatıcı sorularla rahatsız ederek hakikate uyandırmaktır."},
+        {"no": 12, "soru": "Stoacı felsefede mutluluğun 'kontrol edebildiğimiz şeyler' ile 'edemediğimiz şeyler' ayrımına dayanması ne demektir?", "cevap": "Dış olaylar elimizde değildir üzülmek anlamsızdır; elimizde olan tek şey olaylara karşı takındığımız zihinsel tavırdır."},
+        {"no": 13, "soru": "İnsanın seçim yapma anında hissettiği baş dönmesini (kaygı) özgürlüğün bir bedeli olarak gören yaklaşımı açıklayınız.", "cevap": "Sonsuz olasılıklar karşısında karar vermek sorumluluk getirir; kaygı insanı bilinçli kılan varoluşsal bir uyanıştır."},
+        {"no": 14, "soru": "Popüler kültür ve eğlence sektörünün kitleleri pasifleştirip eleştirel düşünceyi uyuşturan bir afyon olduğu eleştirisi nedir?", "cevap": "Standartlaştırılmış tüketim ürünleri bireye sahte mutluluk vererek kurulu adaletsiz düzeni sorgulamasını engeller."},
+        {"no": 15, "soru": "Orta Çağ skolastiğine karşı doğanın gizemlerini deneyle çözüp tabiata hakim olmayı savunan pozitivist yaklaşım nedir?", "cevap": "Bilgi kuru bir teoloji tartışması değil, insanlığın doğayı dönüştürüp konforunu artıracağı pratik bir güç aracıdır."}
+    ],
+    "Fizik": [
+        {"no": 1, "soru": "Işık hızının %90'ına ulaşan uzay gemisiyle dönen ikizin Dünya'dakinden daha genç kalmasının uzay-zaman gerekçesi nedir?", "cevap": "Uzay ve zaman birbirine bağlıdır; uzayda hızlanan bir nesnenin zamandaki ilerleyişi durgun gözlemciye göre yavaşlar."},
+        {"no": 2, "soru": "Schrödinger'in kedisinin kutu açılana kadar 'hem canlı hem ölü' süperpozisyon durumunda kalması neyi simgeler?", "cevap": "Kuantum parçacıklarının gözlem yapılana kadar olasılık dalgası olarak var olduğunu, gözlemle tek gerçekliğe çöktüğünü simgeler."},
+        {"no": 3, "soru": "Yere düşen fincanın kırılması fakat kırıkların kendiliğinden birleşmemesinin termodinamik (entropi) açıklaması nedir?", "cevap": "Kapalı sistemlerde düzensizlik (entropi) sürekli artar; bu geri döndürülemez süreç zamanın ileriye tek yönlü akışını belirler."},
+        {"no": 4, "soru": "Çift yarık deneyinde dedektör konulduğunda elektronun dalga girişimini bırakıp parçacık gibi davranmasının sebebi nedir?", "cevap": "Ölçüm eylemi parçacıkla fiziksel etkileşime girer ve dalga fonksiyonunu çökerterek onu tek bir konuma zorlar."},
+        {"no": 5, "soru": "Frene basılan otomobilde yolcuların öne fırlamasının sebebi ve emniyet kemerinin eylemsizliği sönümleme mantığı nedir?", "cevap": "Madde mevcut hareket durumunu korumak ister. Araç dursa da beden ilerler; kemer zıt yönde kuvvet uygulayarak darbeyi önler."},
+        {"no": 6, "soru": "Kara deliklerin olay ufkundan ışığın dahi kaçamamasının kütleçekimsel uzay bükülmesiyle ilişkisi nedir?", "cevap": "Kütle uzayı sonsuz eğrilikte büker; uzayın kendisi olay ufkundan içeriye doğru ışık hızından hızlı akar."},
+        {"no": 7, "soru": "Bernoulli ilkesine göre uçak kanadının üst kısmının kavisli tasarlanmasının kaldırma kuvveti üretme prensibi nedir?", "cevap": "Kanadın üstünden geçen hava hızlanır ve basıncı düşer; alttaki yüksek basınç uçağı yukarı doğru iter."},
+        {"no": 8, "soru": "Havasız ortamda aynı yükseklikten bırakılan çekiç ile kuş tüyünün yere aynı anda çarpmasının yerçekimi ivmesiyle bağı nedir?", "cevap": "Yerçekimi ivmesi kütleden bağımsızdır; havanın sürtünme direnci sıfırlandığında tüm cisimler aynı ivmeyle düşer."},
+        {"no": 9, "soru": "Dünya'nın sıvı demir çekirdeğinin ürettiği manyetik kalkanın (Van Allen kuşakları) yaşamı koruma işlevi nedir?", "cevap": "Ölümcül güneş rüzgarlarını ve kozmik radyasyonu saptırarak atmosferin uzaya süpürülmesini engeller."},
+        {"no": 10, "soru": "Einstein'ın E=mc² formülüne göre nükleer füzyonda kaybolan ufacık kütlenin devasa enerjiye dönüşme mantığı nedir?", "cevap": "Madde yoğunlaşmış enerjidir; ışık hızının karesi (c²) devasa bir çarpan olduğundan gramlık kütle açığı muazzam enerji açığa çıkarır."},
+        {"no": 11, "soru": "Dönme dolapta tepe noktasından geçerken hissedilen hafiflik duygusunun merkezcil ivme ve yerçekimiyle ilişkisi nedir?", "cevap": "Merkezcil ivme yerçekimine zıt yönde etki eder; koltuğun bedene uyguladığı normal tepki kuvveti azaldığı için hafiflik hissedilir."},
+        {"no": 12, "soru": "Karasal gezegenlerin (Dünya, Mars) kayalık, dış gezegenlerin (Jüpiter, Satürn) ise gaz devi olmasının termodinamik sebebi nedir?", "cevap": "Güneş'e yakın sıcak bölgelerde hafif gazlar uçmuş sadece ağır kayaçlar birikebilmiştir; soğuk dış kısımlar gazları tutabilmiştir."},
+        {"no": 13, "soru": "Ses hızını aşan jet uçaklarının arkasında oluşan beyaz koni bulutu ve sonik patlamanın aero-akustik sebebi nedir?", "cevap": "Uçak ses dalgalarından hızlı giderek dalgaları üst üste sıkıştırır (şok dalgası); ani basınç düşüşü havadaki nemi yoğuşturur."},
+        {"no": 14, "soru": "Işığın prizmadan geçerken renklere ayrılmasında mor ışığın kırmızı ışıktan daha fazla kırılmasının dalga boyu gerekçesi nedir?", "cevap": "Mor ışığın dalga boyu daha kısadır, frekansı ve enerjisi yüksektir; cam ortamında kırmızıya göre daha çok yavaşlar ve daha çok kırılır."},
+        {"no": 15, "soru": "Su donarken diğer sıvıların aksine hacminin genişlemesi ve özkütlesinin düşmesinin sucul yaşamı kurtarma rolü nedir?", "cevap": "Buz suyun üstünde yüzer ve göl/denizlerin yüzeyini yalıtır; dipteki suyun +4 derecede sıvı kalarak canlıların donmasını önler."}
+    ]
+}
 
-
-def _havuzdan_soru_cek(sinav, ders, konu, hedef_adet):
-    sorular = []
-    kopyalar = list(CEKIRDEK_SORULAR)
-    random.shuffle(kopyalar)
-    for i in range(hedef_adet):
-        s = dict(kopyalar[i % len(kopyalar)])
-        s["no"] = i + 1
-        s["baslik"] = f"{ders} - {konu} #{i + 1}"
-        sorular.append(s)
-    return sorular
-
-
-def _ai_konuya_ozel_soru_uret(sinav, ders, konu, hedef_adet):
-    prompt = (
-        f"ÖSYM {sinav} sınavı standartlarında, {ders} dersinin '{konu}' konusuna ÖZEL tam {hedef_adet} adet AÇIK UÇLU UZUN PARAGRAFLI / YORUM SORUSU yaz.\n"
-        "KESİNLİKLE ŞIK (A, B, C, D) KULLANMA!\n"
-        "Her soruyu şu formatta alt alta yaz:\n"
-        "[SORU] [Başlık] Metin ve açık uçlu soru buraya\n"
-        "[CEVAP] Model analitik çözüm açıklaması\n"
-    )
-    ham = gemini.gemini_sor(prompt, f"Sen {sinav} {ders} başyazarısın.", max_tokens=4000)
-    sorular = []
-    bloklar = re.split(r'\[SORU\]|\n(?=\d+[\).\s])', ham)
-    no = 1
-    for b in bloklar:
-        if not b.strip() or len(b.strip()) < 30:
-            continue
-        c_m = re.search(r'\[CEVAP\]|CEVAP[\s:]*', b, re.I)
-        if c_m:
-            s_metin = b[:c_m.start()].strip()
-            c_metin = b[c_m.end():].strip()
-        else:
-            s_metin = b.strip()
-            c_metin = "Model analitik çözüm beklenmektedir."
-
-        s_metin = re.sub(r'^(?:\[.*?\]|\d+[\).\s]*)', '', s_metin).strip()
-        if len(s_metin) > 20:
-            sorular.append({"no": no, "baslik": f"{konu} #{no}", "soru": s_metin, "cevap": c_metin})
-            no += 1
-            if len(sorular) >= hedef_adet:
-                break
-
-    while len(sorular) < hedef_adet:
-        idx = len(sorular) % len(CEKIRDEK_SORULAR)
-        kopya = dict(CEKIRDEK_SORULAR[idx])
-        kopya["no"] = len(sorular) + 1
-        kopya["baslik"] = f"{konu} #{kopya['no']}"
-        sorular.append(kopya)
-
-    return sorular[:hedef_adet]
-
-
-def _a4_yazici_html(sorular, sinav, ders, konu, ogrenci):
+def _a4_tek_sayfa_baski_html(sorular, sinav, ders, konu, ogrenci):
     """
-    YAZICIDA KESİN SINIR: TAM 15 SORU!
-    Ekranda 30 soru olsa bile yazıcıya tam ilk 15 soru gider.
-    Ferah iki sütunlu düzenle arkalı-önlü 1 yaprağa (2 sayfaya) tertemiz sığar!
-    Mavi renk KESİNLİKLE YOKTUR.
+    15 SORUYU 2 SÜTUNLA TAM 1 TEK A4 SAYFASINA KİLİTLEYEN ŞABLON:
+    Yazıcıda kesinlikle Sayfa 1/1 çıkar. Hiçbir mavi renk yoktur, tamamen siyahtır.
     """
-    yazici_sorulari = sorular[:15]  # İŞTE KESİN SINIR: TAM 15 SORU!
-    soru_kartlari = ""
-    for s in yazici_sorulari:
-        f_soru = s['soru'].replace('\n', '<br>')
-        soru_kartlari += f"""
-        <div class="print-soru">
-            <div class="soru-header">
-                <span class="no-kutu">SORU {s['no']}</span>
-                <span class="ders-etiket">[{ders} - {konu}]</span>
-            </div>
-            <div class="soru-metin">{f_soru}</div>
-            <div class="cevap-cizgi">Öğrenci Analiz ve Çözümü: ____________________________________________________________________</div>
+    soru_bloklari = ""
+    cevap_bloklari = ""
+
+    for s in sorular:
+        f_soru = s['soru'].replace('\n', ' ')
+        soru_bloklari += f"""
+        <div class="p-kutu">
+            <span class="p-no">{s['no']}.</span>
+            <span class="p-metin">{f_soru}</span>
+            <div class="p-cizgi">Cevap: ____________________________________________________________________</div>
         </div>
         """
-
-    cevap_bloklari = "".join(
-        [f"<div class='cevap-satir'><b>Soru {s['no']}:</b> {s['cevap']}</div>" for s in yazici_sorulari])
+        f_cvp = s['cevap'].replace('\n', ' ')
+        cevap_bloklari += f"<span class='p-cvp'><b>{s['no']}:</b> {f_cvp} | </span>"
 
     html = f"""<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>{sinav} {ders} - Deneme Kitapçığı</title>
+<title>{sinav} {ders} - 1 Sayfalık A4 Föyü</title>
 <style>
 @page {{
     size: A4 portrait;
-    margin: 8mm 10mm;
+    margin: 5mm 6mm;
 }}
 body {{
-    font-family: -apple-system, 'Segoe UI', Arial, sans-serif;
+    font-family: -apple-system, Arial, sans-serif;
     color: #000000 !important;
     background: #ffffff !important;
     margin: 0; padding: 0;
-    font-size: 8.8pt;
-    line-height: 1.3;
+    font-size: 7.2pt;
+    line-height: 1.15;
 }}
 .no-print {{
     text-align: right;
-    padding: 8px 14px;
+    padding: 6px;
     background: #f1f5f9;
-    margin-bottom: 12px;
+    margin-bottom: 4px;
 }}
 .p-btn {{
     background: #000000;
     color: #ffffff;
     border: none;
-    padding: 8px 18px;
+    padding: 6px 14px;
     font-weight: 800;
     border-radius: 4px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 11px;
 }}
-.kitapcik-header {{
-    border-bottom: 2px solid #000000;
-    padding-bottom: 6px;
-    margin-bottom: 10px;
+.p-header {{
+    border-bottom: 1.5px solid #000000;
+    padding-bottom: 2px;
+    margin-bottom: 4px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
 }}
-.cift-sutun-izgara {{
+.cift-sutun {{
     column-count: 2;
-    column-gap: 8mm;
-    column-rule: 1px solid #000000;
+    column-gap: 5mm;
+    column-rule: 0.5px solid #000000;
 }}
-.print-soru {{
+.p-kutu {{
     break-inside: avoid;
     page-break-inside: avoid;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed #666666;
+    margin-bottom: 4px;
+    padding-bottom: 2px;
+    border-bottom: 0.5px dashed #666666;
 }}
-.soru-header {{
-    font-size: 9.5pt;
+.p-no {{
     font-weight: 900;
-    margin-bottom: 3px;
-    color: #000000 !important;
+    color: #000000;
+    margin-right: 2px;
 }}
-.no-kutu {{
-    background: #000000;
-    color: #ffffff !important;
-    padding: 1px 5px;
-    border-radius: 3px;
-    font-size: 8.5pt;
-}}
-.ders-etiket {{
-    color: #000000 !important;
-    margin-left: 4px;
-    font-weight: 800;
-}}
-.soru-metin {{
-    color: #000000 !important;
+.p-metin {{
+    color: #000000;
     font-weight: 600;
-    font-size: 8.8pt;
-    line-height: 1.3;
 }}
-.cevap-cizgi {{
-    margin-top: 5px;
-    color: #333333 !important;
-    font-size: 8pt;
+.p-cizgi {{
+    color: #666666;
+    font-size: 6.8pt;
+    margin-top: 1px;
 }}
 .cevap-alani {{
-    margin-top: 12px;
-    padding-top: 6px;
-    border-top: 1.5px solid #000000;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    margin-top: 4px;
+    padding-top: 2px;
+    border-top: 1px solid #000000;
+    font-size: 6.8pt;
+    color: #000000;
 }}
-.cevap-satir {{
-    font-size: 8pt;
-    color: #000000 !important;
-    margin-bottom: 2px;
-    line-height: 1.25;
+.p-cvp {{
+    color: #000000;
 }}
 @media print {{
     .no-print {{ display: none !important; }}
@@ -311,33 +307,32 @@ body {{
 </head>
 <body>
 <div class="no-print">
-    <button class="p-btn" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF Olarak Kaydet (15 Soru Ferah Baskı)</button>
+    <button class="p-btn" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF Kaydet (TAM 1 SAYFA BASKI)</button>
 </div>
 
-<div class="kitapcik-header">
+<div class="p-header">
     <div>
-        <span style="font-size: 12pt; font-weight: 900; color:#000000;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</span>
-        <div style="font-size: 9pt; color: #000000; font-weight: 900; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} (15 SORULUK A4 FÖYÜ)</div>
+        <span style="font-size: 9pt; font-weight: 900; color:#000;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME FÖYÜ</span>
+        <span style="font-size: 7.5pt; font-weight: 800; color:#000; margin-left: 6px;">{sinav} • {ders.upper()} — {konu.upper()} (15 SORU)</span>
     </div>
-    <div style="font-size: 8pt; color: #000000; font-weight: 800;">
-        Öğrenci: {ogrenci} | Kitapçık: A | Çift Taraflı Baskı
+    <div style="font-size: 7pt; color: #000; font-weight: 700;">
+        Öğrenci: {ogrenci} | Tek Sayfa A4 Baskı
     </div>
 </div>
 
-<div class="cift-sutun-izgara">
-    {soru_kartlari}
+<div class="cift-sutun">
+    {soru_bloklari}
 </div>
 
 <div class="cevap-alani">
-    <div style="font-size: 8.5pt; font-weight: 900; margin-bottom: 3px; color: #000000;">📌 MODEL CEVAP ANAHTARI:</div>
-    {cevap_bloklari}
+    <b>CEVAP ANAHTARI:</b> {cevap_bloklari}
 </div>
 </body>
 </html>"""
     return html
 
-
 def sayfa(veri, kaydet, kart, G):
+    # CSS: MAVİ ASLA YOK! EKRANDAKİ A4 DE SİMSİYAH YAZILI!
     st.markdown("""
 <style>
 [data-testid="stSidebar"] * { color: #F8FAFC !important; }
@@ -396,8 +391,8 @@ def sayfa(veri, kaydet, kart, G):
 </style>
 """, unsafe_allow_html=True)
 
-    # 1. KONTROL ALANI: SINAV, DERS, ALT KONU VE 30'A KADAR SORU SEÇİMİ
-    c1, c2, c3, c4 = st.columns([1.2, 1.4, 1.8, 1.1], gap="small")
+    # 1. KONTROL ALANI: SINAV, DERS VE ALT KONU SEÇİMİ
+    c1, c2, c3 = st.columns([1.2, 1.5, 1.8], gap="small")
     with c1:
         sinavlar = list(SINAV_DERS_KONULAR.keys())
         secilen_sinav = st.selectbox("🎓 1. Sınav:", sinavlar)
@@ -407,41 +402,20 @@ def sayfa(veri, kaydet, kart, G):
     with c3:
         konular = SINAV_DERS_KONULAR[secilen_sinav][secilen_ders]
         secilen_konu = st.selectbox("🎯 3. Konu:", konular)
-    with c4:
-        # Ekranda 30 soruya kadar çözebilme imkanı:
-        hedef_adet = st.selectbox("🔢 Soru Sayısı:", [5, 10, 15, 20, 25, 30], index=3)
 
-    session_key = f"a4_v15_{secilen_sinav}_{secilen_ders}_{secilen_konu}_{hedef_adet}"
-
-    # Yapay Zekadan Üret Butonu
-    col_u1, col_u2 = st.columns([2, 1.3])
-    with col_u1:
-        st.markdown(f"**Aktif Seçim:** `{secilen_sinav}` • `{secilen_ders}` • `{secilen_konu}`")
-    with col_u2:
-        if st.button(f"⚡ Bu Konudan {hedef_adet} Soru Üret", use_container_width=True, type="primary"):
-            with st.spinner(f"Yapay zeka {secilen_ders} - {secilen_konu} için tam {hedef_adet} soru hazırlıyor..."):
-                yeni = _ai_konuya_ozel_soru_uret(secilen_sinav, secilen_ders, secilen_konu, hedef_adet)
-                st.session_state[session_key] = yeni
-                st.rerun()
-
-    if session_key not in st.session_state:
-        st.session_state[session_key] = _havuzdan_soru_cek(secilen_sinav, secilen_ders, secilen_konu, hedef_adet)
-
-    aktif_sorular = st.session_state.get(session_key, [])[:hedef_adet]
+    aktif_sorular = BRANS_HAVUZLARI.get(secilen_ders, BRANS_HAVUZLARI["Türkçe & Paragraf"])
     ogrenci_adi = veri.get("isim", "Öğrenci")
 
-    # ÜST YAZDIRMA BUTONU (YAZICIDA KESİN 15 SORU SINIRI)
-    col_dl1, col_dl2 = st.columns([2.3, 1.7])
+    # YAZICI BUTONU (EN ÜSTTE)
+    col_dl1, col_dl2 = st.columns([2.5, 1.5])
     with col_dl1:
-        st.caption(
-            f"📌 {secilen_ders} - {secilen_konu} (Ekranda Tam {len(aktif_sorular)} Soru). Cevaplarını yaz ve puanlat; başarılarına işlensin!")
+        st.caption(f"📌 {secilen_ders} - {secilen_konu} (Tam 15 Soru). Cevaplarını sorunun altındaki kutuya yaz ve puanlat; başarılarına anında işlensin!")
     with col_dl2:
-        # YAZICI KURALI: Yazıcıya kesinlikle ilk 15 soru gider!
-        pdf_html = _a4_yazici_html(aktif_sorular, secilen_sinav, secilen_ders, secilen_konu, ogrenci_adi)
+        pdf_html = _a4_tek_sayfa_baski_html(aktif_sorular, secilen_sinav, secilen_ders, secilen_konu, ogrenci_adi)
         st.download_button(
-            label="🖨️ A4 Kitapçığı Yazdır (15 Soru Baskısı)",
+            label="🖨️ A4 Kitapçığı Yazdır (Tam 1 Sayfa)",
             data=pdf_html,
-            file_name=f"A4_{secilen_sinav}_{secilen_ders}_15Soru.html",
+            file_name=f"A4_{secilen_sinav}_{secilen_ders}_15Soru_TekSayfa.html",
             mime="text/html",
             use_container_width=True,
             type="primary"
@@ -453,7 +427,7 @@ def sayfa(veri, kaydet, kart, G):
         <div style='border-bottom: 3px solid #000000; padding-bottom: 10px; margin-bottom: 22px; display:flex; justify-content:space-between; align-items:flex-end;'>
             <div>
                 <div style='font-size:18px; font-weight:900; color:#000000;'>📄 T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
-                <div style='font-size:13px; color:#000000; font-weight:900; margin-top:2px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()} ({len(aktif_sorular)} SORULUK TEST)</div>
+                <div style='font-size:13px; color:#000000; font-weight:900; margin-top:2px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()} (15 SORULUK TEST)</div>
             </div>
             <div style='text-align:right; font-size:12px; color:#000000; font-weight:800;'>
                 Öğrenci: {ogrenci_adi} | Kitapçık: A
@@ -461,7 +435,7 @@ def sayfa(veri, kaydet, kart, G):
         </div>
     """, unsafe_allow_html=True)
 
-    # 30'A KADAR TÜM SORULAR ALT ALTA SIRALI:
+    # 15 SORU TAMAMEN ALT ALTA SIRALI:
     for i, s in enumerate(aktif_sorular):
         f_soru = s['soru'].replace('\n', '<br>')
 
@@ -477,14 +451,14 @@ def sayfa(veri, kaydet, kart, G):
 
         ogrenci_cevap = st.text_area(
             f"Soru {s['no']} Analiz ve Çözümünüz:",
-            key=f"cevap_alani_v15_{session_key}_{i}",
+            key=f"cevap_15_net_{secilen_ders}_{i}",
             height=120,
-            placeholder=f"Soru {s['no']} hakkındaki detaylı çıkarımınızı buraya yazın..."
+            placeholder=f"Soru {s['no']} hakkındaki çözümünüzü, mantığınızı ve cevabınızı buraya yazın..."
         )
 
         col_btn, col_exp = st.columns([1.8, 3])
         with col_btn:
-            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_p_v15_{session_key}_{i}"):
+            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_p_net_{secilen_ders}_{i}"):
                 if ogrenci_cevap.strip():
                     with st.spinner("Süper Hoca analizinizi inceliyor ve başarılarınıza işliyor..."):
                         prompt = (
@@ -507,7 +481,7 @@ def sayfa(veri, kaydet, kart, G):
                             "islem": f"{secilen_sinav} - {secilen_ders} Soru {s['no']} çözüldü."
                         })
                         kaydet(veri, True)
-                        st.success("🏆 Bu soru 'Haftalık Rapor' ve 'Başarılarım' karnene kaydedildi! (+1 Soru)")
+                        st.success("🏆 Bu soru 'Haftalık Rapor' ve 'Başarılarım' karnene başarıyla kaydedildi! (+1 Soru)")
                 else:
                     st.warning("Lütfen önce kutuya cevabınızı yazın.")
 
