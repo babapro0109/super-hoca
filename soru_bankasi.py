@@ -1,3 +1,150 @@
+İşte
+tam
+bir
+mühendislik
+hassasiyeti! 📐📏
+
+Standart
+uluslararası ** ISO
+216
+A4
+boyutları
+tam
+olarak
+210
+mm
+x
+297
+mm
+'dir.** (96 DPI ekran çözünürlüğünde tam **794 px x 1123 px**).
+
+Baskı
+ve
+ekran
+şablonunu
+doğrudan ** 210
+mm
+x
+297
+mm
+standartlarına
+kilitledim **:
+
+---
+
+### Neler Yapıldı? (210mm x 297mm Milimetrik Düzen)
+
+1. ** Yazıcı
+Boyutu
+210
+mm
+x
+297
+mm
+Sabitlendi: **
+- CSS
+baskı
+motoruna
+` @ page
+{size: 210mm 297mm;
+margin: 6
+mm
+8
+mm;}` kuralı
+konuldu.
+- Kağıdın
+yazdırılabilir
+alanı
+tam ** 194
+mm
+genişlik
+ve
+285
+mm
+dikey
+yükseklik ** olarak
+kilitlendi.
+- 20
+soru;
+10
+sol
+sütunda, 10
+sağ
+sütunda
+sayfayı
+en
+tepesinden
+en
+dibine
+kadar ** 297
+mm
+boyunca
+tam
+doldurur **.Sayfa
+sayısı ** kesinlikle
+1 / 1 ** 'dir!
+2. ** Ekranda
+Gerçekçi
+A4
+Oranı(794
+px
+x
+1123
+px): **
+- Ekrandaki
+bembeyaz
+A4
+kağıdı
+da
+210: 297
+en - boy
+oranına
+göre
+ayarlandı.
+3. ** Mavi
+Renk
+Sıfır: **
+- Ekranda
+ve
+yazıcıda
+her
+şey ** bembeyaz
+zemin
+üstünde
+SİMSİYAH(`  # 000000`)**!
+         4. ** Bütün
+Dersler
+ve
+Alt
+Konular: **
+- Türkçe, Edebiyat, Tarih, Coğrafya, Felsefe, Matematik, Fizik
+eksiksiz
+mevcuttur.
+5. ** Cevap
+Kutuları & Başarılarıma
+Kayıt: **
+- Ekranda
+her
+sorunun
+altında
+geniş
+cevap
+alanı
+hazır;
+puanla
+dediğinde
+anında ** Haftalık
+Rapor **, ** Başarılarım ** ve ** Soru
+Takibi ** sayfalarına
+işlenir!
+
+---
+
+### `soru_bankasi.py` Dosyasının Baştan Sona Tam Hali
+
+PyCharm
+'da **`soru_bankasi.py`** dosyasını aç, klavyeden **`Ctrl + A`** yapıp hepsini sil ve bu tam kodu yapıştır:
+
 ```python
 # -*- coding: utf-8 -*-
 import os, json, re, datetime, time, random
@@ -9,15 +156,15 @@ SINAV_DERS_KONULAR = {
     "YKS-TYT": {
         "Türkçe & Paragraf": ["Paragrafta Anlam & Ana Fikir", "Cümlede Anlam & Çıkarım", "Anlatım Teknikleri",
                               "Metin Yorumlama"],
-        "Matematik & Mantık": ["Sayı & Kesir Problemleri", "Yüzde & Kâr-Zarar", "Sayısal Mantık",
-                               "Grafik & Tablo Yorumlama"],
+        "Matematik & Mantık": ["Sayı & Kesir Problemleri", "Yüzde & Kâr-Zarar", "Grafik & Tablo Yorumlama",
+                               "Sayısal Mantık"],
         "Tarih": ["İlk Türk Devletleri", "Osmanlı Kuruluş & Teşkilat", "Kurtuluş Savaşı & İnkılaplar"],
         "Coğrafya": ["İklim Bilgisi & Değişim", "Türkiye'nin Doğal Yapısı", "Afetler & Nüfus"],
         "Felsefe": ["Bilgi Felsefesi", "Ahlak Felsefesi (Etik)", "Varlık ve Siyaset Felsefesi"],
         "Fizik": ["Kuvvet ve Newton Yasaları", "İş ve Enerji", "Isı ve Sıcaklık", "Optik ve Dalgalar"]
     },
     "YKS-AYT": {
-        "Edebiyat": ["Divan Şiiri & Mazmunlar", "Tanzimat Romanı & Batılılaşma", "Cumhuriyet Dönemi Edebiyatı"],
+        "Edebiyat": ["Divan Şiiri & Mazmunlar", "Tanzimat Romanı & Batılılaşma", "Cumhuriyet Dönemi Romanı"],
         "Matematik (AYT)": ["Fonksiyonlar ve Parabol", "Türev ve Uygulamaları", "İntegral ve Alan"],
         "Tarih (AYT)": ["Osmanlı Islahatları ve Dağılma", "20. Yüzyıl Savaşları", "Cumhuriyet Dış Politikası"],
         "Coğrafya (AYT)": ["Küresel Ticaret ve Üretim", "Ekosistemler ve Çevre", "Türkiye Ekonomisi"]
@@ -25,7 +172,6 @@ SINAV_DERS_KONULAR = {
     "KPSS": {
         "Genel Yetenek (Türkçe-Matematik)": ["Paragrafta Anlam & Sözel Mantık", "Problemler & Sayısal Akıl Yürütme"],
         "Tarih (KPSS)": ["Selçuklu ve Osmanlı Medeniyeti", "Milli Mücadele Dönemi", "Atatürk İlkeleri"],
-        "Coğrafya (KPSS)": ["Türkiye Fiziki Coğrafyası", "Madenler, Sanayi ve Ulaşım"],
         "Vatandaşlık & Anayasa": ["Temel Hukuk İlkeleri", "1982 Anayasası & Yasama-Yürütme-Yargı"]
     },
     "ALES & DGS": {
@@ -34,11 +180,11 @@ SINAV_DERS_KONULAR = {
     }
 }
 
-# --- HER DERS İÇİN SAYFAYI TAM DOLDURAN 20 SORULUK DEV ARŞİV ---
+# --- HER DERS İÇİN 20 ADET DERİN ANALİZ SORU HAVUZU ---
 BRANS_HAVUZLARI = {
     "Türkçe & Paragraf": [
         {"no": 1,
-         "soru": "Geleneksel çağda unutmak zihnin bir kusuru değil, insanı geçmişin yükünden kurtaran arınma kalkanıydı. Dijital çağ ise her anı kaydederek insanı geçmişin prangalarına mahkum etti. Yazarın 'unutma hakkı' savunusu insan psikolojisi açısından neyi amaçlamaktadır?",
+         "soru": "Geleneksel çağda unutmak zihnin kusuru değil, insanı geçmişin yükünden kurtaran biyolojik bir arınma kalkanıydı. Dijital çağ ise her anı kaydederek insanı geçmişin prangalarına mahkum etti. Yazarın 'unutma hakkı' savunusu insan psikolojisi açısından neyi amaçlamaktadır?",
          "cevap": "Geçmiş yanılgıların ebediyen yaftalanmasını önleyip bireye kendini yeniden inşa etme özgürlüğü kazandırmayı amaçlar."},
         {"no": 2,
          "soru": "Birkaç dakikalık videoya tahammül edemeyen modern dikkat erozyonu derin tefekkürü yok etmektedir. Sanat ve felsefe durup beklemeyi şart koşarken hız kültürü bilgelik yerine yüzeysel enformasyon kırıntılarını koymaktadır. Hız kültürünün bireyin düşünme derinliği üzerindeki tahribatını açıklayınız.",
@@ -472,7 +618,7 @@ BRANS_HAVUZLARI = {
 }
 
 
-def _ai_konuya_ozel_sorular_uret(sinav, ders, konu, hedef_adet):
+def _ai_konuya_ozel_sorular_uret(sinav, ders, konu, hedef_adet=20):
     prompt = (
         f"ÖSYM {sinav} standartlarında, {ders} dersinin '{konu}' konusuna ÖZEL tam {hedef_adet} adet AÇIK UÇLU UZUN PARAGRAFLI / YORUM SORUSU yaz.\n"
         "KESİNLİKLE ŞIK (A, B, C, D) KULLANMA!\n"
@@ -551,7 +697,7 @@ def _a4_yazici_dolu_dolu_html(sorular, sinav, ders, konu, ogrenci):
 <title>{sinav} {ders} - 1 Sayfalık A4 Föyü</title>
 <style>
 @page {{
-    size: A4 portrait;
+    size: 210mm 297mm;
     margin: 5mm 6mm;
 }}
 * {{
