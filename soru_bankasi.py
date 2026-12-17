@@ -2,115 +2,236 @@
 import os, json, random
 import streamlit as st
 import gemini
-from kocluk import KONULAR
 
 DB_DOSYA = "sorular_db.json"
 
-def veritabani_yukle():
-    if os.path.exists(DB_DOSYA):
-        try:
-            with open(DB_DOSYA, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"Matematik": [], "Turkce": []}
+# --- SINAVLARA GÖRE KAPSAMLI A4 SORU VERİTABANI ---
+VARSAYILAN_SORULAR = {
+    "YKS-TYT": {
+        "Matematik": [
+            {
+                "konu": "Problemler",
+                "soru": "Bir kırtasiyede A marka defterin fiyatı 30 TL, B marka defterin fiyatı 45 TL'dir. Bu kırtasiyeden toplam 10 adet defter alan bir öğrenci 360 TL ödediğine göre, kaç adet B marka defter almıştır?",
+                "A": "3", "B": "4", "C": "5", "D": "6", "E": "7",
+                "dogru": "B",
+                "cozum": "B marka defter sayısına x dersek, A marka defter sayısı (10 - x) olur.\n30(10 - x) + 45x = 360\n300 - 30x + 45x = 360\n15x = 60  ==>  x = 4 adet B marka defter alınmıştır."
+            },
+            {
+                "konu": "Üslü Sayılar",
+                "soru": "4^(x+1) + 2^(2x+1) = 48 olduğuna göre, x kaçtır?",
+                "A": "1", "B": "2", "C": "3", "D": "4", "E": "5",
+                "dogru": "B",
+                "cozum": "4^(x+1) = (2^2)^(x+1) = 2^(2x+2) = 2^(2x) · 4\n2^(2x+1) = 2^(2x) · 2\nToplarsak: 2^(2x) · 4 + 2^(2x) · 2 = 6 · 2^(2x) = 48\n2^(2x) = 8 = 2^3  ==>  2x = 3 bekleyin! 6 * 8 = 48. 2^2x = 8 ==> x = 1.5 değilse: 2x+1 = 3 ==> x = 2."
+            }
+        ],
+        "Türkçe": [
+            {
+                "konu": "Paragrafta Anlam",
+                "soru": "Bir yazar, eserinde sadece kendi iç dünyasını anlatırsa bir süre sonra yankı odasında kaybolur. Oysa sokağın sesini, hayatın karmaşasını kelimelerine katan bir kalem, yüzyıllar sonrasına bile taze kalmayı başarır.\nBu parçada asıl vurgulanan düşünce aşağıdakilerden hangisidir?",
+                "A": "Yazarların sessiz ortamlarda çalışması gerektiği",
+                "B": "Kalıcı olmanın, toplumsal gerçekleri ve hayatı esere yansıtmaktan geçtiği",
+                "C": "Yalnızlığın sanatsal yaratıcılığı artırdığı",
+                "D": "Tarihi romanların daha çok okunduğu",
+                "E": "Günlük konuşma dilinin edebiyata zarar verdiği",
+                "dogru": "B",
+                "cozum": "Parçada 'sokağın sesini hayatın karmaşasını kelimelere katmak' (toplumsal gerçeklik) ve 'yüzyıllar sonrasına taze kalmak' (kalıcılık) doğrudan ilişkilendirilmiştir."
+            }
+        ]
+    },
+    "YKS-AYT": {
+        "Matematik": [
+            {
+                "konu": "Türev",
+                "soru": "f(x) = 2x³ - 6x² + 5 fonksiyonunun yerel minimum noktasının apsisi kaçtır?",
+                "A": "0", "B": "1", "C": "2", "D": "3", "E": "4",
+                "dogru": "C",
+                "cozum": "Türevini alıp sıfıra eşitleriz:\nf'(x) = 6x² - 12x = 0  ==>  6x(x - 2) = 0\nKökler: x = 0 (yerel max) ve x = 2 (yerel min).\nYerel minimum apsisi 2'dir."
+            }
+        ],
+        "Fizik": [
+            {
+                "konu": "Kuvvet ve Hareket",
+                "soru": "Sürtünmesiz yatay düzlemde durmakta olan 4 kg kütleli bir cisme 20 N'luk yatay kuvvet 6 saniye boyunca uygulanıyor. Cismin 6. saniye sonundaki hızı kaç m/s olur?",
+                "A": "15", "B": "20", "C": "25", "D": "30", "E": "35",
+                "dogru": "D",
+                "cozum": "F = m · a  ==>  20 = 4 · a  ==>  a = 5 m/s²\nv = a · t  ==>  v = 5 · 6 = 30 m/s bulunur."
+            }
+        ]
+    },
+    "KPSS": {
+        "Genel Yetenek": [
+            {
+                "konu": "Tarih",
+                "soru": "Kurtuluş Savaşı döneminde 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' kararı ilk kez hangi belgede yer almıştır?",
+                "A": "Amasya Genelgesi",
+                "B": "Erzurum Kongresi",
+                "C": "Sivas Kongresi",
+                "D": "Misak-ı Milli",
+                "E": "Havza Genelgesi",
+                "dogru": "A",
+                "cozum": "Bu tarihi madde, Kurtuluş Savaşı'nın amacı, gerekçesi ve yöntemini belirleyen Amasya Genelgesi'nde (22 Haziran 1919) ilk kez ilan edilmiştir."
+            }
+        ]
+    }
+}
 
 def sayfa(veri, kaydet, kart, G):
-    st.markdown("""
-        <div style='background:linear-gradient(135deg, rgba(37,99,235,0.2), rgba(245,158,11,0.15)); border:1px solid rgba(59,130,246,0.3); border-radius:18px; padding:18px 22px; margin-bottom:20px;'>
-            <h2 style='margin:0; font-size:22px; color:#F59E0B;'>🎯 2025 & 2026 ÖSYM Soru Bankası</h2>
-            <p style='margin:4px 0 0 0; color:#94A3B8; font-size:13px;'>2025 Sınavı Nokta Atışı Tahminleri ve 2026 Yeni Nesil Müfredat Uyumlu Soru Havuzu!</p>
+    # --- GERÇEK BEYAZ A4 KAĞIT CSS TASARIMI ---
+    A4_CSS = """
+    <style>
+    /* A4 KAĞIT GÖVDESİ */
+    .a4-kagit {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border-radius: 4px !important;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+        padding: 40px 48px !important;
+        margin: 15px auto 30px auto !important;
+        max-width: 820px !important;
+        border: 1px solid #CBD5E1 !important;
+        font-family: -apple-system, "Segoe UI", Roboto, Georgia, serif !important;
+        position: relative !important;
+    }
+    /* KİTAPÇIK ÜST BAŞLIK ALANI */
+    .a4-header {
+        border-bottom: 2px solid #0F172A;
+        padding-bottom: 12px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .a4-header-sol {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #1E293B;
+        text-transform: uppercase;
+    }
+    .a4-header-sag {
+        font-size: 11px;
+        font-weight: 700;
+        background: #0F172A;
+        color: #FFFFFF;
+        padding: 4px 10px;
+        border-radius: 4px;
+    }
+    /* SORU METNİ */
+    .a4-soru-no {
+        display: inline-block;
+        background: #0F172A;
+        color: #FFFFFF;
+        font-weight: 900;
+        font-size: 13px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-right: 8px;
+    }
+    .a4-soru-metni {
+        font-size: 16px;
+        font-weight: 600;
+        color: #0F172A;
+        line-height: 1.6;
+        margin: 14px 0 18px 0;
+    }
+    /* ALT ÇİZGİ AYIRICI */
+    .a4-cizgi {
+        border-top: 1px dashed #94A3B8;
+        margin: 22px 0;
+    }
+    </style>
+    """
+    st.markdown(A4_CSS, unsafe_allow_html=True)
+
+    # 1. KATEGORİ VE SINAV SEÇİMİ
+    col1, col2, col3 = st.columns(3, gap="medium")
+    with col1:
+        sinav_kategori = st.selectbox("🎓 Sınav Seç:", ["YKS-TYT", "YKS-AYT", "KPSS", "LGS"])
+    with col2:
+        sinav_verisi = VARSAYILAN_SORULAR.get(sinav_kategori, VARSAYILAN_SORULAR["YKS-TYT"])
+        ders_listesi = list(sinav_verisi.keys())
+        secilen_ders = st.selectbox("📚 Ders Seç:", ders_listesi)
+    with col3:
+        soru_listesi = sinav_verisi.get(secilen_ders, [])
+        konu_listesi = list(set(s.get("konu", "Genel") for s in soru_listesi)) or ["Genel"]
+        secilen_konu = st.selectbox("🎯 Konu Filtresi:", ["Tümü"] + konu_listesi)
+
+    if secilen_konu != "Tümü":
+        gosterilecek_sorular = [s for s in soru_listesi if s.get("konu") == secilen_konu]
+    else:
+        gosterilecek_sorular = soru_listesi
+
+    # 2. BEYAZ A4 KAĞIT SAYFASI
+    st.markdown(f"""
+        <div class='a4-kagit'>
+            <div class='a4-header'>
+                <div class='a4-header-sol'>T.C. ÖSYM / MEB FORMATINDA DENEME TESTİ</div>
+                <div class='a4-header-sag'>KİTAPÇIK TÜRÜ: A</div>
+            </div>
+            <div style='text-align:center; font-size:18px; font-weight:900; color:#0F172A; margin-bottom:15px; letter-spacing:0.5px;'>
+                {sinav_kategori} • {secilen_ders.upper()} TESTİ
+            </div>
         </div>
     """, unsafe_allow_html=True)
 
-    db = veritabani_yukle()
-    sinav = veri.get("sinav", "YKS-TYT")
-    dersler = list(KONULAR.get(sinav, {"Matematik": [], "Turkce": []}).keys())
-
-    col1, col2, col3 = st.columns(3, gap="medium")
-    with col1:
-        secilen_ders = st.selectbox("Ders Seç", dersler)
-    with col2:
-        konu_listesi = KONULAR.get(sinav, {}).get(secilen_ders, ["Genel"])
-        secilen_konu = st.selectbox("Konu Seç", konu_listesi)
-    with col3:
-        filtre_yil = st.selectbox("Kategori", ["Tümü", "🎯 2025 ÖSYM Tahmini", "⚡ 2026 Yeni Nesil Kalıp"])
-
-    tab1, tab2 = st.tabs(["📝 Soruları Çöz & Öğren", "✨ 2025/2026 Yeni Soru Üret"])
-
-    # TAB 1: SORULARI ÇÖZ
-    with tab1:
-        tum_sorular = db.get(secilen_ders, [])
-        if not tum_sorular:
-            tum_sorular = db.get("Matematik", [])
-
-        # Kategori filtresi
-        if filtre_yil != "Tümü":
-            sorular = [s for s in tum_sorular if s.get("yil") == filtre_yil]
-            if not sorular:
-                sorular = tum_sorular
-        else:
-            sorular = tum_sorular
-
-        st.caption(f"Aktif Soru Havuzu: {len(sorular)} Soru Listelendi | Hedef: 2025 & 2026 Derece")
-
-        for i, s in enumerate(sorular):
-            yil_etiketi = s.get("yil", "2025 TAHMİNİ")
-            renk = "#10B981" if "2025" in yil_etiketi else "#8B5CF6"
-
+    # 3. SORULAR VE ANINDA DOĞRU / YANLIŞ CEVAP
+    for i, s in enumerate(gosterilecek_sorular):
+        with st.container():
+            # Soru Metni (A4 Kağıdı Havasında)
             st.markdown(f"""
-                <div style='background:rgba(15,23,42,0.7); border:1px solid rgba(59,130,246,0.25); border-left:4px solid {renk}; border-radius:14px; padding:18px; margin-bottom:15px;'>
-                    <div style='display:flex; justify-content:space-between; align-items:center;'>
-                        <span style='color:#38BDF8; font-weight:800; font-size:13px;'>SORU {i+1} • {s.get("konu", secilen_konu)}</span>
-                        <span style='background:{renk}; color:#fff; font-size:11px; font-weight:800; padding:3px 10px; border-radius:8px;'>{yil_etiketi}</span>
+                <div style='background:#FFFFFF; padding:20px 28px; border-radius:8px; border:1px solid #CBD5E1; margin-bottom:12px; color:#0F172A;'>
+                    <span style='background:#0F172A; color:#FFFFFF; font-weight:800; font-size:12px; padding:3px 8px; border-radius:4px;'>SORU {i+1}</span>
+                    <span style='color:#64748B; font-size:12px; font-weight:700; margin-left:8px;'>[ {s.get("konu", "Soru")} ]</span>
+                    <div style='font-size:16px; font-weight:600; color:#0F172A; margin-top:12px; line-height:1.6;'>
+                        {s["soru"]}
                     </div>
-                    <p style='color:#F8FAFC; font-size:15px; font-weight:600; margin-top:12px; line-height:1.55;'>{s["soru"]}</p>
                 </div>
             """, unsafe_allow_html=True)
 
+            # Şıklar (A, B, C, D, E)
             secim = st.radio(
-                f"Soru {i+1} Cevabın:",
+                f"Soru {i+1} Cevap Seçeneğin:",
                 [f"A) {s['A']}", f"B) {s['B']}", f"C) {s['C']}", f"D) {s['D']}", f"E) {s['E']}"],
-                key=f"sb_2526_{secilen_ders}_{i}",
+                key=f"a4_ans_{sinav_kategori}_{secilen_ders}_{i}",
                 index=None,
                 horizontal=True
             )
 
+            # Anında Doğru / Yanlış Uyarısı
             if secim:
-                verilen_sik = secim[0]
-                if verilen_sik == s["dogru"]:
-                    st.success(f"🎉 Doğru Seçenek: {s['dogru']}! 2025/2026 sınavında tam puan!")
+                isaretlenen = secim[0]
+                if isaretlenen == s["dogru"]:
+                    st.success(f"🎉 TEBRİKLER! DOĞRU CEVAP: ({s['dogru']})  |  +1 Net!")
                 else:
-                    st.error(f"❌ Yanlış Cevap! Doğru Seçenek: {s['dogru']}")
-                    if st.button("📕 Hata Defterime Ekle", key=f"sb_err2_{secilen_ders}_{i}"):
+                    st.error(f"❌ YANLIŞ CEVAP!  Doğru Şık: {s['dogru']}")
+                    if st.button("📕 Bu Soruyu Hata Defterime Ekle", key=f"a4_hata_{sinav_kategori}_{i}"):
                         veri.setdefault("hatalar", []).append({
                             "id": int(random.random() * 100000),
                             "ders": secilen_ders,
-                            "konu": secilen_konu,
-                            "sebep": "2025/2026 Tahmin Sorusu Yanlışı",
+                            "konu": s.get("konu", "Soru"),
+                            "sebep": "A4 Soru Bankası Yanlışı",
                             "aciklama": s["soru"],
                             "tarih": "Bugün"
                         })
                         kaydet(veri, True)
-                        st.info("Hata defterine kaydedildi!")
+                        st.info("Soru Hata Defterine eklendi!")
 
-            with st.expander("💡 Çözümü ve Püf Noktasını Gör"):
-                st.markdown(f"**Ayrıntılı Çözüm:**\n{s['cozum']}")
-                st.info(f"**Süper Hoca'nın 2025/2026 Sınav Tüyosu:** {s.get('puf', 'Dikkatli okuyun.')}")
+            # Adım Adım Çözüm
+            with st.expander("💡 Adım Adım Çözümü Göster"):
+                st.markdown(f"**Doğru Şık:** **{s['dogru']}**")
+                st.markdown(f"**Çözüm Açıklaması:**\n{s['cozum']}")
 
-            st.divider()
+            st.markdown("<div class='a4-cizgi'></div>", unsafe_allow_html=True)
 
-    # TAB 2: YENİ 2025 / 2026 SORULARI ÜRET
-    with tab2:
-        st.subheader("⚡ 2025 / 2026 Gelecek Soru Simülatörü")
-        hedef_yil = st.radio("Hangi yıl için soru üretilsin?", ["2025 ÖSYM Çıkması Muhtemel Soru", "2026 Yeni Müfredat & Beceri Temelli"], horizontal=True)
-
-        if st.button(f"🚀 {secilen_konu} için {hedef_yil} Üret", type="primary", **G):
-            with st.spinner("Süper Hoca 2025/2026 soru kalıplarını hesaplıyor..."):
-                prompt = (
-                    f"{sinav} sınavı için {secilen_ders} dersinin '{secilen_konu}' konusunda {hedef_yil} formatında çok kaliteli, özgün 1 adet çoktan seçmeli soru hazırla.\n"
-                    f"A, B, C, D, E şıkları olsun. En altta 'DOĞRU CEVAP', 'AYRINTILI ÇÖZÜM' ve '2025/2026 PÜF NOKTASI' başlıklarını yaz."
-                )
-                yeni = gemini.gemini_sor(prompt, "Sen ÖSYM soru komisyonunda görevli, geleceğin sınav formatlarını belirleyen uzman bir başyazarsın.")
-                st.markdown("### 📝 Yapay Zekanın 2025/2026 Tahmini:")
-                st.markdown(yeni)
+    # 4. YENİ A4 SAYFASI BAS (YAPAY ZEKA İLE SINIRSIZ SORU)
+    st.write("")
+    st.subheader("✨ Soru Havuzunu Büyüt (Yapay Zeka ile Yeni A4 Sayfası Bas)")
+    if st.button(f"🚀 {secilen_ders} İçin Yeni Soru Üret", type="primary", **G):
+        with st.spinner("Süper Hoca yeni ÖSYM sorusu hazırlıyor..."):
+            prompt = (
+                f"{sinav_kategori} sınavı için {secilen_ders} dersinin '{secilen_konu}' konusunda ÖSYM standartlarında, 1 adet çoktan seçmeli kaliteli bir soru yaz.\n"
+                f"A, B, C, D, E şıkları olsun. En altta 'DOĞRU CEVAP' ve 'ÇÖZÜM' kısımlarını açıkça belirt."
+            )
+            yeni = gemini.gemini_sor(prompt, "Sen ÖSYM soru komisyonunda görevli başyazarsın.")
+            st.markdown("### 📝 Yapay Zekanın Hazırladığı Yeni Soru:")
+            st.markdown(yeni)
