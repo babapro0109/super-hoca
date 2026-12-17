@@ -9,33 +9,41 @@ import sayfa1, sayfa2
 st.set_page_config(page_title="Süper Hoca AI", page_icon="⚡",
                    layout="wide", initial_sidebar_state="expanded")
 
-# --- SİBER MENÜ, ARKA PLAN VE GİZLEME CSS'İ ---
+# --- SİBER MENÜ, ARKA PLAN VE 3 ÇİZGİ BUTON CSS'İ ---
 SIBER_EFEKT_CSS = """
 <style>
-/* 1. SAĞ ÜSTTEKİ GITHUB SİMGESİNİ, 3 NOKTAYI VE DEPLOY BUTONUNU GİZLE */
-#MainMenu {visibility: hidden !important; display: none !important;}
-footer {visibility: hidden !important; display: none !important;}
-[data-testid="stToolbar"] {visibility: hidden !important; display: none !important;}
-[data-testid="stDecoration"] {visibility: hidden !important; display: none !important;}
-.stDeployButton {display: none !important;}
-[data-testid="stToolbarActions"] {display: none !important;}
-[data-testid="stHeaderActionElements"] {display: none !important;}
-header a[href*="github"] {display: none !important;}
-
-/* 2. SOLDAKİ MENÜ AÇMA / KAPAMA BUTONUNU KORU VE GÖRÜNÜR TUT */
-header[data-testid="stHeader"] {
-    background: transparent !important;
-}
+/* 1. KENARDAKİ 3 ÇİZGİ / MENÜ AÇMA BUTONUNU GERİ GETİR VE PARLAT */
+[data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapseButton"] {
+    display: flex !important;
     visibility: visible !important;
-    display: block !important;
+    opacity: 1 !important;
+    z-index: 999999 !important;
 }
+[data-testid="stSidebarCollapsedControl"] button,
 [data-testid="stSidebarCollapseButton"] button {
+    display: flex !important;
+    visibility: visible !important;
     background: linear-gradient(135deg, #1E40AF, #7C3AED) !important;
     color: #FFFFFF !important;
     border-radius: 12px !important;
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.6) !important;
+    box-shadow: 0 0 18px rgba(59, 130, 246, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    padding: 6px !important;
 }
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="stSidebarCollapseButton"] svg {
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    width: 24px !important;
+    height: 24px !important;
+    display: block !important;
+}
+
+/* 2. SADECE GITHUB SİMGESİ VE DEPLOY BUTONUNU GİZLE */
+header a[href*="github.com"] { display: none !important; }
+.stDeployButton { display: none !important; }
+[data-testid="stToolbarActions"] { display: none !important; }
 
 /* 3. SİBER KOORDİNAT ARKA PLANI */
 .stApp {
