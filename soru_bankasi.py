@@ -3,7 +3,7 @@ import os, json, re, datetime, time, random
 import streamlit as st
 import gemini
 
-# --- SINAVLAR VE TÜM MÜFREDAT KONULARI ---
+# --- TÜM SINAVLAR VE MÜFREDATIN TÜM ALT KONULARI ---
 SINAV_DERS_KONULAR = {
     "YKS-TYT": {
         "Türkçe & Paragraf": ["Paragrafta Anlam & Ana Fikir", "Cümlede Anlam & Çıkarım", "Anlatım Teknikleri", "Metin Yorumlama"],
@@ -26,7 +26,7 @@ SINAV_DERS_KONULAR = {
     },
     "ALES & DGS": {
         "Sözel Mantık & Paragraf": ["Sözel Akıl Yürütme", "Eleştirel Düşünme & Metin Analizi"],
-        "Sayısal Mantık": ["Sayısal Mantık & Örüntüler", "Oyun Teorisi & Optimizasyon"]
+        "Sayısal Mantık": ["Sayısal Akıl Yürütme ve Örüntüler", "Oyun Teorisi & Optimizasyon"]
     }
 }
 
@@ -47,7 +47,7 @@ BRANS_HAVUZLARI = {
     "Edebiyat": [
         {"no": 1, "soru": "Divan şiirindeki 'saray estetiği ve soyut mazmunlar' ile Garip akımının 'nasır ve kundura' gibi sıradan unsurları şiire sokma hamlesini edebi zihniyet devrimi açısından kıyaslayınız.", "cevap": "Divan şiiri seçkin zümreye hitap eden soyut kurallara dayanırken; Garip akımı vezin ve kafiyeyi yıkarak sıradan insanın günlük dertlerini şiirin merkezine oturtmuştur."},
         {"no": 2, "soru": "Oğuz Atay'ın 'Tutunamayanlar' romanındaki Selim Işık karakterinin iç monologlara çekilmesinin altındaki Doğu-Batı medeniyet çatışması ve yabancılaşmayı değerlendiriniz.", "cevap": "Geleneksel bağları kopmuş ancak Batı modernizmini de tam oturtamamış Türk aydınının yaşadığı kimlik bunalımı ve riyakar topluma uyum sağlayamama trajedisidir."},
-        {"no": 3, "soru": "Recaizade Mahmut Ekrem'in 'Araba Sevdası' romanındaki Bihruz Bey karakteri üzerinden Tanzimat sonrası yüzeysel Batılılaşma eleştirisini değerlendiriniz.", "cevap": "Batı'nın bilim ve ahlakını almak yerine sadece lüks tüketim ve modasını taklit eden 'alafranga züppe' tipinin gülünç ve yıkıcı durumunu sergiler."},
+        {"no": 3, "soru": "Recaizade Mahmut Ekrem'in 'Araba Sevdası' romanındaki Bihruz Bey karakteri üzerinden Tanzimat sonrası yüzeysel Batılılaşma eleştirisini değerlendiriniz.", "cevap": "Batı'nın bilim ve rasyonalizmini almak yerine sadece lüks tüketim ve modasını taklit eden 'alafranga züppe' tipinin gülünç ve yıkıcı durumunu sergiler."},
         {"no": 4, "soru": "Genç Kalemler dergisindeki 'Yeni Lisan' hareketinin dildeki yabancı kuralları tasfiye edip halk Türkçesini yazı dili yapmasının milli kimlik inşasındaki rolünü açıklayınız.", "cevap": "Aydın ile halk arasındaki dil kopukluğunu gidererek milli edebiyatın ve ortak ulusal bilincin doğmasını sağlamıştır."},
         {"no": 5, "soru": "İkinci Yeni şairlerinin (Cemal Süreya, Ece Ayhan) dili deforme ederek soyut imgelere yönelmesinin 1950'ler siyasal atmosferiyle bağını değerlendiriniz.", "cevap": "Baskıcı siyasi şartlarda düz anlatımın yetersiz kalması şairleri soyut imgelere itmiş; dili kırarak kurulu düzenin mantığına estetik bir başkaldırı yapmışlardır."},
         {"no": 6, "soru": "Yaşar Kemal'in 'İnce Memed' romanında dağlara çıkan Memed'in eşkıyalığının bireysel bir suç değil, sınıfsal bir adalet arayışı olmasını yorumlayınız.", "cevap": "Eşkıyalık feodal toprak ağalığının yarattığı hukuksuzluğa karşı köylünün yegane çaresidir; Memed ezilen bir halkın hürriyeti ve toprağı için isyan etmiştir."},
@@ -120,29 +120,32 @@ BRANS_HAVUZLARI = {
 
 def _a4_yazici_kusursuz_html(sorular, sinav, ders, konu, ogrenci):
     """
-    10 SORUYU A4 KAĞIDINA TAM 1 SAYFADA (SAYFA 1/1) VE
-    SIFIR BOŞLUKLA TAM YERLEŞTİREN SABİT İKİ SÜTUN ŞABLONU:
-    Solda 5 soru, sağda 5 soru. Mavi renk YOKTUR, tamamen siyahtır.
+    10 SORUYU A4 KAĞIDININ EN TEPESİNDEN EN DİBİNE KADAR
+    SIFIR BOŞLUKLA TAM DOLDURAN VE KESİNLİKLE 1 SAYFADA (SAYFA 1/1) BİTEN ŞABLON:
+    Sol tarafa 5 soru, sağ tarafa 5 soru. Çizgiler 3 satır yapıldı, kağıdın altı ASLA boş kalmaz!
     """
     sol_sorular = sorular[:5]
     sag_sorular = sorular[5:10]
 
-    def _soru_blok_uret(liste):
+    def _blok_olustur(liste):
         b = ""
         for s in liste:
             f_s = s['soru'].replace('\n', ' ')
             b += f"""
-            <div class="p-soru">
+            <div class="p-kutu">
                 <div class="p-no">SORU {s['no']}</div>
                 <div class="p-metin">{f_s}</div>
-                <div class="p-cizgi">Öğrenci Analiz Alanı: ____________________________________________________</div>
+                <div class="p-cizgiler">
+                    <div class="cizgi"></div>
+                    <div class="cizgi"></div>
+                    <div class="cizgi"></div>
+                </div>
             </div>
             """
         return b
 
-    sol_html = _soru_blok_uret(sol_sorular)
-    sag_html = _soru_blok_uret(sag_sorular)
-
+    sol_html = _blok_olustur(sol_sorular)
+    sag_html = _blok_olustur(sag_sorular)
     cevap_satiri = "".join([f"<span><b>{s['no']}:</b> {s['cevap']} | </span>" for s in sorular[:10]])
 
     html = f"""<!DOCTYPE html>
@@ -153,7 +156,7 @@ def _a4_yazici_kusursuz_html(sorular, sinav, ders, konu, ogrenci):
 <style>
 @page {{
     size: A4 portrait;
-    margin: 8mm 10mm 6mm 10mm;
+    margin: 6mm 8mm 5mm 8mm;
 }}
 * {{
     box-sizing: border-box;
@@ -164,14 +167,14 @@ body {{
     background: #ffffff !important;
     margin: 0;
     padding: 0;
-    font-size: 8.4pt;
-    line-height: 1.25;
+    font-size: 8.8pt;
+    line-height: 1.28;
 }}
 .no-print {{
     text-align: right;
-    padding: 8px;
+    padding: 6px;
     background: #f1f5f9;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }}
 .p-btn {{
     background: #000000;
@@ -186,15 +189,15 @@ body {{
 .p-header {{
     border-bottom: 2px solid #000000;
     padding-bottom: 4px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
 }}
-/* İKİ GERÇEK VE SABİT EŞİT SÜTUN */
+/* 5 SOLDA, 5 SAĞDA SAYFAYI TAM DOLDURAN SÜTUNLAR */
 .test-izgara {{
     display: flex;
-    gap: 16px;
+    gap: 14px;
     width: 100%;
 }}
 .test-sutun {{
@@ -203,32 +206,36 @@ body {{
     flex-direction: column;
     justify-content: space-between;
 }}
-.p-soru {{
-    border-bottom: 0.5px dashed #000000;
-    padding-bottom: 6px;
-    margin-bottom: 8px;
+.p-kutu {{
+    border: 1px solid #000000;
+    border-radius: 3px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    background: #ffffff;
 }}
 .p-no {{
-    font-size: 8.8pt;
+    font-size: 9pt;
     font-weight: 900;
     margin-bottom: 2px;
 }}
 .p-metin {{
-    font-size: 8.2pt;
+    font-size: 8.6pt;
     font-weight: 600;
-    line-height: 1.24;
+    line-height: 1.26;
 }}
-.p-cizgi {{
-    color: #555555 !important;
-    font-size: 7.2pt;
-    margin-top: 4px;
+.p-cizgiler {{
+    margin-top: 5px;
+}}
+.cizgi {{
+    border-bottom: 0.5px solid #888888;
+    height: 14px;
 }}
 .p-cevap-kutusu {{
-    border-top: 1.5px solid #000000;
+    border: 1px solid #000000;
     margin-top: 6px;
-    padding-top: 4px;
-    font-size: 7.5pt;
-    line-height: 1.2;
+    padding: 4px 8px;
+    font-size: 7.6pt;
+    line-height: 1.22;
 }}
 @media print {{
     .no-print {{ display: none !important; }}
@@ -237,16 +244,16 @@ body {{
 </head>
 <body>
 <div class="no-print">
-    <button class="p-btn" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF Kaydet (TAM 1 SAYFA BASKI)</button>
+    <button class="p-btn" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF Kaydet (TAM DOLU 1 SAYFA BASKI)</button>
 </div>
 
 <div class="p-header">
     <div>
         <div style="font-size: 11pt; font-weight: 900;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
-        <div style="font-size: 8.5pt; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} (10 SORU)</div>
+        <div style="font-size: 8.6pt; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} (10 SORU)</div>
     </div>
     <div style="font-size: 8pt; font-weight: 800; text-align: right;">
-        Öğrenci: {ogrenci} | Kitapçık: A | Tek Sayfa
+        Öğrenci: {ogrenci} | Kitapçık: A | 1 Sayfa Baskı
     </div>
 </div>
 
@@ -340,16 +347,16 @@ def sayfa(veri, kaydet, kart, G):
     aktif_sorular = BRANS_HAVUZLARI.get(secilen_ders, BRANS_HAVUZLARI["Türkçe & Paragraf"])[:10]
     ogrenci_adi = veri.get("isim", "Öğrenci")
 
-    # YAZICI BUTONU (EN ÜSTTE)
+    # ÜST YAZDIR BUTONU
     col_dl1, col_dl2 = st.columns([2.5, 1.5])
     with col_dl1:
         st.caption(f"📌 {secilen_ders} - {secilen_konu} (Tam 10 Soru). Cevaplarını sorunun altındaki kutuya yaz ve puanlat; başarılarına anında işlensin!")
     with col_dl2:
         pdf_html = _a4_yazici_kusursuz_html(aktif_sorular, secilen_sinav, secilen_ders, secilen_konu, ogrenci_adi)
         st.download_button(
-            label="🖨️ A4 Kitapçığı Yazdır (Tam 1 Sayfa)",
+            label="🖨️ A4 Kitapçığı Yazdır (Tam Dolu 1 Sayfa)",
             data=pdf_html,
-            file_name=f"A4_{secilen_sinav}_{secilen_ders}_10Soru_TamSayfa.html",
+            file_name=f"A4_{secilen_sinav}_{secilen_ders}_10Soru_TamDolu.html",
             mime="text/html",
             use_container_width=True,
             type="primary"
@@ -361,7 +368,7 @@ def sayfa(veri, kaydet, kart, G):
         <div style='border-bottom: 3px solid #000000; padding-bottom: 10px; margin-bottom: 22px; display:flex; justify-content:space-between; align-items:flex-end;'>
             <div>
                 <div style='font-size:18px; font-weight:900; color:#000000;'>📄 T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
-                <div style='font-size:13px; color:#000000; font-weight:900; margin-top:2px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()} (10 SORU)</div>
+                <div style='font-size:13px; color:#000000; font-weight:900; margin-top:2px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()} (10 SORULUK TEST)</div>
             </div>
             <div style='text-align:right; font-size:12px; color:#000000; font-weight:800;'>
                 Öğrenci: {ogrenci_adi} | Kitapçık: A
@@ -385,14 +392,14 @@ def sayfa(veri, kaydet, kart, G):
 
         ogrenci_cevap = st.text_area(
             f"Soru {s['no']} Analiz ve Çözümünüz:",
-            key=f"cevap_10_kusursuz_{secilen_ders}_{i}",
+            key=f"cevap_10_tamdolu_{secilen_ders}_{i}",
             height=120,
             placeholder=f"Soru {s['no']} hakkındaki detaylı çıkarımınızı buraya yazın..."
         )
 
         col_btn, col_exp = st.columns([1.8, 3])
         with col_btn:
-            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_p_k_{secilen_ders}_{i}"):
+            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_p_td_{secilen_ders}_{i}"):
                 if ogrenci_cevap.strip():
                     with st.spinner("Süper Hoca analizinizi inceliyor ve başarılarınıza işliyor..."):
                         prompt = (
@@ -414,7 +421,7 @@ def sayfa(veri, kaydet, kart, G):
                             "islem": f"{secilen_sinav} - {secilen_ders} Soru {s['no']} çözüldü."
                         })
                         kaydet(veri, True)
-                        st.success("🏆 Bu soru 'Haftalık Rapor' ve 'Başarılarım' karnene başarıyla kaydedildi! (+1 Soru)")
+                        st.success("🏆 Bu soru 'Haftalık Rapor' ve 'Başarılarım' karnene kaydedildi! (+1 Soru)")
                 else:
                     st.warning("Lütfen önce kutuya cevabınızı yazın.")
 
