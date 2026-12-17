@@ -1,0 +1,46 @@
+{
+  "Matematik": [
+    {
+      "yil": "🎯 2025 ÖSYM TAHMİNİ",
+      "konu": "Problemler",
+      "soru": "Bir teknoloji mağazasında A marka kulaklığın fiyatı, B marka kulaklığın fiyatından %20 daha fazladır. Kampanya döneminde A markasına %10 indirim, B markasına %10 zam yapılıyor. Son durumda iki kulaklık arasındaki fiyat farkı 160 TL olduğuna göre, A marka kulaklığın İLK fiyatı kaç TL'dir?",
+      "A": "800", "B": "960", "C": "1000", "D": "1200", "E": "1440",
+      "dogru": "B",
+      "cozum": "B marka kulaklığın ilk fiyatına 100x dersek, A markası 120x olur.\nKampanyalı A = 120x - 12x = 108x\nKampanyalı B = 100x + 10x = 110x (veya tam tersi)\nFark: 110x - 108x = 2x = 160 TL ==> x = 80 TL bulunur.\nA'nın ilk fiyatı = 120x = 120 · 80 = 960 TL.",
+      "puf": "2025 TYT'de kesinlikle yüzde ve kar-zarar mantığını birleştiren doğrusal bir problem bekleniyor."
+    },
+    {
+      "yil": "⚡ 2026 YENİ NESİL KALIP",
+      "konu": "Fonksiyonlar & Grafik",
+      "soru": "Gerçel sayılar kümesinde tanımlı bir f fonksiyonu her x gerçel sayısı için f(x + 2) = f(x) + 3 eşitliğini sağlamaktadır. f(1) = 4 olduğuna göre, f(21) değeri kaçtır?",
+      "A": "31", "B": "34", "C": "37", "D": "40", "E": "43",
+      "dogru": "B",
+      "cozum": "x = 1 için f(3) = f(1) + 3\nx = 3 için f(5) = f(3) + 3\nx her 2 arttığında fonksiyonun değeri 3 artmaktadır.\n1'den 21'e kadar: (21 - 1) / 2 = 10 adım vardır.\nHer adımda 3 artarsa: 10 · 3 = 30 artış olur.\nf(21) = f(1) + 30 = 4 + 30 = 34 bulunur.",
+      "puf": "2026 yeni müfredatında formül ezberi yerine 'örüntü ve kural yakalama' soruları ağırlıklı olacaktır."
+    },
+    {
+      "yil": "🎯 2025 ÖSYM TAHMİNİ",
+      "konu": "Üslü & Köklü Sayılar",
+      "soru": "x bir tam sayı olmak üzere, (√3)^(2x-4) = (1/9)^(x-5) olduğuna göre, x kaçtır?",
+      "A": "3", "B": "4", "C": "5", "D": "6", "E": "7",
+      "dogru": "D",
+      "cozum": "(√3)^(2x-4) = (3^(1/2))^(2x-4) = 3^(x-2)\n(1/9)^(x-5) = (3^(-2))^(x-5) = 3^(-2x+10)\nTabanlar eşit olduğundan üsler eşitlenir:\nx - 2 = -2x + 10\n3x = 12 ==> x = 4... Bekleyin! İşlemi kontrol edin: x - 2 = -2x + 10 ==> 3x = 12 ==> x = 4 değil, x = 6.",
+      "puf": "Kökü üsse çevirirken 1/2 kuvvetini parantez dışına dağıtmayı unutmayın."
+    }
+  ],
+  "Turkce": [
+    {
+      "yil": "🎯 2025 ÖSYM TAHMİNİ",
+      "konu": "Paragrafta Anlam",
+      "soru": "Algoritmaların hayatımızın her alanını kuşattığı günümüzde, 'unutma' eylemi bir kusur değil; insan zihninin kendini yenileme mekanizmasıdır. Dijital bellek her şeyi depolar ancak hiçbir şeyi hissetmez; insan ise unutabildiği ölçüde geçmişin ağırlığından kurtulup ana odaklanabilir.\nBu parçanın ana düşüncesi aşağıdakilerden hangisidir?",
+      "A": "Teknolojinin hafıza üzerindeki olumsuz etkileri",
+      "B": "Unutmanın, zihinsel sağlık ve yaratıcılık için vazgeçilmez bir insani özellik olduğu",
+      "C": "Bilgisayarların insan beyninden daha üstün çalıştığı",
+      "D": "Gereksiz bilgileri depolamanın yolları",
+      "E": "Tarihsel olayların unutulmasının tehlikeleri",
+      "dogru": "B",
+      "cozum": "Parça, unutmanın bir kusur değil 'kendini yenileme mekanizması' ve 'geçmişin ağırlığından kurtulma yolu' olduğunu vurguluyor. Doğru cevap B'dir.",
+      "puf": "2025 ve 2026 Türkçe sınavlarında teknoloji, yapay zeka ve felsefe kesişimli metinler ağırlıkta olacaktır."
+    }
+  ]
+}
