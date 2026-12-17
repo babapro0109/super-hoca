@@ -80,169 +80,203 @@ VARSAYILAN_SORULAR = {
     }
 }
 
-
 def sayfa(veri, kaydet, kart, G):
-    # --- EKRANI KOMPLE BEYAZ YAPAN GERÇEK DENEME KAĞIDI CSS'İ ---
-    BEYAZ_EKRAN_CSS = """
+    # --- KRİSTAL NETLİĞİNDE BEYAZ SINAV KAĞIDI CSS'İ ---
+    NET_OKUNUR_CSS = """
     <style>
-    /* BÜTÜN EKRANI BEMBEYAZ YAP */
+    /* 1. BÜTÜN SAYFA BEYAZ */
     .stApp {
-        background-color: #FFFFFF !important;
+        background-color: #F8FAFC !important;
         background-image: none !important;
-        color: #000000 !important;
     }
     header[data-testid="stHeader"] {
-        background: #FFFFFF !important;
+        background: #F8FAFC !important;
     }
 
-    /* YAZILARI VE BAŞLIKLARI SİMSİYAH YAP */
-    h1, h2, h3, h4, p, span, label, div {
-        color: #000000 !important;
+    /* 2. KATEGORİ, DERS, KONU ETİKETLERİ (SİMSİYAH VE KALIN) */
+    div[data-testid="stSelectbox"] label,
+    div[data-testid="stSelectbox"] label p {
+        color: #0F172A !important;
+        font-size: 15px !important;
+        font-weight: 800 !important;
+        margin-bottom: 6px !important;
     }
 
-    /* KİTAPÇIK ÜST BİLGİ ALANI */
-    .kitapcik-ust {
-        border-bottom: 3px solid #000000;
-        padding-bottom: 12px;
-        margin-bottom: 25px;
+    /* 3. AÇILIR KUTULARIN İÇİ (BEMBEYAZ, MAVİ ÇERÇEVELİ, SİYAH YAZILI) */
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] {
+        background-color: #FFFFFF !important;
+        border: 2px solid #2563EB !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+    }
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] * {
+        color: #0F172A !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        background-color: transparent !important;
+    }
+
+    /* 4. AÇILAN LİSTE ELEMANLARI (POPOVER MENÜ) */
+    div[data-baseweb="popover"],
+    div[data-baseweb="popover"] ul,
+    div[data-baseweb="popover"] li {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+    }
+    div[data-baseweb="popover"] li:hover {
+        background-color: #DBEAFE !important;
+        color: #1D4ED8 !important;
+    }
+
+    /* 5. KİTAPÇIK ÜST BAŞLIĞI */
+    .kitapcik-header {
+        background: #FFFFFF;
+        border: 2px solid #0F172A;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin: 15px 0 25px 0;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
     }
     .kitapcik-baslik {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 900;
-        letter-spacing: 1px;
-        color: #000000 !important;
-        text-transform: uppercase;
+        color: #0F172A !important;
+        letter-spacing: 0.5px;
     }
     .kitapcik-tur {
-        border: 2px solid #000000;
-        font-weight: 900;
-        font-size: 16px;
-        padding: 4px 14px;
-        border-radius: 4px;
-        color: #000000 !important;
-    }
-
-    /* SORU KUTULARI (BEYAZ SAYFA DÜZENİ) */
-    .soru-blogu {
-        border-bottom: 1px solid #E2E8F0;
-        padding-bottom: 25px;
-        margin-bottom: 25px;
-    }
-    .soru-numarasi {
-        display: inline-block;
-        background: #000000;
+        background: #0F172A;
         color: #FFFFFF !important;
         font-size: 14px;
-        font-weight: 900;
-        padding: 2px 10px;
+        font-weight: 800;
+        padding: 4px 12px;
         border-radius: 4px;
+    }
+
+    /* 6. BEYAZ SORU KARTLARI */
+    .soru-kutusu {
+        background: #FFFFFF;
+        border: 2px solid #E2E8F0;
+        border-left: 6px solid #2563EB;
+        border-radius: 12px;
+        padding: 22px 26px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .soru-no-etiket {
+        background: #2563EB;
+        color: #FFFFFF !important;
+        font-size: 13px;
+        font-weight: 900;
+        padding: 3px 10px;
+        border-radius: 6px;
         margin-right: 10px;
     }
+    .soru-konu-etiket {
+        color: #64748B !important;
+        font-size: 13px;
+        font-weight: 800;
+    }
     .soru-metni {
+        color: #0F172A !important;
         font-size: 17px;
         font-weight: 600;
-        color: #000000 !important;
-        line-height: 1.6;
-        margin-top: 10px;
+        line-height: 1.65;
+        margin-top: 14px;
     }
 
-    /* SEÇİM KUTULARI VE GİRDİLERİ BEYAZ TEMAYA UYARLA */
-    .stSelectbox div[data-baseweb="select"] {
-        background-color: #F8FAFC !important;
-        border: 1px solid #94A3B8 !important;
-        color: #000000 !important;
-    }
-    .stSelectbox div[data-baseweb="select"] span {
-        color: #000000 !important;
-    }
-
-    /* RADYO ŞIKLARI (A, B, C, D, E) */
-    div[role="radiogroup"] label {
-        background: #F8FAFC !important;
-        border: 1px solid #CBD5E1 !important;
+    /* 7. CEVAP ŞIKLARI (A, B, C, D, E) */
+    div[role="radiogroup"] {
+        background: #FFFFFF !important;
+        padding: 10px !important;
         border-radius: 8px !important;
-        padding: 8px 16px !important;
-        color: #000000 !important;
+    }
+    div[role="radiogroup"] label {
+        background: #F1F5F9 !important;
+        border: 2px solid #CBD5E1 !important;
+        border-radius: 8px !important;
+        padding: 10px 18px !important;
+        margin-right: 8px !important;
+        transition: all 0.2s ease !important;
     }
     div[role="radiogroup"] label:hover {
-        background: #F1F5F9 !important;
-        border-color: #000000 !important;
+        border-color: #2563EB !important;
+        background: #EFF6FF !important;
     }
     div[role="radiogroup"] label p {
-        color: #000000 !important;
-        font-weight: 700 !important;
+        color: #0F172A !important;
         font-size: 15px !important;
+        font-weight: 800 !important;
     }
     </style>
     """
-    st.markdown(BEYAZ_EKRAN_CSS, unsafe_allow_html=True)
+    st.markdown(NET_OKUNUR_CSS, unsafe_allow_html=True)
 
     # 1. KİTAPÇIK ÜST BAŞLIĞI
     st.markdown("""
-        <div class='kitapcik-ust'>
-            <div class='kitapcik-baslik'>T.C. ÖSYM / MEB SINAV KİTAPÇIĞI</div>
-            <div class='kitapcik-tur'>KİTAPÇIK TÜRÜ: A</div>
+        <div class='kitapcik-header'>
+            <div class='kitapcik-baslik'>📄 T.C. ÖSYM & MEB SINAV KİTAPÇIĞI</div>
+            <div class='kitapcik-tur'>KİTAPÇIK: A</div>
         </div>
     """, unsafe_allow_html=True)
 
-    # 2. SINAV, DERS VE KONU SEÇİMİ (KOMPLE BEYAZ EKRANDA)
-    c1, c2, c3 = st.columns(3)
+    # 2. SINAV, DERS VE KONU SEÇİMİ (NET, AYDINLIK VE OKUNUR)
+    c1, c2, c3 = st.columns(3, gap="medium")
     with c1:
-        sinav_kategori = st.selectbox("Sınav Kategorisi Seç:", ["YKS-TYT", "YKS-AYT", "KPSS"])
+        sinav_kategori = st.selectbox("1. Sınav Kategorisi:", ["YKS-TYT", "YKS-AYT", "KPSS"])
     with c2:
         sinav_verisi = VARSAYILAN_SORULAR.get(sinav_kategori, VARSAYILAN_SORULAR["YKS-TYT"])
-        secilen_ders = st.selectbox("Ders Seç:", list(sinav_verisi.keys()))
+        secilen_ders = st.selectbox("2. Ders:", list(sinav_verisi.keys()))
     with c3:
         soru_listesi = sinav_verisi.get(secilen_ders, [])
         konular = list(set(s.get("konu", "Genel") for s in soru_listesi))
-        secilen_konu = st.selectbox("Konu:", ["Tümü"] + konular)
+        secilen_konu = st.selectbox("3. Konu:", ["Tümü"] + konular)
 
-    st.markdown(
-        f"<div style='text-align:center; font-size:22px; font-weight:900; color:#000; margin:20px 0;'>--- {sinav_kategori} {secilen_ders.upper()} TESTİ ---</div>",
-        unsafe_allow_html=True)
+    st.markdown(f"<div style='text-align:center; font-size:20px; font-weight:900; color:#0F172A; margin:20px 0;'>— {sinav_kategori} {secilen_ders.upper()} BÖLÜMÜ —</div>", unsafe_allow_html=True)
 
     if secilen_konu != "Tümü":
         gosterilecek_sorular = [s for s in soru_listesi if s.get("konu") == secilen_konu]
     else:
         gosterilecek_sorular = soru_listesi
 
-    # 3. SORULAR VE ANINDA DOĞRU / YANLIŞ UYARISI
+    # 3. SORULAR VE İNTERAKTİF ÇÖZÜM
     for i, s in enumerate(gosterilecek_sorular):
         st.markdown(f"""
-            <div class='soru-blogu'>
-                <span class='soru-numarasi'>{i + 1}</span>
-                <span style='font-size:13px; font-weight:700; color:#475569;'>[{s.get("konu", "Soru")}]</span>
+            <div class='soru-kutusu'>
+                <span class='soru-no-etiket'>SORU {i+1}</span>
+                <span class='soru-konu-etiket'>[ {s.get("konu", "Soru")} ]</span>
                 <div class='soru-metni'>{s["soru"]}</div>
             </div>
         """, unsafe_allow_html=True)
 
         # Şıklar (A, B, C, D, E)
         secim = st.radio(
-            f"Soru {i + 1} Cevabın:",
+            f"Soru {i+1} İşaretle:",
             [f"A) {s['A']}", f"B) {s['B']}", f"C) {s['C']}", f"D) {s['D']}", f"E) {s['E']}"],
-            key=f"tam_beyaz_{sinav_kategori}_{secilen_ders}_{i}",
+            key=f"net_ans_{sinav_kategori}_{secilen_ders}_{i}",
             index=None,
             horizontal=True
         )
 
-        # Bastığı an Doğru veya Yanlış der!
+        # Doğru / Yanlış Kontrolü
         if secim:
             verilen = secim[0]
             if verilen == s["dogru"]:
-                st.success(f"✅ DOĞRU CEVAP! ({s['dogru']}) — Tebrikler, +1 Net!")
+                st.success(f"✅ TEBRİKLER! DOĞRU CEVAP: ({s['dogru']}) — +1 NET!")
             else:
-                st.error(f"❌ YANLIŞ CEVAP! — Doğru Şık: {s['dogru']}")
+                st.error(f"❌ YANLIŞ! Doğru Seçenek: {s['dogru']}")
 
-        # İsteğe bağlı çözüm
-        with st.expander("📝 Çözümü İncele"):
+        with st.expander("📝 Çözümü ve Açıklamayı Gör"):
+            st.markdown(f"**Doğru Cevap:** **{s['dogru']}**")
             st.write(s["cozum"])
 
         st.write("")
 
-    # 4. YENİ SORU ÜRET (BEYAZ EKRANDA)
+    # 4. YENİ SORU EKLEME BUTONU
     st.write("---")
     if st.button("➕ Yapay Zekadan Bu Derse Yeni Soru Ekle", type="primary", **G):
         with st.spinner("Yeni soru hazırlanıyor..."):
