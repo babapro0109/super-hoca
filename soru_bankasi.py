@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, json, random
+import os, json, re, random
 import streamlit as st
 import gemini
 
@@ -11,21 +11,14 @@ VARSAYILAN_SORULAR = {
                 "soru": "Bir kırtasiyede A marka defterin fiyatı 30 TL, B marka defterin fiyatı 45 TL'dir. Bu kırtasiyeden toplam 10 adet defter alan bir öğrenci 360 TL ödediğine göre, kaç adet B marka defter almıştır?",
                 "A": "3", "B": "4", "C": "5", "D": "6", "E": "7",
                 "dogru": "B",
-                "cozum": "B marka defter sayısına x dersek, A marka defter sayısı (10 - x) olur.\n30(10 - x) + 45x = 360\n300 - 30x + 45x = 360\n15x = 60  ==>  x = 4 adet B marka defter alınmıştır."
+                "cozum": "B marka defter sayısına x dersek, A marka defter sayısı (10 - x) olur.\n30(10 - x) + 45x = 360\n300 - 30x + 45x = 360\n15x = 60 ==> x = 4 adet B marka defter alınmıştır."
             },
             {
                 "konu": "Üslü Sayılar",
                 "soru": "2^(x+1) + 2^(x+2) = 48 olduğuna göre, x kaçtır?",
                 "A": "1", "B": "2", "C": "3", "D": "4", "E": "5",
                 "dogru": "C",
-                "cozum": "2^(x+1) = 2^x · 2\n2^(x+2) = 2^x · 4\nToplarsak: 2^x · 2 + 2^x · 4 = 6 · 2^x = 48\n2^x = 8 = 2^3  ==>  x = 3 bulunur."
-            },
-            {
-                "konu": "Köklü Sayılar",
-                "soru": "√(48) + √(75) - √(108) işleminin sonucu kaçtır?",
-                "A": "2√3", "B": "3√3", "C": "4√3", "D": "5√3", "E": "6√3",
-                "dogru": "B",
-                "cozum": "√48 = 4√3, √75 = 5√3, √108 = 6√3\n4√3 + 5√3 - 6√3 = 3√3 bulunur."
+                "cozum": "2^(x+1) = 2^x · 2\n2^(x+2) = 2^x · 4\nToplarsak: 2^x · 2 + 2^x · 4 = 6 · 2^x = 48\n2^x = 8 = 2^3 ==> x = 3 bulunur."
             }
         ],
         "Türkçe": [
@@ -49,16 +42,7 @@ VARSAYILAN_SORULAR = {
                 "soru": "f(x) = 2x³ - 6x² + 5 fonksiyonunun yerel minimum noktasının apsisi kaçtır?",
                 "A": "0", "B": "1", "C": "2", "D": "3", "E": "4",
                 "dogru": "C",
-                "cozum": "f'(x) = 6x² - 12x = 0  ==>  6x(x - 2) = 0\nx = 0 (yerel maksimum), x = 2 (yerel minimum). Cevap: 2'dir."
-            }
-        ],
-        "Fizik": [
-            {
-                "konu": "Kuvvet ve Hareket",
-                "soru": "Sürtünmesiz yatay düzlemde durmakta olan 4 kg kütleli bir cisme 20 N'luk yatay kuvvet 6 saniye boyunca uygulanıyor. Cismin 6. saniye sonundaki hızı kaç m/s olur?",
-                "A": "15", "B": "20", "C": "25", "D": "30", "E": "35",
-                "dogru": "D",
-                "cozum": "F = m · a  ==>  20 = 4 · a  ==>  a = 5 m/s²\nv = a · t  ==>  v = 5 · 6 = 30 m/s bulunur."
+                "cozum": "f'(x) = 6x² - 12x = 0 ==> 6x(x - 2) = 0\nx = 0 (yerel maksimum), x = 2 (yerel minimum). Cevap: 2'dir."
             }
         ]
     },
@@ -79,16 +63,32 @@ VARSAYILAN_SORULAR = {
     }
 }
 
+def _ai_soru_ayikla(metin):
+    """Yapay zekanın ürettiği JSON yanıtını listeye çevirir."""
+    temiz = re.sub(r'```json\s*', '', metin)
+    temiz = re.sub(r'```\s*', '', temiz).strip()
+    try:
+        data = json.loads(temiz)
+        if isinstance(data, list) and len(data) > 0:
+            return data
+    except Exception:
+        pass
+    match = re.search(r'\[\s*\{.*\}\s*\]', temiz, re.DOTALL)
+    if match:
+        try:
+            data = json.loads(match.group(0))
+            if isinstance(data, list) and len(data) > 0:
+                return data
+        except Exception:
+            pass
+    return None
 
 def sayfa(veri, kaydet, kart, G):
     A4_IZOLE_CSS = """
     <style>
-    /* Sol menü renklerini kesinlikle koru */
     [data-testid="stSidebar"] * {
         color: #F8FAFC !important;
     }
-
-    /* BEYAZ A4 TEST KAĞIDI GÖVDESİ */
     .a4-kagit-govde {
         background-color: #FFFFFF !important;
         color: #0F172A !important;
@@ -113,6 +113,7 @@ def sayfa(veri, kaydet, kart, G):
     """
     st.markdown(A4_IZOLE_CSS, unsafe_allow_html=True)
 
+    # 1. KATEGORİ VE DERS SEÇİMİ
     c1, c2, c3 = st.columns(3, gap="medium")
     with c1:
         sinav_kategori = st.selectbox("1. Sınav Kategorisi:", ["YKS-TYT", "YKS-AYT", "KPSS"])
@@ -120,15 +121,50 @@ def sayfa(veri, kaydet, kart, G):
         sinav_verisi = VARSAYILAN_SORULAR.get(sinav_kategori, VARSAYILAN_SORULAR["YKS-TYT"])
         secilen_ders = st.selectbox("2. Ders:", list(sinav_verisi.keys()))
     with c3:
-        soru_listesi = sinav_verisi.get(secilen_ders, [])
-        konular = list(set(s.get("konu", "Genel") for s in soru_listesi))
+        varsayilan_liste = sinav_verisi.get(secilen_ders, [])
+        konular = list(set(s.get("konu", "Genel") for s in varsayilan_liste))
         secilen_konu = st.selectbox("3. Konu:", ["Tümü"] + konular)
 
-    if secilen_konu != "Tümü":
-        gosterilecek_sorular = [s for s in soru_listesi if s.get("konu") == secilen_konu]
-    else:
-        gosterilecek_sorular = soru_listesi
+    session_anahtari = f"sb_aktif_{sinav_kategori}_{secilen_ders}"
+    if session_anahtari not in st.session_state:
+        st.session_state[session_anahtari] = varsayilan_liste
 
+    # 2. ÜST BUTON: YENİ SORULAR ÜRET VE TESTİ DEĞİŞTİR
+    col_btn1, col_btn2 = st.columns([2, 1])
+    with col_btn1:
+        st.markdown(f"**Aktif Test:** {sinav_kategori} • {secilen_ders}")
+    with col_btn2:
+        if st.button("🔄 Yeni Sorular Üret (Testi Yenile)", type="primary", use_container_width=True):
+            with st.spinner("Süper Hoca yepyeni sorular hazırlıyor..."):
+                prompt = (
+                    f"{sinav_kategori} sınavı için {secilen_ders} dersinin '{secilen_konu}' konusunda tam 2 adet çoktan seçmeli yeni nesil soru yaz.\n"
+                    "Cevabını SADECE geçerli bir JSON listesi olarak ver, başka hiçbir açıklama ekleme. Format:\n"
+                    "[\n"
+                    "  {\n"
+                    f'    "konu": "{secilen_konu}",\n'
+                    '    "soru": "Soru metni buraya",\n'
+                    '    "A": "Şık A", "B": "Şık B", "C": "Şık C", "D": "Şık D", "E": "Şık E",\n'
+                    '    "dogru": "A",\n'
+                    '    "cozum": "Adım adım çözüm açıklaması"\n'
+                    "  }\n"
+                    "]"
+                )
+                ham_cevap = gemini.gemini_sor(prompt, "Sen ÖSYM soru komisyonunda görevli başyazarsın. Sadece saf JSON listesi üret.")
+                yeni_liste = _ai_soru_ayikla(ham_cevap)
+                if yeni_liste:
+                    st.session_state[session_anahtari] = yeni_liste
+                    st.session_state[f"sb_versiyon_{session_anahtari}"] = st.session_state.get(f"sb_versiyon_{session_anahtari}", 0) + 1
+                    st.rerun()
+                else:
+                    st.warning("Yapay zeka soruları oluşturdu ancak biçimlendirme yapılamadı, lütfen tekrar deneyin.")
+
+    gosterilecek_sorular = st.session_state.get(session_anahtari, varsayilan_liste)
+    if secilen_konu != "Tümü":
+        filtrelenmis = [s for s in gosterilecek_sorular if s.get("konu") == secilen_konu]
+        if filtrelenmis:
+            gosterilecek_sorular = filtrelenmis
+
+    # 3. BEYAZ A4 KAĞIT ALANI
     st.markdown(f"""
         <div class='a4-kagit-govde'>
             <div class='a4-kagit-baslik'>
@@ -141,10 +177,12 @@ def sayfa(veri, kaydet, kart, G):
         </div>
     """, unsafe_allow_html=True)
 
+    # 4. SORULARI ÇÖZ (İNTERAKTİF)
+    v_sayi = st.session_state.get(f"sb_versiyon_{session_anahtari}", 0)
     for i, s in enumerate(gosterilecek_sorular):
         st.markdown(f"""
             <div style='background:#FFFFFF; border:1px solid #CBD5E1; border-left:5px solid #2563EB; border-radius:8px; padding:20px 24px; margin-bottom:12px;'>
-                <span style='background:#2563EB; color:#FFF !important; font-weight:900; font-size:12px; padding:2px 8px; border-radius:4px;'>SORU {i + 1}</span>
+                <span style='background:#2563EB; color:#FFF !important; font-weight:900; font-size:12px; padding:2px 8px; border-radius:4px;'>SORU {i+1}</span>
                 <span style='color:#64748B !important; font-size:12px; font-weight:700; margin-left:6px;'>[{s.get("konu", "Soru")}]</span>
                 <div style='font-size:16px; font-weight:600; color:#0F172A !important; margin-top:12px; line-height:1.6;'>
                     {s["soru"]}
@@ -153,9 +191,9 @@ def sayfa(veri, kaydet, kart, G):
         """, unsafe_allow_html=True)
 
         secim = st.radio(
-            f"Soru {i + 1} Seçeneğin:",
+            f"Soru {i+1} Seçeneğin:",
             [f"A) {s['A']}", f"B) {s['B']}", f"C) {s['C']}", f"D) {s['D']}", f"E) {s['E']}"],
-            key=f"a4_final_{sinav_kategori}_{secilen_ders}_{i}",
+            key=f"a4_dinamik_{session_anahtari}_{v_sayi}_{i}",
             index=None,
             horizontal=True
         )
@@ -169,17 +207,6 @@ def sayfa(veri, kaydet, kart, G):
 
         with st.expander("💡 Çözümü İncele"):
             st.markdown(f"**Doğru Şık:** {s['dogru']}")
-            st.write(s["cozum"])
+            st.write(s.get("cozum", "Çözüm açıklaması hazırlandı."))
 
         st.write("")
-
-    st.write("---")
-    if st.button("➕ Yapay Zekadan Yeni Soru Ekle", type="primary", **G):
-        with st.spinner("Yeni soru hazırlanıyor..."):
-            prompt = (
-                f"{sinav_kategori} sınavı için {secilen_ders} dersinin '{secilen_konu}' konusunda kaliteli bir soru yaz. "
-                f"A, B, C, D, E şıkları olsun. En altta DOĞRU CEVAP ve ÇÖZÜMÜ belirt."
-            )
-            yeni = gemini.gemini_sor(prompt, "Sen uzman bir soru yazarısın.")
-            st.markdown("### 📄 Eklenen Yeni Soru:")
-            st.write(yeni)
