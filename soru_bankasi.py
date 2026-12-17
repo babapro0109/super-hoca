@@ -3,7 +3,6 @@ import os, json, random
 import streamlit as st
 import gemini
 
-# --- SINAVLARA GÖRE KAPSAMLI SORU VERİTABANI ---
 VARSAYILAN_SORULAR = {
     "YKS-TYT": {
         "Matematik": [
@@ -50,7 +49,7 @@ VARSAYILAN_SORULAR = {
                 "soru": "f(x) = 2x³ - 6x² + 5 fonksiyonunun yerel minimum noktasının apsisi kaçtır?",
                 "A": "0", "B": "1", "C": "2", "D": "3", "E": "4",
                 "dogru": "C",
-                "cozum": "f'(x) = 6x² - 12x = 0  ==>  6x(x - 2) = 0\nx = 0 (yerel maksimum), x = 2 (yerel minimum). Cevap: 2."
+                "cozum": "f'(x) = 6x² - 12x = 0  ==>  6x(x - 2) = 0\nx = 0 (yerel maksimum), x = 2 (yerel minimum). Cevap: 2'dir."
             }
         ],
         "Fizik": [
@@ -80,151 +79,40 @@ VARSAYILAN_SORULAR = {
     }
 }
 
+
 def sayfa(veri, kaydet, kart, G):
-    # --- KRİSTAL NETLİĞİNDE BEYAZ SINAV KAĞIDI CSS'İ ---
-    NET_OKUNUR_CSS = """
+    A4_IZOLE_CSS = """
     <style>
-    /* 1. BÜTÜN SAYFA BEYAZ */
-    .stApp {
-        background-color: #F8FAFC !important;
-        background-image: none !important;
-    }
-    header[data-testid="stHeader"] {
-        background: #F8FAFC !important;
+    /* Sol menü renklerini kesinlikle koru */
+    [data-testid="stSidebar"] * {
+        color: #F8FAFC !important;
     }
 
-    /* 2. KATEGORİ, DERS, KONU ETİKETLERİ (SİMSİYAH VE KALIN) */
-    div[data-testid="stSelectbox"] label,
-    div[data-testid="stSelectbox"] label p {
-        color: #0F172A !important;
-        font-size: 15px !important;
-        font-weight: 800 !important;
-        margin-bottom: 6px !important;
-    }
-
-    /* 3. AÇILIR KUTULARIN İÇİ (BEMBEYAZ, MAVİ ÇERÇEVELİ, SİYAH YAZILI) */
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] {
-        background-color: #FFFFFF !important;
-        border: 2px solid #2563EB !important;
-        border-radius: 10px !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
-    }
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] * {
-        color: #0F172A !important;
-        font-size: 15px !important;
-        font-weight: 700 !important;
-        background-color: transparent !important;
-    }
-
-    /* 4. AÇILAN LİSTE ELEMANLARI (POPOVER MENÜ) */
-    div[data-baseweb="popover"],
-    div[data-baseweb="popover"] ul,
-    div[data-baseweb="popover"] li {
+    /* BEYAZ A4 TEST KAĞIDI GÖVDESİ */
+    .a4-kagit-govde {
         background-color: #FFFFFF !important;
         color: #0F172A !important;
-        font-size: 14px !important;
-        font-weight: 700 !important;
+        border-radius: 8px !important;
+        padding: 30px 36px !important;
+        margin: 15px auto 25px auto !important;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45) !important;
+        border: 1px solid #CBD5E1 !important;
     }
-    div[data-baseweb="popover"] li:hover {
-        background-color: #DBEAFE !important;
-        color: #1D4ED8 !important;
+    .a4-kagit-govde * {
+        color: #0F172A !important;
     }
-
-    /* 5. KİTAPÇIK ÜST BAŞLIĞI */
-    .kitapcik-header {
-        background: #FFFFFF;
-        border: 2px solid #0F172A;
-        border-radius: 8px;
-        padding: 16px 20px;
-        margin: 15px 0 25px 0;
+    .a4-kagit-baslik {
+        border-bottom: 2px solid #0F172A;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-    }
-    .kitapcik-baslik {
-        font-size: 18px;
-        font-weight: 900;
-        color: #0F172A !important;
-        letter-spacing: 0.5px;
-    }
-    .kitapcik-tur {
-        background: #0F172A;
-        color: #FFFFFF !important;
-        font-size: 14px;
-        font-weight: 800;
-        padding: 4px 12px;
-        border-radius: 4px;
-    }
-
-    /* 6. BEYAZ SORU KARTLARI */
-    .soru-kutusu {
-        background: #FFFFFF;
-        border: 2px solid #E2E8F0;
-        border-left: 6px solid #2563EB;
-        border-radius: 12px;
-        padding: 22px 26px;
-        margin-bottom: 16px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-    }
-    .soru-no-etiket {
-        background: #2563EB;
-        color: #FFFFFF !important;
-        font-size: 13px;
-        font-weight: 900;
-        padding: 3px 10px;
-        border-radius: 6px;
-        margin-right: 10px;
-    }
-    .soru-konu-etiket {
-        color: #64748B !important;
-        font-size: 13px;
-        font-weight: 800;
-    }
-    .soru-metni {
-        color: #0F172A !important;
-        font-size: 17px;
-        font-weight: 600;
-        line-height: 1.65;
-        margin-top: 14px;
-    }
-
-    /* 7. CEVAP ŞIKLARI (A, B, C, D, E) */
-    div[role="radiogroup"] {
-        background: #FFFFFF !important;
-        padding: 10px !important;
-        border-radius: 8px !important;
-    }
-    div[role="radiogroup"] label {
-        background: #F1F5F9 !important;
-        border: 2px solid #CBD5E1 !important;
-        border-radius: 8px !important;
-        padding: 10px 18px !important;
-        margin-right: 8px !important;
-        transition: all 0.2s ease !important;
-    }
-    div[role="radiogroup"] label:hover {
-        border-color: #2563EB !important;
-        background: #EFF6FF !important;
-    }
-    div[role="radiogroup"] label p {
-        color: #0F172A !important;
-        font-size: 15px !important;
-        font-weight: 800 !important;
     }
     </style>
     """
-    st.markdown(NET_OKUNUR_CSS, unsafe_allow_html=True)
+    st.markdown(A4_IZOLE_CSS, unsafe_allow_html=True)
 
-    # 1. KİTAPÇIK ÜST BAŞLIĞI
-    st.markdown("""
-        <div class='kitapcik-header'>
-            <div class='kitapcik-baslik'>📄 T.C. ÖSYM & MEB SINAV KİTAPÇIĞI</div>
-            <div class='kitapcik-tur'>KİTAPÇIK: A</div>
-        </div>
-    """, unsafe_allow_html=True)
-
-    # 2. SINAV, DERS VE KONU SEÇİMİ (NET, AYDINLIK VE OKUNUR)
     c1, c2, c3 = st.columns(3, gap="medium")
     with c1:
         sinav_kategori = st.selectbox("1. Sınav Kategorisi:", ["YKS-TYT", "YKS-AYT", "KPSS"])
@@ -236,52 +124,60 @@ def sayfa(veri, kaydet, kart, G):
         konular = list(set(s.get("konu", "Genel") for s in soru_listesi))
         secilen_konu = st.selectbox("3. Konu:", ["Tümü"] + konular)
 
-    st.markdown(f"<div style='text-align:center; font-size:20px; font-weight:900; color:#0F172A; margin:20px 0;'>— {sinav_kategori} {secilen_ders.upper()} BÖLÜMÜ —</div>", unsafe_allow_html=True)
-
     if secilen_konu != "Tümü":
         gosterilecek_sorular = [s for s in soru_listesi if s.get("konu") == secilen_konu]
     else:
         gosterilecek_sorular = soru_listesi
 
-    # 3. SORULAR VE İNTERAKTİF ÇÖZÜM
+    st.markdown(f"""
+        <div class='a4-kagit-govde'>
+            <div class='a4-kagit-baslik'>
+                <span style='font-size:16px; font-weight:900; letter-spacing:0.5px;'>📄 T.C. ÖSYM & MEB DENEME TESTİ</span>
+                <span style='background:#0F172A; color:#FFF !important; font-size:12px; font-weight:800; padding:3px 10px; border-radius:4px;'>KİTAPÇIK: A</span>
+            </div>
+            <div style='text-align:center; font-size:19px; font-weight:900; margin-bottom:20px; letter-spacing:0.5px;'>
+                {sinav_kategori} • {secilen_ders.upper()} TESTİ
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+
     for i, s in enumerate(gosterilecek_sorular):
         st.markdown(f"""
-            <div class='soru-kutusu'>
-                <span class='soru-no-etiket'>SORU {i+1}</span>
-                <span class='soru-konu-etiket'>[ {s.get("konu", "Soru")} ]</span>
-                <div class='soru-metni'>{s["soru"]}</div>
+            <div style='background:#FFFFFF; border:1px solid #CBD5E1; border-left:5px solid #2563EB; border-radius:8px; padding:20px 24px; margin-bottom:12px;'>
+                <span style='background:#2563EB; color:#FFF !important; font-weight:900; font-size:12px; padding:2px 8px; border-radius:4px;'>SORU {i + 1}</span>
+                <span style='color:#64748B !important; font-size:12px; font-weight:700; margin-left:6px;'>[{s.get("konu", "Soru")}]</span>
+                <div style='font-size:16px; font-weight:600; color:#0F172A !important; margin-top:12px; line-height:1.6;'>
+                    {s["soru"]}
+                </div>
             </div>
         """, unsafe_allow_html=True)
 
-        # Şıklar (A, B, C, D, E)
         secim = st.radio(
-            f"Soru {i+1} İşaretle:",
+            f"Soru {i + 1} Seçeneğin:",
             [f"A) {s['A']}", f"B) {s['B']}", f"C) {s['C']}", f"D) {s['D']}", f"E) {s['E']}"],
-            key=f"net_ans_{sinav_kategori}_{secilen_ders}_{i}",
+            key=f"a4_final_{sinav_kategori}_{secilen_ders}_{i}",
             index=None,
             horizontal=True
         )
 
-        # Doğru / Yanlış Kontrolü
         if secim:
             verilen = secim[0]
             if verilen == s["dogru"]:
-                st.success(f"✅ TEBRİKLER! DOĞRU CEVAP: ({s['dogru']}) — +1 NET!")
+                st.success(f"✅ TEBRİKLER! DOĞRU CEVAP: ({s['dogru']}) — +1 Net!")
             else:
-                st.error(f"❌ YANLIŞ! Doğru Seçenek: {s['dogru']}")
+                st.error(f"❌ YANLIŞ CEVAP! Doğru Şık: {s['dogru']}")
 
-        with st.expander("📝 Çözümü ve Açıklamayı Gör"):
-            st.markdown(f"**Doğru Cevap:** **{s['dogru']}**")
+        with st.expander("💡 Çözümü İncele"):
+            st.markdown(f"**Doğru Şık:** {s['dogru']}")
             st.write(s["cozum"])
 
         st.write("")
 
-    # 4. YENİ SORU EKLEME BUTONU
     st.write("---")
-    if st.button("➕ Yapay Zekadan Bu Derse Yeni Soru Ekle", type="primary", **G):
+    if st.button("➕ Yapay Zekadan Yeni Soru Ekle", type="primary", **G):
         with st.spinner("Yeni soru hazırlanıyor..."):
             prompt = (
-                f"{sinav_kategori} sınavı için {secilen_ders} dersinden kaliteli bir çoktan seçmeli soru yaz. "
+                f"{sinav_kategori} sınavı için {secilen_ders} dersinin '{secilen_konu}' konusunda kaliteli bir soru yaz. "
                 f"A, B, C, D, E şıkları olsun. En altta DOĞRU CEVAP ve ÇÖZÜMÜ belirt."
             )
             yeni = gemini.gemini_sor(prompt, "Sen uzman bir soru yazarısın.")
