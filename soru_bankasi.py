@@ -4,7 +4,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 import gemini
 
-# --- HER BİR BRANŞ İÇİN TAM 15 ADET DERİN VE KOMPAKT MANTIK/PARAGRAF SORUSU ---
+# --- TÜM BRANŞLAR İÇİN DERİN PARAGRAF VE ANALİZ HAVUZU (15 SORU) ---
 BRANS_HAVUZLARI = {
     "Türkçe & Paragraf": [
         {"no": 1, "baslik": "Dijital Bellek ve Unutma",
@@ -246,38 +246,38 @@ BRANS_HAVUZLARI = {
 
 def _a4_yazdirilabilir_html(sorular, sinav, ders, ogrenci):
     """
-    TAM 15 SORUYU 1 TEK A4 SAYFASINA SIĞDIRAN ÇİFT SÜTUNLU YAZICI ŞABLONU:
-    11 sayfalık israf tamamen bitti!
-    Sayfa atlamaları kaldırıldı, 8pt kompakt font ile sol-sağ iki sütuna tam 15 soru yerleşir!
+    RAHAT OKUNAN, NEFES ALAN DENEME FASİKÜLÜ ŞABLONU:
+    10 punto rahat font, 1.38 satır aralığı.
+    15 soru önlü-arkalı TAM 1 YAPRAKTA (2 sayfada) tertemiz basılır!
     """
     soru_bloklari = ""
     cevap_bloklari = ""
 
     for s in sorular:
-        f_soru = s['soru'].replace('\n', ' ')
+        f_soru = s['soru'].replace('\n', '<br>')
         b_ad = s.get('baslik', f"Soru {s['no']}")
         soru_bloklari += f"""
         <div class="print-soru-kutu">
             <div class="soru-baslik-satir">
                 <span class="no-kutu">{s['no']}</span>
-                <span class="baslik-kutu">[{b_ad}]</span>
+                <span class="baslik-kutu">{b_ad}</span>
             </div>
             <div class="soru-govde">{f_soru}</div>
             <div class="cevap-cizgi">Çözüm / Yorum: ____________________________________________________________________</div>
         </div>
         """
         f_cvp = s['cevap'].replace('\n', ' ')
-        cevap_bloklari += f"<div class='cevap-oge'><b>{s['no']}:</b> {f_cvp}</div>"
+        cevap_bloklari += f"<div class='cevap-oge'><b>Soru {s['no']}:</b> {f_cvp}</div>"
 
     html = f"""<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>{sinav} {ders} - 1 Sayfalık A4 Föyü</title>
+<title>{sinav} {ders} - Deneme Kitapçığı</title>
 <style>
 @page {{
     size: A4 portrait;
-    margin: 6mm 8mm;
+    margin: 10mm 12mm;
 }}
 body {{
     font-family: -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -285,83 +285,84 @@ body {{
     background: #ffffff;
     margin: 0;
     padding: 0;
-    font-size: 7.5pt;
-    line-height: 1.16;
+    font-size: 9.5pt;
+    line-height: 1.38;
 }}
 .no-print {{
     text-align: right;
-    padding: 6px 12px;
+    padding: 8px 14px;
     background: #f1f5f9;
-    margin-bottom: 6px;
+    margin-bottom: 12px;
 }}
 .p-btn {{
     background: #2563eb;
     color: #fff;
     border: none;
-    padding: 6px 16px;
+    padding: 8px 18px;
     font-weight: 800;
     border-radius: 4px;
     cursor: pointer;
-    font-size: 11px;
+    font-size: 13px;
 }}
 .kitapcik-header {{
-    border-bottom: 1.5px solid #0f172a;
-    padding-bottom: 3px;
-    margin-bottom: 6px;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
 }}
-/* İŞTE ÇİFT SÜTUNLU VE TEK SAYFAYA SIĞDIRAN SİHİRLİ DÜZEN */
+/* İKİ SÜTUNLU DENGELİ ÖSYM DÜZENİ */
 .cift-sutun-izgara {{
     column-count: 2;
-    column-gap: 7mm;
-    column-rule: 0.5px solid #cbd5e1;
+    column-gap: 9mm;
+    column-rule: 1px solid #e2e8f0;
 }}
 .print-soru-kutu {{
     break-inside: avoid;
     page-break-inside: avoid;
-    margin-bottom: 5px;
-    padding-bottom: 3px;
-    border-bottom: 0.5px dashed #cbd5e1;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #cbd5e1;
 }}
 .soru-baslik-satir {{
-    font-size: 8pt;
+    font-size: 10pt;
     font-weight: 800;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
 }}
 .no-kutu {{
     background: #0f172a;
     color: #fff;
-    padding: 1px 4px;
-    border-radius: 2px;
-    font-size: 7.5pt;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 9pt;
 }}
 .baslik-kutu {{
     color: #2563eb;
-    margin-left: 2px;
+    margin-left: 4px;
 }}
 .soru-govde {{
     color: #0f172a;
     font-weight: 600;
-    font-size: 7.5pt;
-    line-height: 1.16;
+    font-size: 9.5pt;
+    line-height: 1.38;
 }}
 .cevap-cizgi {{
-    margin-top: 2px;
+    margin-top: 6px;
     color: #94a3b8;
-    font-size: 7pt;
+    font-size: 8.5pt;
 }}
 .cevap-alani {{
-    margin-top: 5px;
-    padding-top: 4px;
-    border-top: 1px solid #0f172a;
+    margin-top: 15px;
+    padding-top: 8px;
+    border-top: 1.5px solid #0f172a;
+    break-inside: avoid;
 }}
 .cevap-oge {{
-    font-size: 7pt;
+    font-size: 8.5pt;
     color: #334155;
-    margin-bottom: 1px;
-    line-height: 1.12;
+    margin-bottom: 3px;
+    line-height: 1.3;
 }}
 @media print {{
     .no-print {{ display: none !important; }}
@@ -370,16 +371,16 @@ body {{
 </head>
 <body>
 <div class="no-print">
-    <button class="p-btn" onclick="window.print()">🖨️ Yazdır / PDF Olarak Kaydet (Tam 1 Sayfa)</button>
+    <button class="p-btn" onclick="window.print()">🖨️ Yazdır / PDF Olarak Kaydet (Arkalı Önlü 1 Yaprak)</button>
 </div>
 
 <div class="kitapcik-header">
     <div>
-        <span style="font-size: 10pt; font-weight: 900;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME FÖYÜ</span>
-        <span style="font-size: 8pt; color: #2563eb; font-weight: 800; margin-left: 6px;">{sinav} • {ders.upper()} (15 SORU)</span>
+        <span style="font-size: 13pt; font-weight: 900;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</span>
+        <div style="font-size: 9.5pt; color: #2563eb; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} (15 SORU)</div>
     </div>
-    <div style="font-size: 7.5pt; color: #475569; font-weight: 700;">
-        Öğrenci: {ogrenci} | Kitapçık: A | 1 Sayfa Baskı
+    <div style="font-size: 8.5pt; color: #475569; font-weight: 700;">
+        Öğrenci: {ogrenci} | Kitapçık: A | Çift Taraflı Baskı
     </div>
 </div>
 
@@ -388,7 +389,7 @@ body {{
 </div>
 
 <div class="cevap-alani">
-    <div style="font-size: 7.5pt; font-weight: 900; margin-bottom: 2px; color: #0f172a;">📌 CEVAP ANAHTARI:</div>
+    <div style="font-size: 9pt; font-weight: 900; margin-bottom: 4px; color: #0f172a;">📌 CEVAP ANAHTARI:</div>
     {cevap_bloklari}
 </div>
 </body>
@@ -405,14 +406,14 @@ def sayfa(veri, kaydet, kart, G):
         dersler = list(BRANS_HAVUZLARI.keys())
         secilen_ders = st.selectbox("📚 2. Ders / Branş:", dersler)
 
-    # HER ZAMAN TAM 15 SORULUK SİSTEM
     aktif_sorular = BRANS_HAVUZLARI.get(secilen_ders, BRANS_HAVUZLARI["Türkçe & Paragraf"])
     ogrenci_adi = veri.get("isim", "Öğrenci")
 
-    st.markdown(f"**Aktif Föy:** `{secilen_sinav}` • `{secilen_ders}` — **(Tam 15 Soru • 1 Tek Sayfa A4 Garantisi)**")
+    st.markdown(
+        f"**Aktif Kitapçık:** `{secilen_sinav}` • `{secilen_ders}` — **(Tam 15 Soru • Ferah Okunabilir Düzen)**")
 
     sekme_coz, sekme_yazdir = st.tabs(
-        ["💻 Ekranda Canlı Çöz & Başarılarıma Kaydet", "🖨️ Yazıcıdan Çıkart (1 Sayfa A4 Föyü)"])
+        ["💻 Ekranda Canlı Çöz & Başarılarıma Kaydet", "🖨️ Yazıcıdan Çıkart (A4 Kitapçığı)"])
 
     # ==================== SEKME 1: EKRANDA CANLI ÇÖZÜM ====================
     with sekme_coz:
@@ -479,22 +480,22 @@ def sayfa(veri, kaydet, kart, G):
 
             st.write("")
 
-    # ==================== SEKME 2: YAZICIDAN ÇIKART (1 SAYFA A4 FÖYÜ) ====================
+    # ==================== SEKME 2: YAZICIDAN ÇIKART (A4 KİTAPÇIĞI) ====================
     with sekme_yazdir:
         st.write("")
         col_dl1, col_dl2 = st.columns([2, 1])
         with col_dl1:
             st.markdown(
-                "📄 **A4 Çıktı Düzeni:** 15 sorunun tamamı çift sütunlu düzen sayesinde **TAM 1 TEK A4 SAYFASINA** sığacak şekilde dizayn edilmiştir.")
+                "📄 **A4 Çıktı Düzeni:** 10 punto rahat okunabilir font ile tam bir yaprak (önlü-arkalı 2 sayfa) gerçek deneme kitapçığı.")
         with col_dl2:
             pdf_html = _a4_yazdirilabilir_html(aktif_sorular, secilen_sinav, secilen_ders, ogrenci_adi)
             st.download_button(
-                label="🖨️ 15 Soruluk A4 Föyünü İndir / Yazdır",
+                label="🖨️ 15 Soruluk A4 Kitapçığı İndir / Yazdır",
                 data=pdf_html,
-                file_name=f"A4_{secilen_sinav}_{secilen_ders}_15Soru_TekSayfa.html",
+                file_name=f"A4_{secilen_sinav}_{secilen_ders}_15Soru_Ferah.html",
                 mime="text/html",
                 use_container_width=True,
                 type="primary"
             )
 
-        components.html(pdf_html, height=1050, scrolling=True)
+        components.html(pdf_html, height=1100, scrolling=True)
