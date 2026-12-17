@@ -3,7 +3,7 @@ import os, json, re, datetime, time, random
 import streamlit as st
 import gemini
 
-# --- TÜM SINAVLAR, DERSLER VE TÜM MÜFREDAT KONULARI ---
+# --- TÜM SINAVLAR, DERSLER VE MÜFREDATIN TÜM ALT KONULARI ---
 SINAV_DERS_KONULAR = {
     "YKS-TYT": {
         "Türkçe & Paragraf": ["Paragrafta Anlam & Ana Fikir", "Cümlede Anlam & Çıkarım", "Anlatım Teknikleri",
@@ -16,7 +16,7 @@ SINAV_DERS_KONULAR = {
         "Fizik": ["Kuvvet ve Newton Yasaları", "İş ve Enerji", "Isı ve Sıcaklık", "Optik ve Dalgalar"]
     },
     "YKS-AYT": {
-        "Edebiyat": ["Divan Şiiri & Mazmunlar", "Tanzimat Romanı & Batılılaşma", "Cumhuriyet Dönemi Edebiyatı"],
+        "Edebiyat": ["Divan Şiiri & Mazmunlar", "Tanzimat Romanı & Batılılaşma", "Cumhuriyet Dönemi Romanı"],
         "Matematik (AYT)": ["Fonksiyonlar ve Parabol", "Türev ve Uygulamaları", "İntegral ve Alan"],
         "Tarih (AYT)": ["Osmanlı Islahatları ve Dağılma", "20. Yüzyıl Savaşları", "Cumhuriyet Dış Politikası"],
         "Coğrafya (AYT)": ["Küresel Ticaret ve Üretim", "Ekosistemler ve Çevre", "Türkiye Ekonomisi"]
@@ -28,11 +28,11 @@ SINAV_DERS_KONULAR = {
     },
     "ALES & DGS": {
         "Sözel Mantık & Paragraf": ["Sözel Akıl Yürütme", "Eleştirel Düşünme & Metin Analizi"],
-        "Sayısal Mantık": ["Sayısal Mantık & Örüntüler", "Oyun Teorisi & Optimizasyon"]
+        "Sayısal Mantık": ["Sayısal Akıl Yürütme ve Örüntüler", "Oyun Teorisi & Optimizasyon"]
     }
 }
 
-# --- HER DERS İÇİN HAZIR 10 ADET DERİN SORU HAVUZU ---
+# --- HER DERS İÇİN 10 ADET DERİN ANALİZ SORUSU ---
 BRANS_HAVUZLARI = {
     "Türkçe & Paragraf": [
         {"no": 1,
@@ -304,8 +304,9 @@ def _ai_konuya_ozel_10_soru_uret(sinav, ders, konu):
 def _a4_yazici_kusursuz_html(sorular, sinav, ders, konu, ogrenci):
     """
     10 SORUYU A4 KAĞIDININ EN TEPESİNDEN EN DİBİNE KADAR
-    SIFIR BOŞLUKLA TAM DOLDURAN VE KESİNLİKLE 1 SAYFADA (SAYFA 1/1) BİTEN ŞABLON:
-    Sol tarafa 5 soru, sağ tarafa 5 soru. Çizgiler 4 satır yapıldı, kağıdın altı ASLA boş kalmaz!
+    DİNAMİK OLARAK YAYAN VE BOŞLUK BIRAKMAYAN 278 MM KİLİTLİ BASKI MOTORU:
+    Flexbox yapısıyla sayfadaki tüm dikey boşluğu otomatik doldurur.
+    Sayfa 1 / 1 çıkar, mavi renk yoktur.
     """
     sol_sorular = sorular[:5]
     sag_sorular = sorular[5:10]
@@ -315,9 +316,11 @@ def _a4_yazici_kusursuz_html(sorular, sinav, ders, konu, ogrenci):
         for s in liste:
             f_s = s['soru'].replace('\n', ' ')
             b += f"""
-            <div class="p-kutu">
-                <div class="p-no">SORU {s['no']}</div>
-                <div class="p-metin">{f_s}</div>
+            <div class="p-soru">
+                <div>
+                    <div class="p-no">SORU {s['no']}</div>
+                    <div class="p-metin">{f_s}</div>
+                </div>
                 <div class="p-cizgiler">
                     <div class="cizgi"></div>
                     <div class="cizgi"></div>
@@ -340,19 +343,18 @@ def _a4_yazici_kusursuz_html(sorular, sinav, ders, konu, ogrenci):
 <style>
 @page {{
     size: A4 portrait;
-    margin: 6mm 8mm 5mm 8mm;
+    margin: 8mm 10mm;
 }}
 * {{
     box-sizing: border-box;
     color: #000000 !important;
 }}
-body {{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    background: #ffffff !important;
+html, body {{
+    height: 100%;
     margin: 0;
     padding: 0;
-    font-size: 8.8pt;
-    line-height: 1.28;
+    background: #ffffff !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }}
 .no-print {{
     text-align: right;
@@ -370,19 +372,26 @@ body {{
     cursor: pointer;
     font-size: 11px;
 }}
+/* İŞTE A4 KAĞIDINI BAŞTAN AŞAĞI BOYUTLANDIRAN TAM BOYUT KAPSAYICI */
+.tam-sayfa-a4 {{
+    height: 278mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}}
 .p-header {{
     border-bottom: 2px solid #000000;
     padding-bottom: 4px;
-    margin-bottom: 6px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
 }}
-/* 5 SOLDA, 5 SAĞDA SAYFAYI TAM DOLDURAN SÜTUNLAR */
 .test-izgara {{
+    flex: 1;
     display: flex;
-    gap: 14px;
-    width: 100%;
+    gap: 12mm;
+    margin-top: 6px;
+    margin-bottom: 6px;
 }}
 .test-sutun {{
     flex: 1;
@@ -390,68 +399,82 @@ body {{
     flex-direction: column;
     justify-content: space-between;
 }}
-.p-kutu {{
+.p-soru {{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     border: 1px solid #000000;
     border-radius: 3px;
     padding: 6px 8px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
     background: #ffffff;
 }}
+.p-soru:last-child {{
+    margin-bottom: 0;
+}}
 .p-no {{
-    font-size: 9pt;
+    font-size: 8.8pt;
     font-weight: 900;
     margin-bottom: 2px;
 }}
 .p-metin {{
-    font-size: 8.5pt;
+    font-size: 8.3pt;
     font-weight: 600;
-    line-height: 1.24;
+    line-height: 1.25;
 }}
 .p-cizgiler {{
-    margin-top: 5px;
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    flex: 1;
+    min-height: 16mm;
 }}
 .cizgi {{
-    border-bottom: 0.5px solid #888888;
-    height: 14px;
+    border-bottom: 0.5px solid #666666;
+    width: 100%;
 }}
 .p-cevap-kutusu {{
     border: 1px solid #000000;
-    margin-top: 6px;
     padding: 4px 8px;
     font-size: 7.5pt;
     line-height: 1.22;
 }}
 @media print {{
     .no-print {{ display: none !important; }}
+    body {{ padding: 0 !important; }}
 }}
 </style>
 </head>
 <body>
 <div class="no-print">
-    <button class="p-btn" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF Kaydet (TAM DOLU 1 SAYFA BASKI)</button>
+    <button class="p-btn" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF Kaydet (TAM DOLU 1 SAYFA)</button>
 </div>
 
-<div class="p-header">
-    <div>
-        <div style="font-size: 11pt; font-weight: 900;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
-        <div style="font-size: 8.6pt; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} (10 SORU)</div>
+<div class="tam-sayfa-a4">
+    <div class="p-header">
+        <div>
+            <div style="font-size: 11pt; font-weight: 900;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
+            <div style="font-size: 8.6pt; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} (10 SORU)</div>
+        </div>
+        <div style="font-size: 8pt; font-weight: 800; text-align: right;">
+            Öğrenci: {ogrenci} | Kitapçık: A | 1 Sayfa Baskı
+        </div>
     </div>
-    <div style="font-size: 8pt; font-weight: 800; text-align: right;">
-        Öğrenci: {ogrenci} | Kitapçık: A | 1 Sayfa Baskı
-    </div>
-</div>
 
-<div class="test-izgara">
-    <div class="test-sutun">
-        {sol_html}
+    <div class="test-izgara">
+        <div class="test-sutun">
+            {sol_html}
+        </div>
+        <div class="test-sutun">
+            {sag_html}
+        </div>
     </div>
-    <div class="test-sutun">
-        {sag_html}
-    </div>
-</div>
 
-<div class="p-cevap-kutusu">
-    <b>CEVAP ANAHTARI:</b> {cevap_satiri}
+    <div class="p-cevap-kutusu">
+        <b>CEVAP ANAHTARI:</b> {cevap_satiri}
+    </div>
 </div>
 </body>
 </html>"""
@@ -517,8 +540,8 @@ def sayfa(veri, kaydet, kart, G):
 </style>
 """, unsafe_allow_html=True)
 
-    # 1. KONTROL ALANI: SINAV, DERS, KONU VE SORU SAYISI SEÇİMİ
-    c1, c2, c3, c4 = st.columns([1.2, 1.4, 1.8, 1.1], gap="small")
+    # 1. KONTROL ALANI: SINAV, DERS VE ALT KONU SEÇİMİ
+    c1, c2, c3 = st.columns([1.2, 1.5, 1.8], gap="small")
     with c1:
         sinavlar = list(SINAV_DERS_KONULAR.keys())
         secilen_sinav = st.selectbox("🎓 1. Sınav:", sinavlar)
@@ -528,16 +551,13 @@ def sayfa(veri, kaydet, kart, G):
     with c3:
         konular = SINAV_DERS_KONULAR[secilen_sinav][secilen_ders]
         secilen_konu = st.selectbox("🎯 3. Konu:", konular)
-    with c4:
-        # İŞTE SORU SAYISI SEÇİMİ!
-        hedef_adet = st.selectbox("🔢 Soru Sayısı:", [10, 15, 20], index=0)
 
-    session_key = f"a4_final_db_{secilen_sinav}_{secilen_ders}_{secilen_konu}_{hedef_adet}"
+    session_key = f"a4_final_db_{secilen_sinav}_{secilen_ders}_{secilen_konu}"
 
-    # YAPAY ZEKA İLE YENİDEN ÜRET BUTONU (İŞTE GERİ GELDİ!)
+    # YAPAY ZEKA İLE YENİDEN ÜRET BUTONU
     col_u1, col_u2 = st.columns([2, 1.3])
     with col_u1:
-        st.markdown(f"**Aktif Seçim:** `{secilen_sinav}` • `{secilen_ders}` • `{secilen_konu}` ({hedef_adet} Soru)")
+        st.markdown(f"**Aktif Seçim:** `{secilen_sinav}` • `{secilen_ders}` • `{secilen_konu}` (10 Soru)")
     with col_u2:
         if st.button("⚡ Soruları Yenile (Yeni Soru Üret)", use_container_width=True, type="primary"):
             with st.spinner(f"Yapay zeka {secilen_ders} - {secilen_konu} için yeni sorular hazırlıyor..."):
@@ -546,17 +566,16 @@ def sayfa(veri, kaydet, kart, G):
                 st.rerun()
 
     if session_key not in st.session_state:
-        st.session_state[session_key] = BRANS_HAVUZLARI.get(secilen_ders, BRANS_HAVUZLARI["Türkçe & Paragraf"])[
-            :hedef_adet]
+        st.session_state[session_key] = BRANS_HAVUZLARI.get(secilen_ders, BRANS_HAVUZLARI["Türkçe & Paragraf"])[:10]
 
-    aktif_sorular = st.session_state.get(session_key, [])[:hedef_adet]
+    aktif_sorular = st.session_state.get(session_key, [])[:10]
     ogrenci_adi = veri.get("isim", "Öğrenci")
 
     # YAZICI BUTONU (EN ÜSTTE)
     col_dl1, col_dl2 = st.columns([2.5, 1.5])
     with col_dl1:
         st.caption(
-            f"📌 {secilen_ders} - {secilen_konu} ({len(aktif_sorular)} Soru). Cevaplarını sorunun altındaki kutuya yaz ve puanlat; başarılarına anında işlensin!")
+            f"📌 {secilen_ders} - {secilen_konu} (Tam 10 Soru). Cevaplarını sorunun altındaki kutuya yaz ve puanlat; başarılarına anında işlensin!")
     with col_dl2:
         pdf_html = _a4_yazici_kusursuz_html(aktif_sorular, secilen_sinav, secilen_ders, secilen_konu, ogrenci_adi)
         st.download_button(
@@ -574,7 +593,7 @@ def sayfa(veri, kaydet, kart, G):
         <div style='border-bottom: 3px solid #000000; padding-bottom: 10px; margin-bottom: 22px; display:flex; justify-content:space-between; align-items:flex-end;'>
             <div>
                 <div style='font-size:18px; font-weight:900; color:#000000;'>📄 T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
-                <div style='font-size:13px; color:#000000; font-weight:900; margin-top:2px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()} ({len(aktif_sorular)} SORULUK TEST)</div>
+                <div style='font-size:13px; color:#000000; font-weight:900; margin-top:2px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()} (10 SORULUK TEST)</div>
             </div>
             <div style='text-align:right; font-size:12px; color:#000000; font-weight:800;'>
                 Öğrenci: {ogrenci_adi} | Kitapçık: A
@@ -582,7 +601,7 @@ def sayfa(veri, kaydet, kart, G):
         </div>
     """, unsafe_allow_html=True)
 
-    # SORULAR TAMAMEN ALT ALTA SIRALI:
+    # 10 SORU TAMAMEN ALT ALTA SIRALI:
     for i, s in enumerate(aktif_sorular):
         f_soru = s['soru'].replace('\n', '<br>')
 
