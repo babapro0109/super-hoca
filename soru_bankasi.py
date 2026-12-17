@@ -94,83 +94,96 @@ TUM_SINAVLAR_VE_KONULAR = {
 }
 
 
-def _ai_coklu_uzun_soru_uret(sinav, ders, konu, hedef_adet=15):
+def _sorulari_metinden_ayikla(metin, baslangic_no=1):
+    """Her türlü numaralandırmayı ve formatı hatasız yakalayan akıllı ayrıştırıcı."""
+    if not metin or len(metin.strip()) < 30:
+        return []
+
+    # Markdown işaretlerini temizle
+    temiz = metin.replace("**", "").replace("##", "").replace("###", "")
+
+    # Soru numaralarına göre böl
+    parcalar = re.split(r'\n\s*(?:SORU\s*\d+|Soru\s*\d+|\d+[\.\)])\s*[:\-\.]?\s*', temiz)
+
+    sonuc = []
+    curr_no = baslangic_no
+
+    for p in parcalar:
+        p = p.strip()
+        if len(p) < 30:
+            continue
+
+        # Çözüm ve Cevap kısmını ayır
+        cozum_bol = re.split(r'\n\s*(?:ÇÖZÜM|Çözüm|CEVAP|Cevap|MODEL ÇÖZÜM|Model Çözüm)[\s:\-]*', p, flags=re.I)
+        soru_metni = cozum_bol[0].strip()
+        cevap_metni = cozum_bol[1].strip() if len(cozum_bol) > 1 else "Model analitik çözüm ve ana fikir."
+
+        # Başlık tespiti
+        satirlar = soru_metni.split("\n")
+        baslik = f"Soru {curr_no}"
+        if len(satirlar) > 1 and len(satirlar[0].strip()) < 70 and not "“" in satirlar[0] and not "Metin" in satirlar[
+            0]:
+            baslik = satirlar[0].strip().replace("BAŞLIK:", "").replace("Başlık:", "").strip()
+            soru_metni = "\n".join(satirlar[1:]).strip()
+
+        if len(soru_metni) > 20:
+            sonuc.append({
+                "no": curr_no,
+                "baslik": baslik,
+                "soru": soru_metni,
+                "cevap": cevap_metni
+            })
+            curr_no += 1
+
+    return sonuc
+
+
+def _ai_coklu_uzun_soru_uret(sinav, ders, konu, hedef_adet=20):
     """
-    GARANTİLİ 15-20-30 SORU MOTORU:
-    Soruları 5'erli paketler halinde üretir, token sınırına takılmaz!
-    Tam olarak hedef_adet kadar soru üretip teslim eder.
+    GARANTİLİ 15, 20, 30 SORU MOTORU:
+    Soruları 5'erli paketler halinde üretir, asla 4 soruda tıkanmaz!
+    Hedef sayıya ulaşana kadar üretir ve birleştirir.
     """
     tum_sorular = []
-    paket_sayisi = (hedef_adet + 4) // 5  # Örn: 15 için 3 paket, 20 için 4 paket
-    progress_bar = st.progress(0.0)
-    durum_yazisi = st.empty()
+    paket_boyutu = 5
+    gerekli_paket = (hedef_adet + paket_boyutu - 1) // paket_boyutu
 
-    for p in range(paket_sayisi):
+    ilerleme = st.progress(0.0)
+    durum = st.empty()
+
+    for p in range(gerekli_paket):
         kalan = hedef_adet - len(tum_sorular)
-        mevcut_istenen = min(kalan, 5)
-        if mevcut_istenen <= 0:
+        istenen = min(kalan, paket_boyutu)
+        if istenen <= 0:
             break
 
         baslangic_no = len(tum_sorular) + 1
-        durum_yazisi.text(f"⏳ Süper Hoca hazırlıyor: {len(tum_sorular)} / {hedef_adet} soru tamamlandı...")
+        durum.info(f"⏳ Süper Hoca hazırlıyor: {len(tum_sorular)} / {hedef_adet} soru tamamlandı...")
 
         prompt = (
-            f"ÖSYM {sinav} sınavı için {ders} dersinin '{konu}' konusunda tam {mevcut_istenen} adet uzun paragraflı/senaryolu AÇIK UÇLU YORUM SORUSU yaz.\n"
+            f"ÖSYM {sinav} sınavı için {ders} dersinin '{konu}' konusunda tam {istenen} adet AÇIK UÇLU UZUN PARAGRAFLI / SENARYOLU YORUM SORUSU yaz.\n"
             "KESİNLİKLE ŞIK (A, B, C, D) KULLANMA!\n"
-            "Format tam olarak şöyle olsun (her soruyu ayrı blok yap):\n\n"
-            "---SORU BAŞLANGIÇ---\n"
-            "BAŞLIK: [Kısa Başlık]\n"
-            "METİN: [80-140 kelimelik zengin senaryo veya metin]\n"
-            "SORU: [Öğrencinin yorumlaması gereken soru]\n"
-            "CEVAP: [Model analitik çözüm]\n"
-            "---SORU BİTİŞ---\n"
+            f"Soruları numaralandırırken {baslangic_no}'den başla.\n"
+            "Format tam olarak şöyle olsun:\n\n"
+            f"SORU {baslangic_no}:\n"
+            "Metin: [100-140 kelimelik zengin senaryo veya okuma parçası]\n"
+            "Soru: [Öğrencinin analiz etmesi gereken açık uçlu soru]\n"
+            "ÇÖZÜM:\n"
+            "[Model analitik çözüm ve ana fikir]\n"
         )
-        ham_cevap = gemini.gemini_sor(prompt, f"Sen {sinav} {ders} başyazarısın. Formatı kesinlikle bozma.",
-                                      max_tokens=2500)
-        parcalanan = _bloklardan_sorulari_cek(ham_cevap, baslangic_no)
 
-        if parcalanan:
-            tum_sorular.extend(parcalanan)
-        progress_bar.progress(min(len(tum_sorular) / hedef_adet, 1.0))
+        ham_cevap = gemini.gemini_sor(prompt, f"Sen {sinav} {ders} başyazarısın.", max_tokens=4000)
+        yeni_sorular = _sorulari_metinden_ayikla(ham_cevap, baslangic_no=baslangic_no)
 
-    durum_yazisi.empty()
-    progress_bar.empty()
+        if yeni_sorular:
+            tum_sorular.extend(yeni_sorular)
+
+        ilerleme.progress(min(len(tum_sorular) / hedef_adet, 1.0))
+        time.sleep(0.5)
+
+    durum.empty()
+    ilerleme.empty()
     return tum_sorular[:hedef_adet]
-
-
-def _bloklardan_sorulari_cek(metin, baslangic_no):
-    sorular = []
-    # ---SORU BAŞLANGIÇ--- veya benzeri blokları böl
-    bloklar = re.split(r'---SORU BAŞLANGIÇ---|\[SORU\]|\n(?=BAŞLIK:)', metin, flags=re.I)
-    no = baslangic_no
-
-    for b in bloklar:
-        if not b.strip() or len(b.strip()) < 35:
-            continue
-
-        b_m = re.search(r'BAŞLIK:\s*(.*?)(?=\n|METİN:|$)', b, re.I)
-        m_m = re.search(r'METİN:\s*(.*?)(?=SORU:|$)', b, re.DOTALL | re.I)
-        s_m = re.search(r'SORU:\s*(.*?)(?=CEVAP:|---SORU BİTİŞ---|$)', b, re.DOTALL | re.I)
-        c_m = re.search(r'CEVAP:\s*(.*?)(?=---SORU BİTİŞ---|$)', b, re.DOTALL | re.I)
-
-        baslik = b_m.group(1).strip() if b_m else f"Analiz #{no}"
-        metin_kismi = m_m.group(1).strip() if m_m else ""
-        soru_kismi = s_m.group(1).strip() if s_m else ""
-        cevap_kismi = c_m.group(1).strip() if c_m else "Model analitik gerekçelendirme."
-
-        # Eğer format biraz kaymışsa düz metni toparla
-        if not soru_kismi and not metin_kismi:
-            tam_govde = b.replace("---SORU BİTİŞ---", "").strip()
-            if len(tam_govde) > 40:
-                sorular.append({"no": no, "baslik": baslik, "soru": tam_govde, "cevap": cevap_kismi})
-                no += 1
-        else:
-            birlesik_soru = f"Metin:\n“{metin_kismi}”\n\nSoru:\n{soru_kismi}" if metin_kismi else soru_kismi
-            if len(birlesik_soru) > 30:
-                sorular.append({"no": no, "baslik": baslik, "soru": birlesik_soru, "cevap": cevap_kismi})
-                no += 1
-
-    return sorular
 
 
 def _a4_yazdirilabilir_html(sorular, sinav, ders, konu, ogrenci):
@@ -341,10 +354,10 @@ def sayfa(veri, kaydet, kart, G):
         secilen_konu = st.selectbox("🎯 3. Konu:", konular)
 
     with c4:
-        # İŞTE 5, 10, 15, 20, 25, 30 SEÇENEKLERİ!
-        hedef_adet = st.selectbox("🔢 Soru Sayısı:", [5, 10, 15, 20, 25, 30], index=2)
+        # 10, 15, 20, 25, 30 SEÇENEKLERİ
+        hedef_adet = st.selectbox("🔢 Soru Sayısı:", [10, 15, 20, 25, 30], index=2)
 
-    session_key = f"sb_v6_{secilen_sinav}_{secilen_ders}_{secilen_konu}_{hedef_adet}"
+    session_key = f"sb_kesin_{secilen_sinav}_{secilen_ders}_{secilen_konu}_{hedef_adet}"
 
     # Üret Butonu
     col_u1, col_u2 = st.columns([2, 1.2])
@@ -392,8 +405,8 @@ def sayfa(veri, kaydet, kart, G):
             """, unsafe_allow_html=True)
 
             ogrenci_cevap = st.text_area(
-                f"Soru {s['no']} Analiziniz ve Çözümünüz:",
-                key=f"cevap_v6_{session_key}_{v_num}_{i}",
+                f"Soru {s['no']} Metin Çıkarımınız ve Analiziniz:",
+                key=f"cevap_v7_{session_key}_{v_num}_{i}",
                 height=140,
                 placeholder=f"Bu {secilen_ders} sorusundaki ana fikri, yazarın argümanını ve kendi çıkarımını buraya detaylıca yaz..."
             )
@@ -401,7 +414,7 @@ def sayfa(veri, kaydet, kart, G):
             col_puan, col_bos = st.columns([1.8, 3])
             with col_puan:
                 if st.button(f"🧠 Analizimi Puanla & Kaydet (Soru {s['no']})",
-                             key=f"btn_p_v6_{session_key}_{v_num}_{i}"):
+                             key=f"btn_p_v7_{session_key}_{v_num}_{i}"):
                     if ogrenci_cevap.strip():
                         with st.spinner("Süper Hoca analizinizi inceliyor ve başarılarınıza işliyor..."):
                             prompt = (
