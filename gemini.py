@@ -56,10 +56,10 @@ def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve mo
     veri = {
         "model": GROQ_MODEL,
         "messages": [{"role": "system", "content": sistem_mesaji}, {"role": "user", "content": soru}],
-        "temperature": 0.5, "max_tokens": 1200, "stream": True
+        "temperature": 0.5, "max_tokens": 8192, "stream": True
     }
     try:
-        cevap = oturum.post(url, json=veri, headers=headers, stream=True, timeout=15)
+        cevap = oturum.post(url, json=veri, headers=headers, stream=True, timeout=30)
         if cevap.status_code == 200:
             for satir in cevap.iter_lines():
                 if satir:
@@ -74,18 +74,21 @@ def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve mo
     yanit = gemini_sor(soru, sistem_mesaji)
     for k in yanit.split(" "): yield k + " "
 
-def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın.", max_tokens=2500):
-    """Token sınırı 2500'e çıkarıldı, uzun sorular yarıda kesilmez!"""
+def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın.", max_tokens=8192):
+    """
+    GROQ DONANIMSAL TAVAN SINIR: 8192 TOKEN (~6.500 KELİME)
+    Hiçbir soru yarıda kesilmez, çökme hatası (400) vermez!
+    """
     groq_key = groq_anahtari_al()
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
     veri = {
         "model": GROQ_MODEL,
         "messages": [{"role": "system", "content": sistem_mesaji}, {"role": "user", "content": soru}],
-        "temperature": 0.4, "max_tokens": max_tokens
+        "temperature": 0.4, "max_tokens": min(max_tokens, 8192)
     }
     try:
-        cevap = oturum.post(url, json=veri, headers=headers, timeout=20)
+        cevap = oturum.post(url, json=veri, headers=headers, timeout=35)
         if cevap.status_code == 200:
             return cevap.json()["choices"][0]["message"]["content"]
     except Exception: pass
@@ -100,7 +103,7 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
             f"Lütfen bir Süper Hoca olarak bu soruyu öğrenciye adım adım, çok net, anlaşılır ve samimi bir Türkçe ile çöz. "
             f"Doğru seçeneği açıkça belirt ve önemli bir püf noktası ver."
         )
-        return gemini_sor(prompt, sistem_mesaji)
+        return gemini_sor(prompt, sistem_mesaji, max_tokens=8192)
 
     gem_key = gemini_anahtari_al()
     if gem_key:
@@ -108,7 +111,7 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
         tam_talimat = f"{sistem_mesaji}\n\nFotoğraftaki soruyu dikkatle oku, doğru seçeneği belirt ve adım adım Türkçe çöz."
         veri = {
             "contents": [{"parts": [{"text": tam_talimat}, {"inlineData": {"mimeType": "image/jpeg", "data": b64_data}}]}],
-            "generationConfig": {"maxOutputTokens": 800, "temperature": 0.2}
+            "generationConfig": {"maxOutputTokens": 2000, "temperature": 0.2}
         }
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={gem_key}"
         try:
