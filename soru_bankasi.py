@@ -105,6 +105,118 @@ def _ai_sorulari_isle(metin, konu_adi):
             })
     return sorular if sorular else None
 
+def _yazdirilabilir_a4_pdf_html(sorular, sinav, ders, ogrenci_adi="Öğrenci"):
+    """ÖSYM Kitapçığı formatında, doğrudan PDF olarak yazdırılabilir A4 HTML çıktısı üretir."""
+    soru_kartlari_html = ""
+    cevap_anahtari_html = ""
+
+    for i, s in enumerate(sorular):
+        f_soru = s['soru'].replace('\n', '<br>')
+        soru_kartlari_html += f"""
+        <div style="margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px dashed #cbd5e1; page-break-inside: avoid;">
+            <div style="font-weight: 800; font-size: 15px; margin-bottom: 8px;">
+                <span style="background: #0f172a; color: #fff; padding: 2px 8px; border-radius: 4px; margin-right: 6px;">SORU {i+1}</span>
+                <span style="color: #64748b; font-size: 13px;">[{s.get('konu', 'Soru')}]</span>
+            </div>
+            <div style="font-size: 15px; line-height: 1.6; color: #0f172a; margin-bottom: 14px;">
+                {f_soru}
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; font-size: 14px; font-weight: 700;">
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;">A) {s['A']}</div>
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;">B) {s['B']}</div>
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;">C) {s['C']}</div>
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;">D) {s['D']}</div>
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px;">E) {s['E']}</div>
+            </div>
+        </div>
+        """
+        cevap_anahtari_html += f"""
+        <div style="display:inline-block; border: 1px solid #0f172a; padding: 4px 10px; margin: 4px; border-radius: 4px; font-weight: 800; font-size: 13px;">
+            Soru {i+1}: <span style="color:#2563eb;">{s['dogru']}</span>
+        </div>
+        """
+
+    tam_html = f"""<!DOCTYPE html>
+    <html lang="tr">
+    <head>
+        <meta charset="UTF-8">
+        <title>Süper Hoca Deneme Kitapçığı - {sinav} {ders}</title>
+        <style>
+            @page {{
+                size: A4;
+                margin: 15mm 18mm;
+            }}
+            body {{
+                font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+                color: #0f172a;
+                background: #ffffff;
+                margin: 0;
+                padding: 0;
+            }}
+            .kitapcik-header {{
+                border: 2px solid #0f172a;
+                border-radius: 6px;
+                padding: 12px 18px;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }}
+            .print-btn {{
+                background: #2563eb;
+                color: #ffffff;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 800;
+                cursor: pointer;
+                margin-bottom: 15px;
+            }}
+            @media print {{
+                .no-print {{ display: none !important; }}
+                body {{ background: #ffffff !important; }}
+            }}
+        </style>
+        <script>
+            function yazdir() {{
+                window.print();
+            }}
+        </script>
+    </head>
+    <body>
+        <div class="no-print" style="text-align: right; padding: 10px 0;">
+            <button class="print-btn" onclick="yazdir()">🖨️ Sayfayı Yazdır / PDF Olarak Kaydet</button>
+        </div>
+        <div class="kitapcik-header">
+            <div>
+                <div style="font-size: 17px; font-weight: 900; letter-spacing: 0.5px;">🎓 T.C. ÖSYM & MEB DENEME KİTAPÇIĞI</div>
+                <div style="font-size: 13px; color: #475569; margin-top: 3px;">Süper Hoca AI Sınav Hazırlık Platformu</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="background: #0f172a; color: #fff; font-weight: 900; padding: 3px 12px; border-radius: 4px; font-size: 13px; display: inline-block;">KİTAPÇIK: A</div>
+                <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Öğrenci: {ogrenci_adi}</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 900; text-transform: uppercase;">{sinav} • {ders} TESTİ</h2>
+            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Bu testte {len(sorular)} adet soru bulunmaktadır. Başarılar dileriz!</div>
+        </div>
+
+        <div>
+            {soru_kartlari_html}
+        </div>
+
+        <div style="margin-top: 30px; padding-top: 15px; border-top: 2px solid #0f172a; page-break-inside: avoid;">
+            <div style="font-weight: 900; font-size: 15px; margin-bottom: 10px; text-transform: uppercase;">📌 CEVAP ANAHTARI:</div>
+            {cevap_anahtari_html}
+        </div>
+    </body>
+    </html>
+    """
+    return tam_html
+
 def sayfa(veri, kaydet, kart, G):
     A4_KONTRAST_CSS = """
 <style>
@@ -181,12 +293,28 @@ div[role="radiogroup"] label p {
     if session_anahtari not in st.session_state:
         st.session_state[session_anahtari] = varsayilan_liste
 
-    # 2. YENİ SORU ÜRET BUTONU
-    col_btn1, col_btn2 = st.columns([2, 1])
+    gosterilecek_sorular = st.session_state.get(session_anahtari, varsayilan_liste)
+    if secilen_konu != "Tümü":
+        filtrelenmis = [s for s in gosterilecek_sorular if s.get("konu") == secilen_konu]
+        if filtrelenmis:
+            gosterilecek_sorular = filtrelenmis
+
+    # 2. ÜST BUTONLAR: PDF İNDİR / YAZDIR & YENİ SORULAR ÜRET
+    col_btn1, col_btn2 = st.columns(2, gap="medium")
     with col_btn1:
-        st.markdown(f"**Aktif Test:** {sinav_kategori} • {secilen_ders}")
+        # A4 PDF ÇIKTISI HAZIRLA VE İNDİR BUTONU
+        ogrenci_ad = veri.get("isim", "Öğrenci")
+        pdf_html_icerik = _yazdirilabilir_a4_pdf_html(gosterilecek_sorular, sinav_kategori, secilen_ders, ogrenci_ad)
+        st.download_button(
+            label="📄 Bu Testi A4 PDF Olarak İndir / Yazdır",
+            data=pdf_html_icerik,
+            file_name=f"super_hoca_{sinav_kategori}_{secilen_ders}_deneme.html",
+            mime="text/html",
+            use_container_width=True,
+            type="primary"
+        )
     with col_btn2:
-        if st.button("🔄 Yeni Sorular Üret (Testi Yenile)", type="primary", use_container_width=True):
+        if st.button("🔄 Yeni Sorular Üret (Testi Yenile)", use_container_width=True):
             with st.spinner("Süper Hoca yepyeni sorular hazırlıyor..."):
                 prompt = (
                     f"{sinav_kategori} sınavı için {secilen_ders} dersinin '{secilen_konu}' konusunda tam 2 adet çoktan seçmeli yeni nesil soru yaz.\n"
@@ -209,13 +337,7 @@ div[role="radiogroup"] label p {
                 else:
                     st.warning("Yapay zeka soruları oluşturdu ancak ayrıştırılamadı. Lütfen butona bir kez daha basın.")
 
-    gosterilecek_sorular = st.session_state.get(session_anahtari, varsayilan_liste)
-    if secilen_konu != "Tümü":
-        filtrelenmis = [s for s in gosterilecek_sorular if s.get("konu") == secilen_konu]
-        if filtrelenmis:
-            gosterilecek_sorular = filtrelenmis
-
-    # 3. KİTAPÇIK BAŞLIĞI (TEK SATIR GİRİNTİSİZ HTML - ASLA TAŞMAZ)
+    # 3. KİTAPÇIK BAŞLIĞI
     baslik_html = (
         "<div class='a4-kagit-govde'>"
         "<div style='border-bottom: 2px solid #0F172A; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;'>"
@@ -227,7 +349,7 @@ div[role="radiogroup"] label p {
     )
     st.markdown(baslik_html, unsafe_allow_html=True)
 
-    # 4. SORULAR (GİRİNTİSİZ HTML - TAŞMA YOK)
+    # 4. SORULAR (İNTERAKTİF ÇÖZÜM)
     v_sayi = st.session_state.get(f"sb_v_{session_anahtari}", 0)
     for i, s in enumerate(gosterilecek_sorular):
         formatli_soru = s['soru'].replace('\n', '<br>')
