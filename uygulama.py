@@ -2,7 +2,7 @@ import json, datetime
 from pathlib import Path
 import streamlit as st
 import plotly.graph_objects as go
-import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera, gemini, soru_bankasi
+import bellek, efekt, kocluk, analiz, pratik, ekstra, kamera, gemini
 from beyin import beyin
 import sayfa1, sayfa2
 
@@ -231,10 +231,10 @@ KATEGORI = ["Genel", "Matematik", "Turkce", "Fen", "Sosyal",
             "Formul", "Kelime", "Hata Defteri"]
 SINAVLAR = list(kocluk.KONULAR)
 
-# MENÜYE "Soru Bankasi" EKLENDİ:
+# Soru Bankasi menüden tamamen gizlendi (diğer tüm sayfalar eksiksiz):
 SAYFALAR = ["Ana Sayfa", "Program", "Bugun", "Konular", "Tekrar",
             "Soru Takibi", "Pomodoro", "Gunluk Durum", "Notlar",
-            "Soru Coz", "Soru Bankasi", "Hizli Quiz", "Kartlar", "Soru Uret",
+            "Soru Coz", "Hizli Quiz", "Kartlar", "Soru Uret",
             "Sinav Modu", "Net Takibi", "Puan Hesapla",
             "Hata Defteri", "Haftalik Rapor", "Basarilarim",
             "Hocaya Sor", "Ayarlar"]
@@ -244,7 +244,6 @@ ADLAR = {"Ana Sayfa": "⚡ Komuta Merkezi", "Program": "📅 Haftalık Plan",
          "Soru Takibi": "📊 İlerleme Analizi", "Pomodoro": "⏱️ Derin Odak (HUD)",
          "Gunluk Durum": "🌟 Enerji Seviyesi", "Notlar": "📝 Dijital Notlar",
          "Soru Coz": "📸 Yapay Zeka Soru Çözücü",
-         "Soru Bankasi": "📚 2025/2026 Soru Bankası",
          "Hizli Quiz": "🎯 Anlık Quiz Simülasyonu",
          "Kartlar": "🃏 Nöron Kartları", "Soru Uret": "✨ Otomatik Soru Jeneratörü",
          "Sinav Modu": "⏳ Sınav Simülatörü", "Net Takibi": "📈 Net Analizörü",
@@ -391,8 +390,6 @@ elif sayfa == "Gunluk Durum":
     ekstra.sayfa_durum(veri, kaydet, kart, G, beyin, ciz, ANA)
 elif sayfa == "Soru Coz":
     kamera.sayfa(veri, kaydet, kart, G, beyin, efekt)
-elif sayfa == "Soru Bankasi":
-    soru_bankasi.sayfa(veri, kaydet, kart, G)
 elif sayfa == "Hizli Quiz":
     pratik.sayfa_quiz(veri, kaydet, kart, G, beyin, ciz, ANA)
 elif sayfa == "Kartlar":
