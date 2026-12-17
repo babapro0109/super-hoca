@@ -113,12 +113,11 @@ def _ai_yeni_sorular_uret(brans, konu):
 
 
 def _a4_yazdirilabilir_html(sorular, brans, ogrenci):
-    # DEĞİŞKEN ADI DÜZELTİLDİ: soru_kartlari olarak eşitlendi
-    soru_kartlari = ""
+    soru_satirlari = ""
     for s in sorular:
         f_soru = s['soru'].replace('\n', '<br>')
         b_ad = s.get('baslik', f"Senaryo {s['no']}")
-        soru_kartlari += f"""
+        soru_satirlari += f"""
         <div class="print-soru">
             <div class="soru-header">
                 <span class="no-kutu">SORU {s['no']}</span>
@@ -196,6 +195,7 @@ body {{ font-family: -apple-system, 'Segoe UI', Arial, sans-serif; color: #0f172
 
 
 def sayfa(veri, kaydet, kart, G):
+    # Üst Branş ve Konu Seçimi
     col1, col2 = st.columns([1.5, 1], gap="medium")
     with col1:
         brans_listesi = list(BRANS_SORULARI.keys())
@@ -215,6 +215,7 @@ def sayfa(veri, kaydet, kart, G):
     aktif_sorular = st.session_state.get(session_key, BRANS_SORULARI.get(secilen_brans, []))
     ogrenci_adi = veri.get("isim", "Öğrenci")
 
+    # İKİ AYRI DÜNYA: EKRANDA ÇÖZ vs YAZICIDAN ÇIKART
     sekme_coz, sekme_yazdir = st.tabs(
         ["💻 Ekranda Canlı Çöz & Başarılarıma Kaydet", "🖨️ Yazıcıdan Çıkart (A4 Kitapçığı)"])
 
@@ -258,18 +259,22 @@ def sayfa(veri, kaydet, kart, G):
                             degerlendirme = gemini.gemini_sor(prompt, f"Sen uzman bir {secilen_brans} sınav koçusun.")
                             st.info(degerlendirme)
 
-                            # --- BAŞARILARIM VE RAPORLARA KAYIT ---
+                            # --- İŞTE BAŞARILARIM VE RAPORLARA KAYIT MOTORU ---
                             bugun_tarih = datetime.date.today().strftime("%d/%m/%Y")
                             veri.setdefault("gunluk_soru", {})
                             veri["gunluk_soru"].setdefault(bugun_tarih, {})
+
+                            # Günlük çözülen soru sayısını artır
                             veri["gunluk_soru"][bugun_tarih][secilen_brans] = veri["gunluk_soru"][bugun_tarih].get(
                                 secilen_brans, 0) + 1
 
+                            # Sistem günlüğüne yaz
                             veri.setdefault("log", []).append({
                                 "tarih": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"),
                                 "islem": f"{secilen_brans} soru bankasında Soru {s['no']} çözüldü ve değerlendirildi."
                             })
 
+                            # Kaydet
                             kaydet(veri, True)
                             st.success(
                                 f"🏆 Harika! Bu soru 'Günlük Durum', 'Haftalık Rapor' ve 'Başarılarım' karnene kaydedildi! (+1 Soru eklendi)")
