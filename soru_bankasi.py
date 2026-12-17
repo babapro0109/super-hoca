@@ -63,13 +63,7 @@ VARSAYILAN_SORULAR = {
     }
 }
 
-
 def _ai_sorulari_isle(metin, konu_adi):
-    """
-    ÇİFT ZIRHLI AYRIŞTIRICI:
-    Yapay zeka ister JSON versin, ister düz metin yazsın; asla çökmeden soruları çeker!
-    """
-    # 1. Deneme: JSON formatı
     temiz = re.sub(r'```json\s*', '', metin)
     temiz = re.sub(r'```\s*', '', temiz).strip()
     match = re.search(r'\[\s*\{.*\}\s*\]', temiz, re.DOTALL)
@@ -81,7 +75,6 @@ def _ai_sorulari_isle(metin, konu_adi):
         except Exception:
             pass
 
-    # 2. Deneme: Akıllı Regex ile Metin Ayrıştırma
     sorular = []
     bloklar = re.split(r'(?:SORU\s*\d+[:.]?|\n\s*\d+[\).])', metin, flags=re.I)
     for blok in bloklar:
@@ -108,82 +101,68 @@ def _ai_sorulari_isle(metin, konu_adi):
                 "D": d_m.group(1).strip(),
                 "E": e_m.group(1).strip() if e_m else "-",
                 "dogru": dogru_m.group(1).upper() if dogru_m else "A",
-                "cozum": cozum_m.group(1).strip() if cozum_m else "Çözüm adımları yapay zeka tarafından sağlandı."
+                "cozum": cozum_m.group(1).strip() if cozum_m else "Çözüm açıklaması hazırlandı."
             })
-
     return sorular if sorular else None
 
-
 def sayfa(veri, kaydet, kart, G):
-    # --- YÜKSEK KONTRASTLI, KÖMÜR SİYAHI VE NET OKUNUR CSS ---
     A4_KONTRAST_CSS = """
-    <style>
-    /* Sol menüyü bozma */
-    [data-testid="stSidebar"] * {
-        color: #F8FAFC !important;
-    }
-
-    /* BEYAZ A4 TEST KAĞIDI */
-    .a4-kagit-govde {
-        background-color: #FFFFFF !important;
-        border: 2px solid #CBD5E1 !important;
-        border-radius: 8px !important;
-        padding: 30px 36px !important;
-        margin: 15px auto 25px auto !important;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    /* TÜM YAZILARI SİMSİYAH YAP */
-    .a4-kagit-govde, .a4-kagit-govde * {
-        color: #0F172A !important;
-    }
-
-    /* SORU KARTLARI */
-    .a4-soru-kart {
-        background-color: #FFFFFF !important;
-        border: 2px solid #E2E8F0 !important;
-        border-left: 6px solid #2563EB !important;
-        border-radius: 8px !important;
-        padding: 20px 24px !important;
-        margin-bottom: 12px !important;
-    }
-    .a4-soru-kart * {
-        color: #0F172A !important;
-    }
-
-    /* SEÇİM KUTULARI VE AÇILIR MENÜLER (NET OKUNSUN) */
-    div[data-testid="stSelectbox"] label, 
-    div[data-testid="stSelectbox"] label p {
-        color: #F8FAFC !important;
-        font-weight: 800 !important;
-    }
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] {
-        background-color: #FFFFFF !important;
-        border: 2px solid #3B82F6 !important;
-    }
-    div[data-testid="stSelectbox"] div[data-baseweb="select"] * {
-        color: #0F172A !important;
-        font-weight: 700 !important;
-    }
-
-    /* ŞIKLAR (A, B, C, D, E) KONTRASTI */
-    div[role="radiogroup"] label {
-        background-color: #F1F5F9 !important;
-        border: 2px solid #94A3B8 !important;
-        border-radius: 8px !important;
-        padding: 8px 16px !important;
-    }
-    div[role="radiogroup"] label:hover {
-        border-color: #2563EB !important;
-        background-color: #DBEAFE !important;
-    }
-    div[role="radiogroup"] label p {
-        color: #0F172A !important;
-        font-size: 15px !important;
-        font-weight: 800 !important;
-    }
-    </style>
-    """
+<style>
+[data-testid="stSidebar"] * {
+    color: #F8FAFC !important;
+}
+.a4-kagit-govde {
+    background-color: #FFFFFF !important;
+    border: 2px solid #CBD5E1 !important;
+    border-radius: 8px !important;
+    padding: 24px 30px !important;
+    margin: 15px auto 20px auto !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3) !important;
+}
+.a4-kagit-govde * {
+    color: #0F172A !important;
+}
+.a4-soru-kart {
+    background-color: #FFFFFF !important;
+    border: 2px solid #E2E8F0 !important;
+    border-left: 6px solid #2563EB !important;
+    border-radius: 8px !important;
+    padding: 20px 24px !important;
+    margin-bottom: 14px !important;
+}
+.a4-soru-kart * {
+    color: #0F172A !important;
+}
+div[data-testid="stSelectbox"] label, 
+div[data-testid="stSelectbox"] label p {
+    color: #F8FAFC !important;
+    font-weight: 800 !important;
+}
+div[data-testid="stSelectbox"] div[data-baseweb="select"] {
+    background-color: #FFFFFF !important;
+    border: 2px solid #3B82F6 !important;
+}
+div[data-testid="stSelectbox"] div[data-baseweb="select"] * {
+    color: #0F172A !important;
+    font-weight: 700 !important;
+}
+div[role="radiogroup"] label {
+    background-color: #F1F5F9 !important;
+    border: 2px solid #94A3B8 !important;
+    border-radius: 8px !important;
+    padding: 8px 16px !important;
+}
+div[role="radiogroup"] label:hover {
+    border-color: #2563EB !important;
+    background-color: #DBEAFE !important;
+}
+div[role="radiogroup"] label p {
+    color: #0F172A !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+}
+</style>
+"""
     st.markdown(A4_KONTRAST_CSS, unsafe_allow_html=True)
 
     # 1. KATEGORİ VE DERS SEÇİMİ
@@ -202,7 +181,7 @@ def sayfa(veri, kaydet, kart, G):
     if session_anahtari not in st.session_state:
         st.session_state[session_anahtari] = varsayilan_liste
 
-    # 2. ÜST BUTON: YENİ SORULAR ÜRET
+    # 2. YENİ SORU ÜRET BUTONU
     col_btn1, col_btn2 = st.columns([2, 1])
     with col_btn1:
         st.markdown(f"**Aktif Test:** {sinav_kategori} • {secilen_ders}")
@@ -221,13 +200,11 @@ def sayfa(veri, kaydet, kart, G):
                     "DOĞRU: [A, B, C, D veya E]\n"
                     "ÇÖZÜM: [Adım adım çözüm açıklaması]"
                 )
-                ham_cevap = gemini.gemini_sor(prompt,
-                                              "Sen ÖSYM soru komisyonunda görevli başyazarsın. Formatı birebir koru.")
+                ham_cevap = gemini.gemini_sor(prompt, "Sen ÖSYM soru komisyonunda görevli başyazarsın. Formatı birebir koru.")
                 yeni_liste = _ai_sorulari_isle(ham_cevap, secilen_konu)
                 if yeni_liste:
                     st.session_state[session_anahtari] = yeni_liste
-                    st.session_state[f"sb_v_{session_anahtari}"] = st.session_state.get(f"sb_v_{session_anahtari}",
-                                                                                        0) + 1
+                    st.session_state[f"sb_v_{session_anahtari}"] = st.session_state.get(f"sb_v_{session_anahtari}", 0) + 1
                     st.rerun()
                 else:
                     st.warning("Yapay zeka soruları oluşturdu ancak ayrıştırılamadı. Lütfen butona bir kez daha basın.")
@@ -238,34 +215,33 @@ def sayfa(veri, kaydet, kart, G):
         if filtrelenmis:
             gosterilecek_sorular = filtrelenmis
 
-    # 3. BEYAZ A4 KAĞIT BAŞLIĞI
-    st.markdown(f"""
-        <div class='a4-kagit-govde'>
-            <div style='border-bottom: 2px solid #0F172A; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;'>
-                <span style='font-size:16px; font-weight:900; letter-spacing:0.5px;'>📄 T.C. ÖSYM & MEB DENEME TESTİ</span>
-                <span style='background:#0F172A; color:#FFF !important; font-size:12px; font-weight:800; padding:3px 10px; border-radius:4px;'>KİTAPÇIK: A</span>
-            </div>
-            <div style='text-align:center; font-size:20px; font-weight:900; margin-bottom:20px; letter-spacing:0.5px;'>
-                {sinav_kategori} • {secilen_ders.upper()} TESTİ
-            </div>
-        </div>
-    """, unsafe_allow_html=True)
+    # 3. KİTAPÇIK BAŞLIĞI (TEK SATIR GİRİNTİSİZ HTML - ASLA TAŞMAZ)
+    baslik_html = (
+        "<div class='a4-kagit-govde'>"
+        "<div style='border-bottom: 2px solid #0F172A; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;'>"
+        "<span style='font-size:16px; font-weight:900; letter-spacing:0.5px;'>📄 T.C. ÖSYM & MEB DENEME TESTİ</span>"
+        "<span style='background:#0F172A; color:#FFF !important; font-size:12px; font-weight:800; padding:3px 10px; border-radius:4px;'>KİTAPÇIK: A</span>"
+        "</div>"
+        f"<div style='text-align:center; font-size:19px; font-weight:900; margin-bottom:10px; letter-spacing:0.5px;'>{sinav_kategori} • {secilen_ders.upper()} TESTİ</div>"
+        "</div>"
+    )
+    st.markdown(baslik_html, unsafe_allow_html=True)
 
-    # 4. SORULARI ÇÖZ (İNTERAKTİF VE YÜKSEK KONTRASTLI)
+    # 4. SORULAR (GİRİNTİSİZ HTML - TAŞMA YOK)
     v_sayi = st.session_state.get(f"sb_v_{session_anahtari}", 0)
     for i, s in enumerate(gosterilecek_sorular):
-        st.markdown(f"""
-            <div class='a4-soru-kart'>
-                <span style='background:#2563EB; color:#FFF !important; font-weight:900; font-size:12px; padding:3px 10px; border-radius:4px;'>SORU {i + 1}</span>
-                <span style='color:#64748B !important; font-size:12px; font-weight:800; margin-left:6px;'>[{s.get("konu", "Soru")}]</span>
-                <div style='font-size:16.5px; font-weight:700; color:#0F172A !important; margin-top:12px; line-height:1.6;'>
-                    {s["soru"]}
-                </div>
-            </div>
-        """, unsafe_allow_html=True)
+        formatli_soru = s['soru'].replace('\n', '<br>')
+        soru_html = (
+            "<div class='a4-soru-kart'>"
+            f"<span style='background:#2563EB; color:#FFF !important; font-weight:900; font-size:12px; padding:3px 10px; border-radius:4px;'>SORU {i+1}</span>"
+            f"<span style='color:#64748B !important; font-size:12px; font-weight:800; margin-left:6px;'>[{s.get('konu', 'Soru')}]</span>"
+            f"<div style='font-size:16.5px; font-weight:700; color:#0F172A !important; margin-top:12px; line-height:1.6;'>{formatli_soru}</div>"
+            "</div>"
+        )
+        st.markdown(soru_html, unsafe_allow_html=True)
 
         secim = st.radio(
-            f"Soru {i + 1} Seçeneğin:",
+            f"Soru {i+1} Seçeneğin:",
             [f"A) {s['A']}", f"B) {s['B']}", f"C) {s['C']}", f"D) {s['D']}", f"E) {s['E']}"],
             key=f"a4_kontrast_{session_anahtari}_{v_sayi}_{i}",
             index=None,
