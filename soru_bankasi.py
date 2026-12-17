@@ -3,9 +3,7 @@ import os, json, random
 import streamlit as st
 import gemini
 
-DB_DOSYA = "sorular_db.json"
-
-# --- SINAVLARA GÖRE KAPSAMLI A4 SORU VERİTABANI ---
+# --- SINAVLARA GÖRE KAPSAMLI SORU VERİTABANI ---
 VARSAYILAN_SORULAR = {
     "YKS-TYT": {
         "Matematik": [
@@ -18,23 +16,30 @@ VARSAYILAN_SORULAR = {
             },
             {
                 "konu": "Üslü Sayılar",
-                "soru": "4^(x+1) + 2^(2x+1) = 48 olduğuna göre, x kaçtır?",
+                "soru": "2^(x+1) + 2^(x+2) = 48 olduğuna göre, x kaçtır?",
                 "A": "1", "B": "2", "C": "3", "D": "4", "E": "5",
+                "dogru": "C",
+                "cozum": "2^(x+1) = 2^x · 2\n2^(x+2) = 2^x · 4\nToplarsak: 2^x · 2 + 2^x · 4 = 6 · 2^x = 48\n2^x = 8 = 2^3  ==>  x = 3 bulunur."
+            },
+            {
+                "konu": "Köklü Sayılar",
+                "soru": "√(48) + √(75) - √(108) işleminin sonucu kaçtır?",
+                "A": "2√3", "B": "3√3", "C": "4√3", "D": "5√3", "E": "6√3",
                 "dogru": "B",
-                "cozum": "4^(x+1) = (2^2)^(x+1) = 2^(2x+2) = 2^(2x) · 4\n2^(2x+1) = 2^(2x) · 2\nToplarsak: 2^(2x) · 4 + 2^(2x) · 2 = 6 · 2^(2x) = 48\n2^(2x) = 8 = 2^3  ==>  2x = 3 bekleyin! 6 * 8 = 48. 2^2x = 8 ==> x = 1.5 değilse: 2x+1 = 3 ==> x = 2."
+                "cozum": "√48 = 4√3, √75 = 5√3, √108 = 6√3\n4√3 + 5√3 - 6√3 = 3√3 bulunur."
             }
         ],
         "Türkçe": [
             {
                 "konu": "Paragrafta Anlam",
-                "soru": "Bir yazar, eserinde sadece kendi iç dünyasını anlatırsa bir süre sonra yankı odasında kaybolur. Oysa sokağın sesini, hayatın karmaşasını kelimelerine katan bir kalem, yüzyıllar sonrasına bile taze kalmayı başarır.\nBu parçada asıl vurgulanan düşünce aşağıdakilerden hangisidir?",
-                "A": "Yazarların sessiz ortamlarda çalışması gerektiği",
-                "B": "Kalıcı olmanın, toplumsal gerçekleri ve hayatı esere yansıtmaktan geçtiği",
-                "C": "Yalnızlığın sanatsal yaratıcılığı artırdığı",
-                "D": "Tarihi romanların daha çok okunduğu",
-                "E": "Günlük konuşma dilinin edebiyata zarar verdiği",
+                "soru": "Sanatçı, çağına ayna tutan değil; o aynayı kırıp parçalarından yepyeni bir dünya kuran kişidir. Olanı olduğu gibi yansıtmak zanaattır, onu yeniden üretmek ise sanattır.\nBu parçaya göre sanatçıyı zanaatkârdan ayıran temel nitelik aşağıdakilerden hangisidir?",
+                "A": "Toplumsal gerçekleri olduğu gibi yansıtması",
+                "B": "Hayatı özgün ve yaratıcı bir bakışla yeniden şekillendirmesi",
+                "C": "Eserlerini yalnızken üretmesi",
+                "D": "Geleneksel kurallara bağlı kalması",
+                "E": "Zanaatkârlarla iş birliği yapması",
                 "dogru": "B",
-                "cozum": "Parçada 'sokağın sesini hayatın karmaşasını kelimelere katmak' (toplumsal gerçeklik) ve 'yüzyıllar sonrasına taze kalmak' (kalıcılık) doğrudan ilişkilendirilmiştir."
+                "cozum": "'Aynayı kırıp parçalarından yepyeni bir dünya kurmak' ifadesi özgünlük ve yaratıcı üretimi temsil eder."
             }
         ]
     },
@@ -45,7 +50,7 @@ VARSAYILAN_SORULAR = {
                 "soru": "f(x) = 2x³ - 6x² + 5 fonksiyonunun yerel minimum noktasının apsisi kaçtır?",
                 "A": "0", "B": "1", "C": "2", "D": "3", "E": "4",
                 "dogru": "C",
-                "cozum": "Türevini alıp sıfıra eşitleriz:\nf'(x) = 6x² - 12x = 0  ==>  6x(x - 2) = 0\nKökler: x = 0 (yerel max) ve x = 2 (yerel min).\nYerel minimum apsisi 2'dir."
+                "cozum": "f'(x) = 6x² - 12x = 0  ==>  6x(x - 2) = 0\nx = 0 (yerel maksimum), x = 2 (yerel minimum). Cevap: 2."
             }
         ],
         "Fizik": [
@@ -62,176 +67,189 @@ VARSAYILAN_SORULAR = {
         "Genel Yetenek": [
             {
                 "konu": "Tarih",
-                "soru": "Kurtuluş Savaşı döneminde 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' kararı ilk kez hangi belgede yer almıştır?",
+                "soru": "Milli Mücadele Dönemi'nde 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' kararı ilk kez hangi belgede yer almıştır?",
                 "A": "Amasya Genelgesi",
                 "B": "Erzurum Kongresi",
                 "C": "Sivas Kongresi",
                 "D": "Misak-ı Milli",
                 "E": "Havza Genelgesi",
                 "dogru": "A",
-                "cozum": "Bu tarihi madde, Kurtuluş Savaşı'nın amacı, gerekçesi ve yöntemini belirleyen Amasya Genelgesi'nde (22 Haziran 1919) ilk kez ilan edilmiştir."
+                "cozum": "Kurtuluş Savaşı'nın amacı, gerekçesi ve yöntemi ilk kez 22 Haziran 1919 Amasya Genelgesi'nde ilan edilmiştir."
             }
         ]
     }
 }
 
+
 def sayfa(veri, kaydet, kart, G):
-    # --- GERÇEK BEYAZ A4 KAĞIT CSS TASARIMI ---
-    A4_CSS = """
+    # --- EKRANI KOMPLE BEYAZ YAPAN GERÇEK DENEME KAĞIDI CSS'İ ---
+    BEYAZ_EKRAN_CSS = """
     <style>
-    /* A4 KAĞIT GÖVDESİ */
-    .a4-kagit {
+    /* BÜTÜN EKRANI BEMBEYAZ YAP */
+    .stApp {
         background-color: #FFFFFF !important;
-        color: #0F172A !important;
-        border-radius: 4px !important;
-        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
-        padding: 40px 48px !important;
-        margin: 15px auto 30px auto !important;
-        max-width: 820px !important;
-        border: 1px solid #CBD5E1 !important;
-        font-family: -apple-system, "Segoe UI", Roboto, Georgia, serif !important;
-        position: relative !important;
+        background-image: none !important;
+        color: #000000 !important;
     }
-    /* KİTAPÇIK ÜST BAŞLIK ALANI */
-    .a4-header {
-        border-bottom: 2px solid #0F172A;
+    header[data-testid="stHeader"] {
+        background: #FFFFFF !important;
+    }
+
+    /* YAZILARI VE BAŞLIKLARI SİMSİYAH YAP */
+    h1, h2, h3, h4, p, span, label, div {
+        color: #000000 !important;
+    }
+
+    /* KİTAPÇIK ÜST BİLGİ ALANI */
+    .kitapcik-ust {
+        border-bottom: 3px solid #000000;
         padding-bottom: 12px;
-        margin-bottom: 24px;
+        margin-bottom: 25px;
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
-    .a4-header-sol {
-        font-size: 13px;
-        font-weight: 800;
+    .kitapcik-baslik {
+        font-size: 20px;
+        font-weight: 900;
         letter-spacing: 1px;
-        color: #1E293B;
+        color: #000000 !important;
         text-transform: uppercase;
     }
-    .a4-header-sag {
-        font-size: 11px;
-        font-weight: 700;
-        background: #0F172A;
-        color: #FFFFFF;
-        padding: 4px 10px;
-        border-radius: 4px;
-    }
-    /* SORU METNİ */
-    .a4-soru-no {
-        display: inline-block;
-        background: #0F172A;
-        color: #FFFFFF;
+    .kitapcik-tur {
+        border: 2px solid #000000;
         font-weight: 900;
-        font-size: 13px;
-        padding: 2px 8px;
-        border-radius: 4px;
-        margin-right: 8px;
-    }
-    .a4-soru-metni {
         font-size: 16px;
-        font-weight: 600;
-        color: #0F172A;
-        line-height: 1.6;
-        margin: 14px 0 18px 0;
+        padding: 4px 14px;
+        border-radius: 4px;
+        color: #000000 !important;
     }
-    /* ALT ÇİZGİ AYIRICI */
-    .a4-cizgi {
-        border-top: 1px dashed #94A3B8;
-        margin: 22px 0;
+
+    /* SORU KUTULARI (BEYAZ SAYFA DÜZENİ) */
+    .soru-blogu {
+        border-bottom: 1px solid #E2E8F0;
+        padding-bottom: 25px;
+        margin-bottom: 25px;
+    }
+    .soru-numarasi {
+        display: inline-block;
+        background: #000000;
+        color: #FFFFFF !important;
+        font-size: 14px;
+        font-weight: 900;
+        padding: 2px 10px;
+        border-radius: 4px;
+        margin-right: 10px;
+    }
+    .soru-metni {
+        font-size: 17px;
+        font-weight: 600;
+        color: #000000 !important;
+        line-height: 1.6;
+        margin-top: 10px;
+    }
+
+    /* SEÇİM KUTULARI VE GİRDİLERİ BEYAZ TEMAYA UYARLA */
+    .stSelectbox div[data-baseweb="select"] {
+        background-color: #F8FAFC !important;
+        border: 1px solid #94A3B8 !important;
+        color: #000000 !important;
+    }
+    .stSelectbox div[data-baseweb="select"] span {
+        color: #000000 !important;
+    }
+
+    /* RADYO ŞIKLARI (A, B, C, D, E) */
+    div[role="radiogroup"] label {
+        background: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 8px !important;
+        padding: 8px 16px !important;
+        color: #000000 !important;
+    }
+    div[role="radiogroup"] label:hover {
+        background: #F1F5F9 !important;
+        border-color: #000000 !important;
+    }
+    div[role="radiogroup"] label p {
+        color: #000000 !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
     }
     </style>
     """
-    st.markdown(A4_CSS, unsafe_allow_html=True)
+    st.markdown(BEYAZ_EKRAN_CSS, unsafe_allow_html=True)
 
-    # 1. KATEGORİ VE SINAV SEÇİMİ
-    col1, col2, col3 = st.columns(3, gap="medium")
-    with col1:
-        sinav_kategori = st.selectbox("🎓 Sınav Seç:", ["YKS-TYT", "YKS-AYT", "KPSS", "LGS"])
-    with col2:
+    # 1. KİTAPÇIK ÜST BAŞLIĞI
+    st.markdown("""
+        <div class='kitapcik-ust'>
+            <div class='kitapcik-baslik'>T.C. ÖSYM / MEB SINAV KİTAPÇIĞI</div>
+            <div class='kitapcik-tur'>KİTAPÇIK TÜRÜ: A</div>
+        </div>
+    """, unsafe_allow_html=True)
+
+    # 2. SINAV, DERS VE KONU SEÇİMİ (KOMPLE BEYAZ EKRANDA)
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        sinav_kategori = st.selectbox("Sınav Kategorisi Seç:", ["YKS-TYT", "YKS-AYT", "KPSS"])
+    with c2:
         sinav_verisi = VARSAYILAN_SORULAR.get(sinav_kategori, VARSAYILAN_SORULAR["YKS-TYT"])
-        ders_listesi = list(sinav_verisi.keys())
-        secilen_ders = st.selectbox("📚 Ders Seç:", ders_listesi)
-    with col3:
+        secilen_ders = st.selectbox("Ders Seç:", list(sinav_verisi.keys()))
+    with c3:
         soru_listesi = sinav_verisi.get(secilen_ders, [])
-        konu_listesi = list(set(s.get("konu", "Genel") for s in soru_listesi)) or ["Genel"]
-        secilen_konu = st.selectbox("🎯 Konu Filtresi:", ["Tümü"] + konu_listesi)
+        konular = list(set(s.get("konu", "Genel") for s in soru_listesi))
+        secilen_konu = st.selectbox("Konu:", ["Tümü"] + konular)
+
+    st.markdown(
+        f"<div style='text-align:center; font-size:22px; font-weight:900; color:#000; margin:20px 0;'>--- {sinav_kategori} {secilen_ders.upper()} TESTİ ---</div>",
+        unsafe_allow_html=True)
 
     if secilen_konu != "Tümü":
         gosterilecek_sorular = [s for s in soru_listesi if s.get("konu") == secilen_konu]
     else:
         gosterilecek_sorular = soru_listesi
 
-    # 2. BEYAZ A4 KAĞIT SAYFASI
-    st.markdown(f"""
-        <div class='a4-kagit'>
-            <div class='a4-header'>
-                <div class='a4-header-sol'>T.C. ÖSYM / MEB FORMATINDA DENEME TESTİ</div>
-                <div class='a4-header-sag'>KİTAPÇIK TÜRÜ: A</div>
-            </div>
-            <div style='text-align:center; font-size:18px; font-weight:900; color:#0F172A; margin-bottom:15px; letter-spacing:0.5px;'>
-                {sinav_kategori} • {secilen_ders.upper()} TESTİ
-            </div>
-        </div>
-    """, unsafe_allow_html=True)
-
-    # 3. SORULAR VE ANINDA DOĞRU / YANLIŞ CEVAP
+    # 3. SORULAR VE ANINDA DOĞRU / YANLIŞ UYARISI
     for i, s in enumerate(gosterilecek_sorular):
-        with st.container():
-            # Soru Metni (A4 Kağıdı Havasında)
-            st.markdown(f"""
-                <div style='background:#FFFFFF; padding:20px 28px; border-radius:8px; border:1px solid #CBD5E1; margin-bottom:12px; color:#0F172A;'>
-                    <span style='background:#0F172A; color:#FFFFFF; font-weight:800; font-size:12px; padding:3px 8px; border-radius:4px;'>SORU {i+1}</span>
-                    <span style='color:#64748B; font-size:12px; font-weight:700; margin-left:8px;'>[ {s.get("konu", "Soru")} ]</span>
-                    <div style='font-size:16px; font-weight:600; color:#0F172A; margin-top:12px; line-height:1.6;'>
-                        {s["soru"]}
-                    </div>
-                </div>
-            """, unsafe_allow_html=True)
+        st.markdown(f"""
+            <div class='soru-blogu'>
+                <span class='soru-numarasi'>{i + 1}</span>
+                <span style='font-size:13px; font-weight:700; color:#475569;'>[{s.get("konu", "Soru")}]</span>
+                <div class='soru-metni'>{s["soru"]}</div>
+            </div>
+        """, unsafe_allow_html=True)
 
-            # Şıklar (A, B, C, D, E)
-            secim = st.radio(
-                f"Soru {i+1} Cevap Seçeneğin:",
-                [f"A) {s['A']}", f"B) {s['B']}", f"C) {s['C']}", f"D) {s['D']}", f"E) {s['E']}"],
-                key=f"a4_ans_{sinav_kategori}_{secilen_ders}_{i}",
-                index=None,
-                horizontal=True
-            )
+        # Şıklar (A, B, C, D, E)
+        secim = st.radio(
+            f"Soru {i + 1} Cevabın:",
+            [f"A) {s['A']}", f"B) {s['B']}", f"C) {s['C']}", f"D) {s['D']}", f"E) {s['E']}"],
+            key=f"tam_beyaz_{sinav_kategori}_{secilen_ders}_{i}",
+            index=None,
+            horizontal=True
+        )
 
-            # Anında Doğru / Yanlış Uyarısı
-            if secim:
-                isaretlenen = secim[0]
-                if isaretlenen == s["dogru"]:
-                    st.success(f"🎉 TEBRİKLER! DOĞRU CEVAP: ({s['dogru']})  |  +1 Net!")
-                else:
-                    st.error(f"❌ YANLIŞ CEVAP!  Doğru Şık: {s['dogru']}")
-                    if st.button("📕 Bu Soruyu Hata Defterime Ekle", key=f"a4_hata_{sinav_kategori}_{i}"):
-                        veri.setdefault("hatalar", []).append({
-                            "id": int(random.random() * 100000),
-                            "ders": secilen_ders,
-                            "konu": s.get("konu", "Soru"),
-                            "sebep": "A4 Soru Bankası Yanlışı",
-                            "aciklama": s["soru"],
-                            "tarih": "Bugün"
-                        })
-                        kaydet(veri, True)
-                        st.info("Soru Hata Defterine eklendi!")
+        # Bastığı an Doğru veya Yanlış der!
+        if secim:
+            verilen = secim[0]
+            if verilen == s["dogru"]:
+                st.success(f"✅ DOĞRU CEVAP! ({s['dogru']}) — Tebrikler, +1 Net!")
+            else:
+                st.error(f"❌ YANLIŞ CEVAP! — Doğru Şık: {s['dogru']}")
 
-            # Adım Adım Çözüm
-            with st.expander("💡 Adım Adım Çözümü Göster"):
-                st.markdown(f"**Doğru Şık:** **{s['dogru']}**")
-                st.markdown(f"**Çözüm Açıklaması:**\n{s['cozum']}")
+        # İsteğe bağlı çözüm
+        with st.expander("📝 Çözümü İncele"):
+            st.write(s["cozum"])
 
-            st.markdown("<div class='a4-cizgi'></div>", unsafe_allow_html=True)
+        st.write("")
 
-    # 4. YENİ A4 SAYFASI BAS (YAPAY ZEKA İLE SINIRSIZ SORU)
-    st.write("")
-    st.subheader("✨ Soru Havuzunu Büyüt (Yapay Zeka ile Yeni A4 Sayfası Bas)")
-    if st.button(f"🚀 {secilen_ders} İçin Yeni Soru Üret", type="primary", **G):
-        with st.spinner("Süper Hoca yeni ÖSYM sorusu hazırlıyor..."):
+    # 4. YENİ SORU ÜRET (BEYAZ EKRANDA)
+    st.write("---")
+    if st.button("➕ Yapay Zekadan Bu Derse Yeni Soru Ekle", type="primary", **G):
+        with st.spinner("Yeni soru hazırlanıyor..."):
             prompt = (
-                f"{sinav_kategori} sınavı için {secilen_ders} dersinin '{secilen_konu}' konusunda ÖSYM standartlarında, 1 adet çoktan seçmeli kaliteli bir soru yaz.\n"
-                f"A, B, C, D, E şıkları olsun. En altta 'DOĞRU CEVAP' ve 'ÇÖZÜM' kısımlarını açıkça belirt."
+                f"{sinav_kategori} sınavı için {secilen_ders} dersinden kaliteli bir çoktan seçmeli soru yaz. "
+                f"A, B, C, D, E şıkları olsun. En altta DOĞRU CEVAP ve ÇÖZÜMÜ belirt."
             )
-            yeni = gemini.gemini_sor(prompt, "Sen ÖSYM soru komisyonunda görevli başyazarsın.")
-            st.markdown("### 📝 Yapay Zekanın Hazırladığı Yeni Soru:")
-            st.markdown(yeni)
+            yeni = gemini.gemini_sor(prompt, "Sen uzman bir soru yazarısın.")
+            st.markdown("### 📄 Eklenen Yeni Soru:")
+            st.write(yeni)
