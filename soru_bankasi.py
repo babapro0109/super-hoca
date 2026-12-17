@@ -1,86 +1,106 @@
 # -*- coding: utf-8 -*-
-import os, json, re
+import os, json, re, datetime
 import streamlit as st
 import streamlit.components.v1 as components
 import gemini
 
-VARSAYILAN_MANTIK_SORULARI = [
-    {
-        "no": 1,
-        "baslik": "Kasa Soygunu ve Çelişkili İfadeler",
-        "soru": "Bir şirketin kasasından mesai bitiminde önemli evraklar çalınmıştır. Olay anında binada sadece Ahmet, Burak, Cemal ve Deniz bulunmaktadır. Şüphelilerin ifadeleri şöyledir:\n\n"
-                "• Ahmet: 'Hırsızlığı Burak yaptı, onu kasanın yanında gördüm.'\n"
-                "• Burak: 'Cemal yalan söylüyor, kasanın şifresini sadece Deniz biliyordu.'\n"
-                "• Cemal: 'Hırsızlığı kesinlikle Ahmet yapmadı.'\n"
-                "• Deniz: 'Burak doğru söylüyor, ben şifreyi biliyordum ama kasaya dokunmadım.'\n\n"
-                "Dedektif bu 4 kişiden SADECE BİRİNİN DOĞRU, diğer üçünün ise tamamen yalan söylediğini tespit etmiştir. Buna göre evrakları çalan kimdir? İfadelerin doğruluk analizini adım adım yaparak gerekçelendiriniz.",
-        "cevap": "Hırsız AHMET'tir. Burak doğru söylüyorsa Cemal yalan söylüyor demektir. Cemal'in 'Ahmet yapmadı' sözü yalansa hırsız Ahmet'tir. Bu durumda Ahmet ve Deniz yalan söylemiş, Burak ise doğru söylemiş olur; tek doğru şartı sağlanır."
-    },
-    {
-        "no": 2,
-        "baslik": "1000 İlaç Şişesi ve İkili Mantık",
-        "soru": "Bir laboratuvarda 1000 adet şurup şişesinden 1 tanesi ölümcül virüs içermektedir. Virüslü damlayı tadan bir fare tam 24 saat sonra ölmektedir. Elinizde 10 adet denek faresi ve sadece 24 saatlik tek bir test süresi vardır. İkili sayı sistemi (binary) mantığını kurarak zehirli şişeyi tek seferde nasıl kesin olarak bulursunuz?",
-        "cevap": "1000 şişe 10 bitlik binary kodla (2^10 = 1024 > 1000) numaralandırılır. 10 farenin her biri bir biti temsil eder. Örneğin 5 numaralı şişe (binary 0000000101), 1. ve 3. fareye içirilir. 24 saat sonra ölen fareler '1', yaşayanlar '0' kabul edilerek 10 haneli binary sayı okunur ve zehirli şişe doğrudan bulunur."
-    },
-    {
-        "no": 3,
-        "baslik": "Üç Bilge ve Renkli Şapkalar",
-        "soru": "Birbirini gören ancak kendi şapkasını göremeyen 3 bilgeye 3 kırmızı ve 2 mavi şapka arasından rastgele birer şapka takılır. Gardiyan sırayla sorar:\n1. Bilge: 'Kendi rengimi bilmiyorum.'\n2. Bilge: 'Ben de bilmiyorum.'\nSıra 3. Bilgeye geldiğinde ise 'Ben şapkamın rengini kesinlikle biliyorum!' der. 3. Bilgenin şapkası ne renktir ve diğer iki bilgenin cevabından bunu nasıl çıkarmıştır?",
-        "cevap": "KIRMIZI renktir. Eğer 2. ve 3. bilgenin ikisi birden mavi olsaydı 1. bilge kalan maviler bittiği için hemen kendi renginin kırmızı olduğunu anlardı. 1. bilmediğine göre ikisi birden mavi değildir. 2. bilge de sırası geldiğinde bilemediğine göre 3. bilge mavi olamaz; bunu anlayan 3. bilge kendi şapkasının kesinlikle kırmızı olduğunu anlar."
-    },
-    {
-        "no": 4,
-        "baslik": "Gece Köprü Geçişi ve Tek Meşale",
-        "soru": "Dört dağcı (A: 1 dk, B: 2 dk, C: 7 dk, D: 10 dk) karanlıkta en fazla 2 kişi taşıyan bir asma köprüden tek meşaleyle geçecektir. İki kişi birlikte geçerken yavaş olanın hızında yürünür ve meşalenin birisi tarafından geri getirilmesi şarttır. Dördü en az kaç dakikada karşıya geçebilir? Dakika dakika geçiş planını kurunuz.",
-        "cevap": "En kısa süre 17 dakikadır. 1) A ve B geçer (2 dk). 2) A meşaleyi geri getirir (1 dk, toplam 3 dk). 3) En yavaş ikili olan C ve D birlikte geçer (10 dk, toplam 13 dk). 4) Karşıdaki B meşaleyi geri getirir (2 dk, toplam 15 dk). 5) A ve B birlikte karşıya geçer (2 dk, toplam 17 dk)."
-    },
-    {
-        "no": 5,
-        "baslik": "Üç Şalter ve Kapalı Oda",
-        "soru": "Dışarıdaki 1, 2, 3 numaralı şalterlerden sadece biri kapalı odadaki klasik akkor telli ampulü yakmaktadır. Odaya yalnızca BİR KEZ girme hakkınız olduğuna göre doğru şalteri kesin olarak nasıl anlarsınız?",
-        "cevap": "1. şalteri açıp 10 dakika bekleyin (ampulün ısınmasını sağlayın) ve kapatın. Hemen 2. şalteri açıp odaya girin. Lamba yanıyorsa doğru anahtar 2'dir. Lamba sönük ama ampul sıcaksa doğru anahtar 1'dir. Lamba sönük ve soğuksa hiç dokunulmayan 3 numaradır."
-    },
-    {
-        "no": 6,
-        "baslik": "Yalancılar Adası ve Yol Ayrımı",
-        "soru": "Biri hep doğru, diğeri hep yalan söyleyen iki kardeş bir yol ayrımında durmaktadır. Yollardan biri hedefe, diğeri uçuruma gider. Kardeşlerden birine sorulacak TEK BİR SORU ile doğru yol nasıl kesin olarak bulunur?",
-        "cevap": "'Diğer kardeşine doğru yolu sorsaydım bana nereyi gösterirdi?' sorusu sorulur. Her iki kardeş de kesinlikle YANLIŞ yolu gösterir. Gösterilen yolun tersine gidilerek doğru yol bulunur."
-    },
-    {
-        "no": 7,
-        "baslik": "Monty Hall Kapı Değiştirme Paradoksu",
-        "soru": "3 kapıdan birinde araba, ikisinde keçi vardır. 1. kapıyı seçtiniz. Kapıların ardını bilen sunucu içinde keçi olan 3. kapıyı açıp eler ve 'Seçimini 2. kapıyla değiştirmek ister misin?' der. Kazanma şansını artırmak için kapı değiştirilmeli midir? İhtimal hesabı ile açıklayınız.",
-        "cevap": "KESİNLİKLE değiştirilmelidir. İlk seçilen kapının kazanma ihtimali 1/3'tür. Sunucu keçiyi bilerek elediği için kalan diğer kapının kazanma ihtimali 2/3'e (2 katına) çıkar. Kapıyı değiştirmek şansı %33'ten %66'ya katlar."
-    },
-    {
-        "no": 8,
-        "baslik": "Wason Dört Kart Seçim Mantığı",
-        "soru": "Masanın üzerinde 4 kart durmaktadır: [E], [K], [4], [7]. Kural: 'Bir kartın bir yüzünde sesli harf varsa diğer yüzünde çift sayı olmalıdır.' Bu kuralın doğruluğunu test etmek için en az hangi kartları çevirmek zorundasınız?",
-        "cevap": "[E] ve [7] kartları çevrilmelidir. [E] seslidir, arkasında çift sayı olup olmadığı test edilmelidir. [7] tek sayıdır, arkasında sesli harf çıkarsa kural bozulur. [4] ve [K] kartları kuralı bozamaz."
-    },
-    {
-        "no": 9,
-        "baslik": "Sonsuz Otel ve Yeni Müşteri Paradoksu",
-        "soru": "Sonsuz sayıda odası olan ve her odası tamamen dolu bir Hilbert Oteli'ne yeni bir müşteri gelir. Müdür kimseyi dışarı atmadan ve tek kişilik oda kuralını bozmadan yeni müşteriye nasıl yer açar?",
-        "cevap": "Her müşteriye 'Oda numaranız n ise n+1 numaralı odaya geçin' anonsu yapılır. Herkes bir sonraki odaya kayar; böylece 1 numaralı oda tamamen boşalır ve yeni müşteri oraya yerleştirilir."
-    },
-    {
-        "no": 10,
-        "baslik": "İki Kum Saati ile 15 Dakika Ölçümü",
-        "soru": "Biri 7 dakikalık, diğeri 11 dakikalık iki kum saatini kullanarak tam 15 dakikalık süreyi nasıl ölçersiniz?",
-        "cevap": "İkisini aynı anda başlatın. 7 bittiğinde 11'likte 4 dk kalır (bu anda süreyi başlatın). 11'lik bittiğinde 4 dk geçmiştir. Hemen 11'liği ters çevirip tam bitmesini bekleyin: 4 + 11 = 15 dakika ölçülür."
-    }
-]
+# --- SINAV VE DERSLERE GÖRE KAPSAMLI AÇIK UÇLU YORUM SORU HAVUZU ---
+VARSAYILAN_SORU_HAVUZU = {
+    "Türkçe & Paragraf": [
+        {
+            "no": 1,
+            "baslik": "Kelimelerin Sessiz Mimarisi",
+            "soru": "Bir yazar şöyle der: 'Yapay zekanın ürettiği metinler kusursuz bir dilbilgisine sahip olabilir ancak bir insanın kırık dökük cümlelerindeki yaşanmışlık sızısını asla taklit edemez.' Yazarın bu görüşünü edebi yaratıcılıkta 'kusursuz teknik' ile 'öznel insani deneyim' ilişkisi açısından yorumlayınız.",
+            "cevap": "Edebiyat yalnızca kurallara uygun cümle dizimi değil; duyguların, zaafların ve öznel travmaların aktarımıdır. Yapay zeka var olan şablonları harmanlarken insan kendi kırılganlıklarından özgün bir üslup doğurur. Edebiyatta kusur samimiyetin göstergesidir."
+        },
+        {
+            "no": 2,
+            "baslik": "Sokağın Dili ve Kalıcılık",
+            "soru": "Kalıcı yazarların sadece kendi fildişi kulelerindeki iç dünyalarını değil, sokağın sesini ve halkın canlı dilini de eserlerine taşımasının edebiyatın kalıcılığı üzerindeki etkisini gerekçelendirerek tartışınız.",
+            "cevap": "Toplumsal gerçeklikle temas etmeyen metinler dönemsel bir heves olarak kalır. İnsanlığın ortak acılarına, sokağın nabzına ve dilin yaşayan zenginliğine dokunan metinler zamana direnerek evrenselleşir."
+        }
+    ],
+    "Edebiyat": [
+        {
+            "no": 1,
+            "baslik": "Divan ve Garip Şiiri Karşıtlığı",
+            "soru": "Divan şiirindeki 'ağır mazmunlar ve saray estetiği' ile Garip akımının (Orhan Veli ve arkadaşları) 'nasır ve kundura' gibi sıradan unsurları şiire sokma hamlesini edebi bir zihniyet devrimi açısından kıyaslayınız.",
+            "cevap": "Divan şiiri seçkin zümreye hitap eden soyut ve katı kurallı bir yapıdayken; Garip akımı şiiri sokağa indirmiş, vezin ve kafiyeyi reddederek sıradan insanın günlük dertlerini şiirin merkezine oturtan radikal bir estetik kırılma yaratmıştır."
+        },
+        {
+            "no": 2,
+            "baslik": "Modern Romanda Bireyin Yabancılaşması",
+            "soru": "Modern Türk romanında (özellikle Yusuf Atılgan'ın Aylak Adam'ı ve Oğuz Atay'ın Tutunamayanlar'ında) ana karakterlerin toplumdan izole olup iç monologlara çekilmelerinin altındaki sosyo-kültürel nedenleri değerlendiriniz.",
+            "cevap": "Hızlı modernleşme ve Doğu-Batı çatışması arasında sıkışan Türk aydını; geleneksel bağları kopmuş fakat Batılı bireyciliği de tam oturtamamış olmanın getirdiği kimlik bunalımı ve varoluşsal yabancılaşmayı yaşar."
+        }
+    ],
+    "Felsefe & Mantık": [
+        {
+            "no": 1,
+            "baslik": "Wason Dört Kart Seçim Mantığı",
+            "soru": "Masanın üzerinde 4 kart durmaktadır: [E], [K], [4], [7]. Kural: 'Bir kartın bir yüzünde sesli harf varsa diğer yüzünde çift sayı olmalıdır.' Bu kuralın doğruluğunu test etmek için en az hangi kartları çevirmek zorundasınız? Mantığını kurunuz.",
+            "cevap": "[E] ve [7] kartları çevrilmelidir. [E] seslidir, arkasında çift sayı olup olmadığı test edilmelidir. [7] tek sayıdır, arkasında sesli harf çıkarsa kural doğrudan bozulur. [4] ve [K] kartları kuralı mantıksal olarak bozamaz."
+        },
+        {
+            "no": 2,
+            "baslik": "Yalancılar Adası ve Tek Soru",
+            "soru": "Biri hep doğru, diğeri hep yalan söyleyen iki kardeş bir yol ayrımında durmaktadır. Yollardan biri hedefe, diğeri uçuruma gider. Kardeşlerden birine sorulacak TEK BİR SORU ile doğru yol nasıl kesin olarak bulunur?",
+            "cevap": "'Diğer kardeşine doğru yolu sorsaydım bana nereyi gösterirdi?' sorusu sorulur. Her iki kardeş de kesinlikle YANLIŞ yolu gösterir. Gösterilen yolun tersine gidilerek doğru yol bulunur."
+        }
+    ],
+    "Tarih": [
+        {
+            "no": 1,
+            "baslik": "Amasya Genelgesi ve İhtilal Kararı",
+            "soru": "Amasya Genelgesi'nde yer alan 'Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddesi, Osmanlı mutlakiyet rejimine karşı üstü örtülü bir milli egemenlik ve ihtilal çağrısı mıdır? Tarihsel bağlamda açıklayınız.",
+            "cevap": "Evet, doğrudan bir ihtilal bildirgesidir. İstanbul Hükümeti'nin görevini yapamadığı açıkça belirtilmiş; kurtuluşun adresi saray değil 'milletin azim ve kararı' olarak tanımlanarak ileride kurulacak TBMM ve cumhuriyet rejiminin meşruiyet zemini atılmıştır."
+        },
+        {
+            "no": 2,
+            "baslik": "Sanayi İnkılabı ve Lonca Sistemi",
+            "soru": "Sanayi Devrimi'nin Osmanlı Devleti üzerindeki etkisini sadece askeri zayıflıkla değil, geleneksel lonca teşkilatının çöküşü ve hammadde ihracatçısı açık pazar haline geliş süreci açısından yorumlayınız.",
+            "cevap": "Osmanlı el tezgahları Avrupa'nın ucuz fabrika ürünleriyle rekabet edemeyip çökmüş; 1838 Baltalimanı Antlaşması ile ülke gümrüksüz bir açık pazar haline gelerek hammadde satan, mamul madde alan ekonomik bağımlı bir yapıya evrilmiştir."
+        }
+    ],
+    "Coğrafya": [
+        {
+            "no": 1,
+            "baslik": "Dirençli Şehirler ve Zemin Mekaniği",
+            "soru": "Bir bölgenin aktif deprem kuşağında olması tek başına bir felaket sebebi midir, yoksa afet riski zemin mekaniği ve yapısal denetim eksikliğinin bir sonucu mudur? Japonya örneği üzerinden tartışınız.",
+            "cevap": "Deprem bir doğa olayıdır, afete dönüşmesi ise zemin etüdü yapılmayan alüvyal arazilere imar izni verilmesi ve yapısal mühendislik zaaflarından kaynaklanır. Japonya gibi esnek mimari ve sismik izolatör kullanan ülkelerde aynı büyüklükteki depremler can kaybı yaratmaz."
+        }
+    ],
+    "Matematik & Mantık": [
+        {
+            "no": 1,
+            "baslik": "Kasa Soygunu ve Çelişkili İfadeler",
+            "soru": "Bir şirketin kasasından mesai bitiminde önemli evraklar çalınmıştır. Olay anında binada sadece Ahmet, Burak, Cemal ve Deniz bulunmaktadır. Şüphelilerin ifadeleri şöyledir:\n\n"
+                    "• Ahmet: 'Hırsızlığı Burak yaptı, onu kasanın yanında gördüm.'\n"
+                    "• Burak: 'Cemal yalan söylüyor, kasanın şifresini sadece Deniz biliyordu.'\n"
+                    "• Cemal: 'Hırsızlığı kesinlikle Ahmet yapmadı.'\n"
+                    "• Deniz: 'Burak doğru söylüyor, ben şifreyi biliyordum ama kasaya dokunmadım.'\n\n"
+                    "Dedektif bu 4 kişiden SADECE BİRİNİN DOĞRU, diğer üçünün ise tamamen yalan söylediğini tespit etmiştir. Buna göre evrakları çalan kimdir? İfadelerin doğruluk analizini adım adım yaparak gerekçelendiriniz.",
+            "cevap": "Hırsız AHMET'tir. Burak doğru söylüyorsa Cemal yalan söylüyor demektir. Cemal'in 'Ahmet yapmadı' sözü yalansa hırsız Ahmet'tir. Bu durumda Ahmet ve Deniz yalan söylemiş, Burak ise doğru söylemiş olur; tek doğru şartı sağlanır."
+        },
+        {
+            "no": 2,
+            "baslik": "1000 İlaç Şişesi ve İkili Mantık",
+            "soru": "Bir laboratuvarda 1000 adet şurup şişesinden 1 tanesi ölümcül virüs içermektedir. Virüslü damlayı tadan bir fare tam 24 saat sonra ölmektedir. Elinizde 10 adet denek faresi ve sadece 24 saatlik tek bir test süresi vardır. İkili sayı sistemi (binary) mantığını kurarak zehirli şişeyi tek seferde nasıl kesin olarak bulursunuz?",
+            "cevap": "1000 şişe 10 bitlik binary kodla (2^10 = 1024 > 1000) numaralandırılır. 10 farenin her biri bir biti temsil eder. Örneğin 5 numaralı şişe (binary 0000000101), 1. ve 3. fareye içirilir. 24 saat sonra ölen fareler '1', yaşayanlar '0' kabul edilerek 10 haneli binary sayı okunur ve zehirli şişe doğrudan bulunur."
+        }
+    ]
+}
 
-def _ai_yeni_sorular_uret(kategori):
+
+def _ai_yeni_sorular_uret(sinav, ders, kategori):
     prompt = (
-        f"ÖSYM ALES ve mantık olimpiyatı standartlarında '{kategori}' konusunda 10 adet zihin zorlayıcı, hikayeli MANTIK SORUSU yaz.\n"
-        "KESİNLİKLE A, B, C, D ŞIKLARI KULLANMA!\n"
+        f"{sinav} standartlarında {ders} dersinin '{kategori}' konusunda 10 adet zihin zorlayıcı, analitik ve hikayeli AÇIK UÇLU MANTIK/YORUM SORUSU yaz.\n"
+        "KESİNLİKLE A, B, C, D GİBİ ŞIKLAR KULLANMA!\n"
         "Formatı kesinlikle şöyle yap:\n"
         "[SORU] [Başlık] Soru metni buraya\n"
         "[CEVAP] Kısa ve net mantıksal çözüm açıklaması\n"
     )
-    ham = gemini.gemini_sor(prompt, "Sen dünyanın en iyi mantık olimpiyatı başyazarısın.")
+    ham = gemini.gemini_sor(prompt, f"Sen {sinav} sınavı {ders} komisyonu başyazarısın.")
     sorular = []
     bloklar = re.split(r'\[SORU\]|\n(?=\d+[\).\s])', ham)
     no = 1
@@ -93,14 +113,16 @@ def _ai_yeni_sorular_uret(kategori):
             c_metin = b[c_m.end():].strip()
         else:
             s_metin = b.strip()
-            c_metin = "Mantıksal gerekçelendirme beklenmektedir."
+            c_metin = "Mantıksal gerekçelendirme ve analiz beklenmektedir."
         s_metin = re.sub(r'^(?:\[.*?\]|\d+[\).\s]*)', '', s_metin).strip()
         if len(s_metin) > 20:
-            sorular.append({"no": no, "baslik": f"Akıl Yürütme #{no}", "soru": s_metin, "cevap": c_metin})
+            sorular.append({"no": no, "baslik": f"{ders} Muhakeme #{no}", "soru": s_metin, "cevap": c_metin})
             no += 1
-    return sorular if len(sorular) >= 5 else VARSAYILAN_MANTIK_SORULARI
+    return sorular if len(sorular) >= 4 else VARSAYILAN_SORU_HAVUZU.get(ders,
+                                                                        VARSAYILAN_SORU_HAVUZU["Matematik & Mantık"])
 
-def _a4_yazdirilabilir_html(sorular, kategori, ogrenci):
+
+def _a4_yazdirilabilir_html(sorular, sinav, ders, ogrenci):
     """Yazıcı için 5 satır geniş çizgili cevap alanı olan gerçek A4 kağıdı."""
     soru_kartlari = ""
     for s in sorular:
@@ -129,7 +151,7 @@ def _a4_yazdirilabilir_html(sorular, kategori, ogrenci):
         f_cvp = s['cevap'].replace('\n', '<br>')
         cevaplar_html += f"""
         <div style="font-size:11px; margin-bottom:8px; line-height:1.45;">
-            <b>SORU {s['no']} ({s.get('baslik','')}):</b> {f_cvp}
+            <b>SORU {s['no']} ({s.get('baslik', '')}):</b> {f_cvp}
         </div>
         """
 
@@ -137,7 +159,7 @@ def _a4_yazdirilabilir_html(sorular, kategori, ogrenci):
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>Süper Hoca - Mantık Sınav Kitapçığı</title>
+<title>Süper Hoca - {sinav} {ders} Kitapçığı</title>
 <style>
 @page {{ size: A4; margin: 12mm 15mm; }}
 body {{
@@ -235,7 +257,7 @@ body {{
 <div class="kitapcik-header">
     <div>
         <div style="font-size: 15px; font-weight: 900; letter-spacing:0.5px;">T.C. ÖSYM & MEB MANTIKSAL AKIL YÜRÜTME TESTİ</div>
-        <div style="font-size: 12px; color: #2563eb; font-weight: 800; margin-top:2px;">ALAN: {kategori.upper()} (10 SORULUK A4 FÖYÜ)</div>
+        <div style="font-size: 12px; color: #2563eb; font-weight: 800; margin-top:2px;">{sinav} • {ders.upper()} ({len(sorular)} SORU)</div>
     </div>
     <div style="text-align:right; font-size: 11px; color: #475569; font-weight: 700;">
         Öğrenci: {ogrenci} | Kitapçık: A
@@ -253,40 +275,54 @@ body {{
 </body>
 </html>"""
 
-def sayfa(veri, kaydet, kart, G):
-    # Üst Kontrol Alanı
-    col1, col2 = st.columns([2, 1], gap="medium")
-    with col1:
-        alan = st.selectbox("🎯 Mantık Kategorisi:", ["Akıl Yürütme & Mantık", "Algoritma & Şifreleme", "Dedektiflik & Vaka Analizi", "Felsefe & Etik Paradokslar"])
-    with col2:
-        session_key = f"sb_ayrik_{alan}"
-        if session_key not in st.session_state:
-            st.session_state[session_key] = VARSAYILAN_MANTIK_SORULARI
 
-        if st.button("⚡ 10 Yeni Mantık Sorusu Üret", use_container_width=True, type="primary"):
-            with st.spinner("Yapay zeka 10 yeni senaryolu soru hazırlıyor..."):
-                yeni = _ai_yeni_sorular_uret(alan)
+def sayfa(veri, kaydet, kart, G):
+    # Üst Kontrol Alanı (Sınav, Ders ve Alan Seçimi)
+    c1, c2, c3 = st.columns([1.2, 1.5, 1.2], gap="small")
+    with c1:
+        sinav = st.selectbox("🎓 Sınav Seç:", ["YKS-TYT", "YKS-AYT", "KPSS", "ALES & DGS"])
+    with c2:
+        ders_listesi = list(VARSAYILAN_SORU_HAVUZU.keys())
+        ders = st.selectbox("📚 Ders / Branş Seç:", ders_listesi)
+    with c3:
+        kategori = st.selectbox("🎯 Alan / Odak:",
+                                ["Genel Muhakeme", "Eleştirel Düşünme", "Sebep-Sonuç Analizi", "Vaka İncelemesi"])
+
+    session_key = f"sb_v2_{sinav}_{ders}"
+    if session_key not in st.session_state:
+        st.session_state[session_key] = VARSAYILAN_SORU_HAVUZU.get(ders, VARSAYILAN_SORU_HAVUZU["Matematik & Mantık"])
+
+    # Yeni Soru Üret Butonu
+    col_u1, col_u2 = st.columns([2, 1])
+    with col_u1:
+        st.markdown(f"**Aktif Test:** `{sinav}` • `{ders}` ({len(st.session_state[session_key])} Soru)")
+    with col_u2:
+        if st.button(f"⚡ {ders} İçin 10 Yeni Soru Üret", use_container_width=True, type="primary"):
+            with st.spinner(f"Yapay zeka {sinav} {ders} için 10 yeni analitik soru hazırlıyor..."):
+                yeni = _ai_yeni_sorular_uret(sinav, ders, kategori)
                 st.session_state[session_key] = yeni
                 st.session_state[f"v_{session_key}"] = st.session_state.get(f"v_{session_key}", 0) + 1
                 st.rerun()
 
-    aktif_sorular = st.session_state.get(session_key, VARSAYILAN_MANTIK_SORULARI)
+    aktif_sorular = st.session_state.get(session_key, VARSAYILAN_SORU_HAVUZU.get(ders, []))
     ogrenci_adi = veri.get("isim", "Öğrenci")
 
     # İKİ AYRI DÜNYA: EKRANDA ÇÖZ vs YAZICIDAN ÇIKART
-    sekme_coz, sekme_yazdir = st.tabs(["💻 Ekranda Canlı Çöz & Puanlat", "🖨️ Yazıcıdan Çıkart (A4 Kitapçığı)"])
+    sekme_coz, sekme_yazdir = st.tabs(
+        ["💻 Ekranda Canlı Çöz & Başarılarıma Kaydet", "🖨️ Yazıcıdan Çıkart (A4 Kitapçığı)"])
 
     # ==================== SEKME 1: EKRANDA CANLI ÇÖZÜM ====================
     with sekme_coz:
-        st.caption("Soruları oku, kendi çözümünü aşağıdaki geniş alana yaz ve yapay zekaya 10 üzerinden puanlat!")
+        st.caption(
+            f"📌 {sinav} {ders} sorularını oku, analizini yaz ve puanlat. Çözdüğün her soru otomatik olarak 'Başarılarım' ve 'Haftalık Rapor' sayfana kaydedilir!")
         v_num = st.session_state.get(f"v_{session_key}", 0)
 
-        for i, s in enumerate(aktif_sorular[:10]):
+        for i, s in enumerate(aktif_sorular):
             st.markdown(f"""
                 <div style='background:rgba(15,23,42,0.7); border:1px solid rgba(59,130,246,0.3); border-left:5px solid #F59E0B; border-radius:12px; padding:18px 22px; margin-top:16px;'>
                     <div style='display:flex; align-items:center; gap:8px;'>
                         <span style='background:#F59E0B; color:#000; font-size:12px; font-weight:900; padding:2px 8px; border-radius:4px;'>SORU {s['no']}</span>
-                        <span style='color:#38BDF8; font-size:13px; font-weight:800;'>{s.get('baslik', '')}</span>
+                        <span style='color:#38BDF8; font-size:13px; font-weight:800;'>{s.get('baslik', ders)}</span>
                     </div>
                     <div style='color:#F8FAFC; font-size:15px; font-weight:600; line-height:1.6; margin-top:10px;'>
                         {s['soru']}
@@ -294,27 +330,66 @@ def sayfa(veri, kaydet, kart, G):
                 </div>
             """, unsafe_allow_html=True)
 
-            # GENİŞ CEVAP YAZMA ALANI (İSTEDİĞİ KADAR UZUN YAZABİLİR)
             ogrenci_cevap = st.text_area(
-                f"Soru {s['no']} İçin Çözüm ve Yorumun:",
-                key=f"cevap_uzun_input_{session_key}_{v_num}_{i}",
+                f"Soru {s['no']} İçin Çözüm ve Analiz Yorumun:",
+                key=f"cevap_v2_{session_key}_{v_num}_{i}",
                 height=130,
-                placeholder="Çözüm adımlarını, gerekçeni ve mantığını buraya detaylıca yaz..."
+                placeholder=f"Bu {ders} sorusu hakkındaki çözüm adımlarını, çıkarımını ve mantığını buraya yaz..."
             )
 
-            col_puan, col_bos = st.columns([1.5, 3])
+            col_puan, col_bos = st.columns([1.8, 3])
             with col_puan:
-                if st.button(f"🧠 Yorumumu Puanla (Soru {s['no']})", key=f"btn_puanla_uzun_{session_key}_{v_num}_{i}"):
+                if st.button(f"🧠 Yorumumu Puanla & Kaydet (Soru {s['no']})", key=f"btn_p_v2_{session_key}_{v_num}_{i}"):
                     if ogrenci_cevap.strip():
-                        with st.spinner("Süper Hoca analizinizi inceliyor..."):
+                        with st.spinner("Süper Hoca analizinizi inceliyor ve başarılarınıza işliyor..."):
                             prompt = (
+                                f"DERS: {ders}\n"
                                 f"SORU: {s['soru']}\n"
                                 f"İDEAL ÇÖZÜM: {s['cevap']}\n"
                                 f"ÖĞRENCİNİN YORUMU: '{ogrenci_cevap}'\n"
-                                "Öğrencinin cevabını 10 üzerinden puanla (örn: 8/10), doğru yakaladığı noktaları ve eksik bıraktığı yerleri açıkla."
+                                "Öğrencinin cevabını 10 üzerinden puanla (ilk satıra örn: 'PUAN: 8/10' yaz). "
+                                "Doğru yakaladığı noktaları ve geliştirmesi gereken yerleri motive edici bir koç gibi açıkla."
                             )
-                            degerlendirme = gemini.gemini_sor(prompt, "Sen uzman bir mantık sınav koçusun.")
+                            degerlendirme = gemini.gemini_sor(prompt, f"Sen uzman bir {ders} sınav koçusun.")
                             st.info(degerlendirme)
+
+                            # --- BAŞARILARIM, HAFTALIK RAPOR VE SORU TAKİBİNE OTOMATİK KAYIT ---
+                            bugun_tarih = datetime.date.today().strftime("%d/%m/%Y")
+                            veri.setdefault("gunluk_soru", {})
+                            veri["gunluk_soru"].setdefault(bugun_tarih, {})
+
+                            # Günlük çözülen soru sayısını artır
+                            veri["gunluk_soru"][bugun_tarih][ders] = veri["gunluk_soru"][bugun_tarih].get(ders, 0) + 1
+
+                            # Sistem günlüğüne işle
+                            veri.setdefault("log", []).append({
+                                "tarih": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"),
+                                "islem": f"{sinav} - {ders} soru bankasında Soru {s['no']} çözüldü ve değerlendirildi."
+                            })
+
+                            # Puanı metinden yakala (6'dan düşükse Hata Defteri'ne de seçenek aç)
+                            puan_eslesme = re.search(r'PUAN:\s*(\d+)', degerlendirme, re.I)
+                            alinan_puan = int(puan_eslesme.group(1)) if puan_eslesme else 8
+
+                            kaydet(veri, True)
+                            st.success(
+                                f"🏆 Tebrikler! Bu soru 'Haftalık Rapor', 'Başarılarım' ve 'Soru Takibi' karnene başarıyla işlendi! (+1 Soru, +15 XP)")
+
+                            if alinan_puan < 6:
+                                st.warning(
+                                    "💡 Bu soruda bazı eksiklerin var gibi görünüyor. İstersen aşağıdaki butona basıp Hata Defteri'ne ekleyebilirsin:")
+                                if st.button(f"📕 Soru {s['no']}'yi Hata Defterime Ekle",
+                                             key=f"btn_hata_ekle_{session_key}_{v_num}_{i}"):
+                                    veri.setdefault("hatalar", []).append({
+                                        "id": int(datetime.datetime.now().timestamp() * 1000),
+                                        "ders": ders,
+                                        "konu": s.get("baslik", "Açık Uçlu Yorum"),
+                                        "sebep": "Yorum ve Muhakeme Eksikliği",
+                                        "aciklama": s["soru"],
+                                        "tarih": bugun_tarih
+                                    })
+                                    kaydet(veri, True)
+                                    st.info("Hata Defteri'ne eklendi!")
                     else:
                         st.warning("Lütfen önce kutuya kendi çözümünü veya mantığını yaz.")
 
@@ -328,13 +403,14 @@ def sayfa(veri, kaydet, kart, G):
         st.write("")
         col_dl1, col_dl2 = st.columns([2, 1])
         with col_dl1:
-            st.markdown("📄 **A4 Çıktı Önizlemesi:** Bu föy yazdırıldığında her sorunun altında **5 satırlık geniş çizgili cevap alanı** ve en arkasında **Cevap Anahtarı** bulunur.")
+            st.markdown(
+                f"📄 **{sinav} • {ders} A4 Çıktı Önizlemesi:** Bu föy yazdırıldığında her sorunun altında **5 satırlık geniş çizgili cevap alanı** ve en arkasında **Model Cevaplar** yer alır.")
         with col_dl2:
-            pdf_html = _a4_yazdirilabilir_html(aktif_sorular, alan, ogrenci_adi)
+            pdf_html = _a4_yazdirilabilir_html(aktif_sorular, sinav, ders, ogrenci_adi)
             st.download_button(
-                label="🖨️ A4 Kitapçığı İndir / Yazdır",
+                label=f"🖨️ {sinav} {ders} A4 Kitapçığı İndir / Yazdır",
                 data=pdf_html,
-                file_name=f"A4_Mantik_Kitapcik_{alan}.html",
+                file_name=f"A4_{sinav}_{ders}_Kitapcik.html",
                 mime="text/html",
                 use_container_width=True,
                 type="primary"
