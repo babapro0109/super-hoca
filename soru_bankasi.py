@@ -3,7 +3,7 @@ import os, json, re, datetime, time, random
 import streamlit as st
 import gemini
 
-# --- TÜM SINAVLAR VE MÜFREDAT KONULARI ---
+# --- TÜM SINAVLAR VE MÜFREDAT KONU AĞACI ---
 TUM_SINAVLAR = {
     "YKS-TYT": {
         "Türkçe & Paragraf": ["Paragrafta Anlam & Ana Fikir", "Cümlede Anlam & Çıkarım", "Anlatım Teknikleri", "Metin Yorumlama"],
@@ -29,11 +29,11 @@ TUM_SINAVLAR = {
     }
 }
 
-# --- HER BRANŞ İÇİN 10 ADET DERİN OKUDUĞUNU ANLAMA VE ANALİZ SORUSU ---
+# --- DERİN OKUDUĞUNU ANLAMA VE ANALİZ SORULARI ---
 VARSAYILAN_SORULAR = [
     {
         "no": 1, "baslik": "Dijital Bellek ve Unutma Hakkı",
-        "soru": "Metin:\n“Geleneksel çağlarda unutmak zihnin kusuru değil, insanı geçmişin ağırlığından kurtaran biyolojik bir arınma kalkanıydı. İnsan unutabildiği için affeder, yeni bir sayfa açabilirdi. Oysa dijital çağ, devasa sunucularıyla belleği mutlak ve silinmez kıldı. Sosyal medyadaki her anımız, gençlik yanılgılarımız dijital bir dövme gibi üzerimize kazınıyor. Dijital bellek depolar ama hissetmez; insan ise unutabildiği nispette kendini yeniden inşa eder. Bugün mahkemelerin tartıştığı 'unutulma hakkı', insanın kendi hikayesini geçmişin dijital prangalarından kurtarma feryadıdır.”\n\nSoru:\nYazarın 'unutma' eylemine yüklediği psikolojik işlevi, dijital belleğin dayattığı kalıcılıkla karşılaştırarak 'geçmişin dijital prangaları' ifadesini analiz ediniz.",
+        "soru": "Metin:\n“Geleneksel çağlarda unutmak zihnin bir kusuru değil; aksine geçmişin ağırlığını hafifleten, insanı bugüne ve eyleme hazırlayan biyolojik bir arınma kalkanıydı. İnsan unutabildiği için affeder, yeni bir sayfa açabilirdi. Oysa dijital çağ, devasa sunucularıyla belleği mutlak ve silinmez kıldı. Sosyal medyadaki her anımız, gençlik yanılgılarımız silinmez bir dövme gibi üzerimize kazınıyor. Dijital bellek depolar ama hissetmez; insan ise unutabildiği nispette kendini yeniden inşa eder. Bugün mahkemelerin tartıştığı 'unutulma hakkı', insanın kendi hikayesini geçmişin dijital prangalarından kurtarma feryadıdır.”\n\nSoru:\nYazarın 'unutma' eylemine yüklediği psikolojik işlevi, dijital belleğin dayattığı kalıcılıkla karşılaştırarak 'geçmişin dijital prangaları' ifadesini analiz ediniz.",
         "cevap": "Unutmak insan ruhunun kendini yenilemesi için zorunludur. Dijital bellek insanı geçmiş hatalarıyla ebediyen yaftalamakta, bağışlama ve dönüşüm imkanını elinden almaktadır."
     },
     {
@@ -52,50 +52,44 @@ VARSAYILAN_SORULAR = [
         "cevap": "Dilin zenginliği düşüncenin sınırlarını belirler. Nüanslı kelimelerin yok edilip basit simgelere indirgenmesi, zihnin incelikli düşünme, eleştirme ve hissetme yetisini köreltir."
     },
     {
-        "no": 5, "baslik": "Yapay Zeka ve Sanatta Özgünlük",
-        "soru": "Metin:\n“Bir algoritma milyonlarca tabloyu tarayarak Rembrandt üslubunda kusursuz bir portre çizebilir ya da Beethoven senfonilerini andıran notalar dizebilir. Fakat makinenin bu üretimi bir sanat eseri midir, yoksa devasa bir matematiksel olasılık kolajı mıdır? Sanatı değerli kılan şey tablonun kusursuzluğu değil; sanatçının o tuvale aktardığı varoluşsal sancı, ölüm korkusu ve acılardır. Sanatçı ruhundan bir parça kanatır; algoritma ise yalnızca pikselleri sıralar.”\n\nSoru:\nBu parçaya göre yapay zekanın ürettiği kusursuz kopyaların 'gerçek bir sanat eseri' sayılamamasının temel gerekçesini açıklayınız.",
-        "cevap": "Sanatın özü teknik kusursuzlukta değil, sanatçının varoluşsal sancısında ve insani yaşanmışlığında yatar. Yapay zekada bilinç ve acı çekme gibi öznel duygular olmadığı için üretimi sadece mekanik veri montajıdır."
-    },
-    {
-        "no": 6, "baslik": "Kasa Soygunu ve Mantıksal İspat",
+        "no": 5, "baslik": "Kasa Soygunu ve Mantıksal İspat",
         "soru": "Metin:\n“Bir şirketin kasasından mesai bitiminde önemli evraklar çalınmıştır. Olay anında binada sadece Ahmet, Burak, Cemal ve Deniz bulunmaktadır. Şüphelilerin ifadeleri şöyledir:\n• Ahmet: 'Hırsızlığı Burak yaptı, onu kasanın yanında gördüm.'\n• Burak: 'Cemal yalan söylüyor, kasanın şifresini sadece Deniz biliyordu.'\n• Cemal: 'Hırsızlığı kesinlikle Ahmet yapmadı.'\n• Deniz: 'Burak doğru söylüyor, ben şifreyi biliyordum ama kasaya dokunmadım.'\nDedektif bu 4 kişiden SADECE BİRİNİN DOĞRU söylediğini tespit etmiştir.”\n\nSoru:\nEvrakları çalan kimdir? İfadelerin doğruluk analizini yaparak gerekçeli ispatını yazınız.",
         "cevap": "Hırsız AHMET'tir. Burak doğru söylüyorsa Cemal yalan söylüyor demektir. Cemal'in 'Ahmet yapmadı' sözü yalansa hırsız Ahmet'tir. Bu durumda diğer ifadelerin tamamı yalan çıkar ve tek doğru kuralı sağlanır."
     },
     {
-        "no": 7, "baslik": "Divan ve Garip Şiirinde Zihniyet",
+        "no": 6, "baslik": "Divan ve Garip Şiirinde Zihniyet",
         "soru": "Metin:\n“Divan edebiyatında şair, saray çevresinin yüksek zevkine hitap eden soyut mazmunlar dünyasında aşkı kutsardı. 1941'de Orhan Veli ve arkadaşları Garip hareketiyle; 'Hiçbir şeyden çekmedi dünyada / Nasırdan çektiği kadar' diyerek Süleyman Efendi'nin nasırını şiirin başköşesine oturttu. Şiir, sarayın mermer avlularından sokağa ve mahalle kahvesine indi.”\n\nSoru:\nDivan şiirinin seçkinci dili ile Garip akımının sokak dili arasındaki zihniyet devrimini şiir anlayışları üzerinden karşılaştırınız.",
         "cevap": "Divan şiiri biçimsel kurallarla seçkinlere hitap ederken; Garip akımı vezin ve kafiyeyi yıkarak şiiri demokratikleştirmiş, sıradan vatandaşın gerçek dertlerini şiirin öznesi yapmıştır."
     },
     {
-        "no": 8, "baslik": "Amasya Genelgesi ve İhtilal Çağrısı",
+        "no": 7, "baslik": "Amasya Genelgesi ve İhtilal Çağrısı",
         "soru": "Metin:\n“22 Haziran 1919'da ilan edilen Amasya Genelgesi'nin 'Vatanın bütünlüğü tehlikededir. İstanbul Hükümeti görevini yapamamaktadır. Milletin bağımsızlığını yine milletin azim ve kararı kurtaracaktır.' maddeleri, Osmanlı monarşisine karşı verilmiş örtülü bir ültimatomdur. Kurtuluşun kaynağı olarak saray değil millet iradesi gösterilmiştir.”\n\nSoru:\nAmasya Genelgesi'nin kurtuluş savaşının amacı, gerekçesi ve yöntemini belirleyen bir 'ihtilal bildirgesi' olmasını meşruiyet açısından tahlil ediniz.",
         "cevap": "İstanbul Hükümeti'nin acziyeti gerekçe, bağımsızlık amaç, milletin azim ve kararı yöntemdir. Egemenliğin kaynağını saraydan halka devrederek cumhuriyetin meşruiyet zeminini kurmuştur."
     },
     {
-        "no": 9, "baslik": "Zemin Sıvılaşması ve Deprem",
+        "no": 8, "baslik": "Zemin Sıvılaşması ve Deprem",
         "soru": "Metin:\n“Depremlerde en büyük yıkımlar genellikle fay hattının tam üstünde değil, faydan kilometrelerce uzaktaki alüvyal ovalarda gerçekleşir. Yüksek yeraltı su seviyesine sahip gevşek kumlu zeminler sarsıntıda taşıma gücünü kaybederek sıvı gibi davranır (zemin sıvılaşması). Binalar temeliyle batar veya devrilir.”\n\nSoru:\nZemin sıvılaşması mekanizmasını göz önüne alarak tarım ovalarının imara açılmasının afet riski açısından sonuçlarını yorumlayınız.",
         "cevap": "Alüvyal araziler sismik dalgaları büyüterek binaların dengesini bozar. Tarım arazilerinin yapılaşmaya açılması afetin şiddetini katlar; binalar sağlam kayalık zeminlere inşa edilmelidir."
     },
     {
-        "no": 10, "baslik": "Platon'un Mağarası ve Algı",
+        "no": 9, "baslik": "Platon'un Mağarası ve Algı",
         "soru": "Metin:\n“Platon'un mağara alegorisinde zincirlenmiş mahkumlar yalnızca duvara vuran gölgeleri izler ve bu siluetleri tek hakikat zannederler. İçlerinden biri zincirlerini kırıp dışarı çıktığında güneş ışığından gözleri kamaşsa da asıl hakikati (ideaları) kavrar. Geri dönüp gölgelerin sahte olduğunu söylediğinde ise mahkumlar onu delilikle suçlar.”\n\nSoru:\nPlaton'un mağarasındaki 'gölgeler' ile günümüz sosyal medya filtre balonları arasındaki benzerliği tahlil ediniz.",
         "cevap": "Kullanıcılar algoritmaların sunduğu filtrelenmiş verileri tek hakikat sanmaktadır. Mağaradaki gölgeler gibi sanal içerikler de birer illüzyondur; hakiki bilgi eleştirel sorgulamayla konfor alanından çıkmayı gerektirir."
+    },
+    {
+        "no": 10, "baslik": "Yapay Zeka ve Sanatta Özgünlük",
+        "soru": "Metin:\n“Bir algoritma milyonlarca tabloyu tarayarak Rembrandt üslubunda kusursuz bir portre çizebilir ya da Beethoven senfonilerini andıran notalar dizebilir. Fakat makinenin bu üretimi bir sanat eseri midir? Sanatı değerli kılan şey tablonun kusursuzluğu değil; sanatçının o tuvale aktardığı varoluşsal sancı, ölüm korkusu ve acılardır. Sanatçı ruhundan bir parça kanatır; algoritma ise yalnızca pikselleri sıralar.”\n\nSoru:\nBu parçaya göre yapay zekanın ürettiği kusursuz kopyaların 'gerçek bir sanat eseri' sayılamamasının temel gerekçesini açıklayınız.",
+        "cevap": "Sanatın özü teknik kusursuzlukta değil, sanatçının varoluşsal sancısında ve insani yaşanmışlığında yatar. Yapay zekada bilinç ve acı çekme gibi öznel duygular olmadığı için üretimi sadece mekanik veri montajıdır."
     }
 ]
 
 def _a4_yazdirilabilir_html(sorular, sinav, ders, konu, ogrenci):
-    """
-    YAZICIDA İSRAFI BİTİREN ŞABLON (TAM 1 YAPRAK / 2 SAYFA BASKI):
-    Gereksiz boşluklar ve yapay sayfa atlamaları kaldırıldı.
-    10 punto rahat okunur font ile tertemiz basılır.
-    """
-    soru_bloklari = ""
-    cevap_bloklari = ""
-
+    """Yazıcıda sıfır israflı, çift taraflı A4 şablonu (Siyah-Beyaz net baskı)."""
+    soru_kartlari = ""
     for s in sorular:
         f_soru = s['soru'].replace('\n', '<br>')
         b_ad = s.get('baslik', f"Soru {s['no']}")
-        soru_bloklari += f"""
+        soru_kartlari += f"""
         <div class="print-soru">
             <div class="soru-header">
                 <span class="no-kutu">SORU {s['no']}</span>
@@ -106,7 +100,8 @@ def _a4_yazdirilabilir_html(sorular, sinav, ders, konu, ogrenci):
         </div>
         """
         f_cvp = s['cevap'].replace('\n', ' ')
-        cevap_bloklari += f"<div class='cevap-oge'><b>Soru {s['no']}:</b> {f_cvp}</div>"
+
+    cevap_kartlari = "".join([f"<div class='cevap-satir'><b>Soru {s['no']}:</b> {s['cevap']}</div>" for s in sorular])
 
     html = f"""<!DOCTYPE html>
 <html lang="tr">
@@ -114,131 +109,56 @@ def _a4_yazdirilabilir_html(sorular, sinav, ders, konu, ogrenci):
 <meta charset="UTF-8">
 <title>{sinav} {ders} - Deneme Kitapçığı</title>
 <style>
-@page {{
-    size: A4 portrait;
-    margin: 10mm 12mm;
-}}
+@page {{ size: A4 portrait; margin: 10mm 12mm; }}
 body {{
     font-family: -apple-system, 'Segoe UI', Arial, sans-serif;
-    color: #0f172a;
+    color: #000000;
     background: #ffffff;
-    margin: 0;
-    padding: 0;
+    margin: 0; padding: 0;
     font-size: 9.5pt;
     line-height: 1.35;
 }}
-.no-print {{
-    text-align: right;
-    padding: 8px 14px;
-    background: #f1f5f9;
-    margin-bottom: 12px;
-}}
-.p-btn {{
-    background: #2563eb;
-    color: #fff;
-    border: none;
-    padding: 8px 18px;
-    font-weight: 800;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 13px;
-}}
-.kitapcik-header {{
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-}}
-.cift-sutun-izgara {{
-    column-count: 2;
-    column-gap: 9mm;
-    column-rule: 1px solid #e2e8f0;
-}}
-.print-soru {{
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px dashed #cbd5e1;
-}}
-.soru-header {{
-    font-size: 10pt;
-    font-weight: 800;
-    margin-bottom: 4px;
-}}
-.no-kutu {{
-    background: #0f172a;
-    color: #fff;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-size: 9pt;
-}}
-.baslik-kutu {{
-    color: #2563eb;
-    margin-left: 4px;
-}}
-.soru-metin {{
-    color: #0f172a;
-    font-weight: 600;
-    font-size: 9.5pt;
-    line-height: 1.35;
-}}
-.cevap-cizgi {{
-    margin-top: 6px;
-    color: #94a3b8;
-    font-size: 8.5pt;
-}}
-.cevap-alani {{
-    margin-top: 15px;
-    padding-top: 8px;
-    border-top: 1.5px solid #0f172a;
-    break-inside: avoid;
-}}
-.cevap-oge {{
-    font-size: 8.5pt;
-    color: #334155;
-    margin-bottom: 3px;
-    line-height: 1.3;
-}}
-@media print {{
-    .no-print {{ display: none !important; }}
-}}
+.no-print {{ text-align: right; padding: 8px 14px; background: #f1f5f9; margin-bottom: 12px; }}
+.p-btn {{ background: #000000; color: #fff; border: none; padding: 8px 18px; font-weight: 800; border-radius: 4px; cursor: pointer; font-size: 13px; }}
+.kitapcik-header {{ border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }}
+.cift-sutun-izgara {{ column-count: 2; column-gap: 9mm; column-rule: 1px solid #cbd5e1; }}
+.print-soru {{ break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #94a3b8; }}
+.soru-header {{ font-size: 10pt; font-weight: 900; margin-bottom: 4px; color: #000000; }}
+.no-kutu {{ background: #000000; color: #ffffff; padding: 2px 6px; border-radius: 3px; font-size: 9pt; }}
+.baslik-kutu {{ color: #000000; margin-left: 4px; }}
+.soru-metin {{ color: #000000; font-weight: 600; font-size: 9.5pt; line-height: 1.35; }}
+.cevap-cizgi {{ margin-top: 6px; color: #64748b; font-size: 8.5pt; }}
+.cevap-alani {{ margin-top: 15px; padding-top: 8px; border-top: 1.5px solid #000000; break-inside: avoid; }}
+.cevap-satir {{ font-size: 8.5pt; color: #000000; margin-bottom: 3px; line-height: 1.3; }}
+@media print {{ .no-print {{ display: none !important; }} }}
 </style>
 </head>
 <body>
-<div class="no-print">
-    <button class="p-btn" onclick="window.print()">🖨️ Sayfayı Yazdır / PDF Olarak Kaydet (Çift Taraflı Baskı)</button>
-</div>
-
+<div class="no-print"><button class="p-btn" onclick="window.print()">🖨️ Yazdır / PDF Olarak Kaydet</button></div>
 <div class="kitapcik-header">
     <div>
-        <span style="font-size: 13pt; font-weight: 900;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</span>
-        <div style="font-size: 9.5pt; color: #2563eb; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} ({len(sorular)} SORU)</div>
+        <span style="font-size: 13pt; font-weight: 900; color:#000000;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</span>
+        <div style="font-size: 9.5pt; color: #000000; font-weight: 800; margin-top: 2px;">{sinav} • {ders.upper()} — {konu.upper()} ({len(sorular)} SORU)</div>
     </div>
-    <div style="font-size: 8.5pt; color: #475569; font-weight: 700;">
-        Öğrenci: {ogrenci} | Kitapçık: A
-    </div>
+    <div style="font-size: 8.5pt; color: #000000; font-weight: 700;">Öğrenci: {ogrenci} | Kitapçık: A</div>
 </div>
-
-<div class="cift-sutun-izgara">
-    {soru_bloklari}
-</div>
-
+<div class="cift-sutun-izgara">{soru_kartlari}</div>
 <div class="cevap-alani">
-    <div style="font-size: 9pt; font-weight: 900; margin-bottom: 4px; color: #0f172a;">📌 MODEL CEVAP ANAHTARI:</div>
-    {cevap_bloklari}
+    <div style="font-size: 9pt; font-weight: 900; margin-bottom: 4px; color: #000000;">📌 MODEL CEVAP ANAHTARI:</div>
+    {cevap_kartlari}
 </div>
 </body>
 </html>"""
     return html
 
 def sayfa(veri, kaydet, kart, G):
-    # CSS: SAYFA ORTASINDAKİ FİZİKSEL BEYAZ A4 KAĞIDI
-    A4_KAGIT_CSS = """
+    # CSS: TÜM MAVİLER VE SİLİK RENKLER SİLİNDİ, TAMAMEN KÖMÜR SİYAHI VE NET!
+    st.markdown("""
 <style>
+/* Sol menü yazıları */
 [data-testid="stSidebar"] * { color: #F8FAFC !important; }
+
+/* BEYAZ A4 KAĞIDI GÖVDESİ */
 .fiziksel-a4-kagit {
     background-color: #FFFFFF !important;
     width: 100% !important;
@@ -247,43 +167,50 @@ def sayfa(veri, kaydet, kart, G):
     padding: 40px 50px !important;
     border-radius: 6px !important;
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.75), 0 2px 10px rgba(0,0,0,0.3) !important;
-    border: 1px solid #CBD5E1 !important;
+    border: 2px solid #94A3B8 !important;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif !important;
 }
-.fiziksel-a4-kagit * { color: #0F172A !important; }
+
+/* TÜM YAZILAR ZORUNLU OLARAK SİMSİYAH! (HİÇBİR MAVİ KALMADI) */
+.fiziksel-a4-kagit, .fiziksel-a4-kagit * {
+    color: #000000 !important;
+}
+
 .a4-soru-blogu {
     margin-bottom: 25px;
     padding-bottom: 18px;
-    border-bottom: 1px dashed #CBD5E1;
+    border-bottom: 1.5px dashed #64748B;
 }
+
 .a4-soru-no-rozet {
     display: inline-block;
-    background: #0F172A;
+    background: #000000;
     color: #FFFFFF !important;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 900;
-    padding: 2px 8px;
-    border-radius: 3px;
+    padding: 3px 9px;
+    border-radius: 4px;
     margin-right: 8px;
 }
+
 .a4-baslik-yazi {
-    font-size: 14px;
-    font-weight: 800;
-    color: #2563EB !important;
+    font-size: 15px;
+    font-weight: 900;
+    color: #000000 !important;
     text-transform: uppercase;
 }
+
 .a4-metin-govde {
-    font-size: 15px;
+    font-size: 15.5px;
     font-weight: 600;
-    color: #0F172A !important;
-    line-height: 1.6;
+    color: #000000 !important;
+    line-height: 1.65;
     margin-top: 10px;
 }
 </style>
-"""
-    st.markdown(A4_KAGIT_CSS, unsafe_allow_html=True)
+""", unsafe_allow_html=True)
 
-    # 1. KONTROL ALANI: SINAV, DERS, KONU VE ADET SEÇİMİ
+    # 1. KONTROL ALANI: SINAV, DERS, KONU VE ADET
     c1, c2, c3 = st.columns([1.2, 1.5, 1.8], gap="small")
     with c1:
         sinavlar = list(TUM_SINAVLAR.keys())
@@ -297,48 +224,46 @@ def sayfa(veri, kaydet, kart, G):
 
     session_key = f"a4_kesin_{secilen_sinav}_{secilen_ders}"
 
-    # Soruları yükle (Her derste tam 10 soru hazır)
     if session_key not in st.session_state:
         st.session_state[session_key] = VARSAYILAN_SORULAR
 
     aktif_sorular = st.session_state.get(session_key, VARSAYILAN_SORULAR)
     ogrenci_adi = veri.get("isim", "Öğrenci")
 
-    # ÜST BUTONLAR: YAZDIRMA & KARIŞTIRMA
+    # ÜST BUTONLAR: YAZDIR / İNDİR
     col_dl1, col_dl2 = st.columns([2.5, 1.5])
     with col_dl1:
-        st.caption(f"📌 {secilen_ders} - {secilen_konu} (Tam {len(aktif_sorular)} Soru). Cevaplarını kağıdın içindeki geniş alanlara yaz ve puanlat; başarılarına anında işlensin!")
+        st.caption(f"📌 {secilen_ders} - {secilen_konu} ({len(aktif_sorular)} Soru). Cevaplarını kağıdın altındaki geniş kutulara yaz ve puanlat; başarılarına anında işlensin!")
     with col_dl2:
         pdf_html = _a4_yazdirilabilir_html(aktif_sorular, secilen_sinav, secilen_ders, secilen_konu, ogrenci_adi)
         st.download_button(
             label=f"🖨️ A4 Kitapçığı Yazdır / İndir",
             data=pdf_html,
-            file_name=f"A4_{secilen_sinav}_{secilen_ders}_Kitapcik.html",
+            file_name=f"A4_{secilen_sinav}_{secilen_ders}_{len(aktif_sorular)}Soru.html",
             mime="text/html",
             use_container_width=True,
             type="primary"
         )
 
-    # 2. İŞTE O BEMBEYAZ FİZİKSEL A4 KAĞIDI! (TAM EKRANIN ORTASINDA ALT ALTA DİZİLİ)
+    # 2. İŞTE BEMBEYAZ A4 KAĞIDI VE SİMSİYAH NET YAZILAR!
     st.markdown(f"""
     <div class='fiziksel-a4-kagit'>
-        <div style='border-bottom: 2px solid #0F172A; padding-bottom: 10px; margin-bottom: 22px; display:flex; justify-content:space-between; align-items:flex-end;'>
+        <div style='border-bottom: 3px solid #000000; padding-bottom: 12px; margin-bottom: 22px; display:flex; justify-content:space-between; align-items:flex-end;'>
             <div>
-                <div style='font-size:16px; font-weight:900;'>📄 T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
-                <div style='font-size:12px; color:#2563EB; font-weight:800; margin-top:3px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()}</div>
+                <div style='font-size:18px; font-weight:900; color:#000000;'>📄 T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
+                <div style='font-size:13px; color:#000000; font-weight:800; margin-top:3px;'>{secilen_sinav} • {secilen_ders.upper()} — {secilen_konu.upper()}</div>
             </div>
-            <div style='text-align:right; font-size:11px; color:#64748B; font-weight:700;'>
+            <div style='text-align:right; font-size:12px; color:#000000; font-weight:800;'>
                 Öğrenci: {ogrenci_adi} | Kitapçık: A
             </div>
         </div>
     """, unsafe_allow_html=True)
 
-    # Bütün Sorular A4 Kağıdının İçinde Alt Alta Sırayla Akıyor:
+    # Bütün Sorular A4 Kağıdının İçinde Alt Alta Sırayla Akıyor (Tamamen Siyah):
     for i, s in enumerate(aktif_sorular):
         f_soru = s['soru'].replace('\n', '<br>')
         b_ad = s.get('baslik', secilen_konu)
 
-        # Sorunun Kendisi
         st.markdown(f"""
             <div class='a4-soru-blogu'>
                 <div><span class='a4-soru-no-rozet'>SORU {s['no']}</span>
@@ -347,18 +272,16 @@ def sayfa(veri, kaydet, kart, G):
             </div>
         """, unsafe_allow_html=True)
 
-        # UZATILMIŞ GENİŞ CEVAP DEFTERİ ALANI
         ogrenci_cevap = st.text_area(
             f"Soru {s['no']} Çözüm ve Analiziniz:",
-            key=f"cevap_alani_{session_key}_{i}",
+            key=f"cevap_alani_son_{session_key}_{i}",
             height=140,
             placeholder=f"Soru {s['no']} hakkındaki detaylı çıkarımınızı, gerekçenizi ve cevabınızı buraya yazın..."
         )
 
-        # PUANLA BUTONU VE MODEL CEVAP
         col_btn, col_exp = st.columns([1.8, 3])
         with col_btn:
-            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_puan_{session_key}_{i}"):
+            if st.button(f"🧠 Puanla & Başarılarıma Kaydet (#{s['no']})", key=f"btn_puan_son_{session_key}_{i}"):
                 if ogrenci_cevap.strip():
                     with st.spinner("Süper Hoca analizinizi inceliyor ve başarılarınıza işliyor..."):
                         prompt = (
@@ -393,7 +316,7 @@ def sayfa(veri, kaydet, kart, G):
 
     # A4 Kağıdının Kapanışı
     st.markdown("""
-        <div style='border-top:1.5px solid #CBD5E1; padding-top:10px; margin-top:20px; display:flex; justify-content:space-between; font-size:11px; color:#64748B;'>
+        <div style='border-top:2px solid #000000; padding-top:10px; margin-top:20px; display:flex; justify-content:space-between; font-size:12px; color:#000000; font-weight:800;'>
             <span>Süper Hoca AI Sınav ve Muhakeme Enstitüsü</span>
             <span>Test Bitti. Cevaplarınızı kontrol ediniz.</span>
         </div>
