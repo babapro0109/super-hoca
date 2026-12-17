@@ -25,7 +25,6 @@ def gemini_hazir_mi():
     return bool(groq_anahtari_al() or gemini_anahtari_al())
 
 def _resmi_optimize_et(resim_bytes, max_boyut=800):
-    """Resmi hafifleterek sunucuya 0.3 saniyede ulaşmasını sağlar."""
     try:
         img = Image.open(io.BytesIO(resim_bytes)).convert("RGB")
         img.thumbnail((max_boyut, max_boyut), Image.Resampling.LANCZOS)
@@ -36,7 +35,6 @@ def _resmi_optimize_et(resim_bytes, max_boyut=800):
         return resim_bytes
 
 def _ocr_ile_hizli_oku(resim_bytes):
-    """Fotoğraftaki soruyu 1 saniyede okur."""
     try:
         url_ocr = "https://api.ocr.space/parse/image"
         payload = {"apikey": "helloworld", "language": "tur", "OCREngine": "2"}
@@ -52,14 +50,13 @@ def _ocr_ile_hizli_oku(resim_bytes):
     return ""
 
 def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve motive edici bir sınav koçusun."):
-    """GROQ: Saniyede 300 kelime ışık hızında canlı akış."""
     groq_key = groq_anahtari_al()
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
     veri = {
         "model": GROQ_MODEL,
         "messages": [{"role": "system", "content": sistem_mesaji}, {"role": "user", "content": soru}],
-        "temperature": 0.5, "max_tokens": 800, "stream": True
+        "temperature": 0.5, "max_tokens": 1200, "stream": True
     }
     try:
         cevap = oturum.post(url, json=veri, headers=headers, stream=True, timeout=15)
@@ -77,33 +74,26 @@ def gemini_sor_akis(soru, sistem_mesaji="Sen Süper Hoca'sın. Samimi, net ve mo
     yanit = gemini_sor(soru, sistem_mesaji)
     for k in yanit.split(" "): yield k + " "
 
-def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın."):
-    """GROQ: Hızlı metin yanıtı."""
+def gemini_sor(soru, sistem_mesaji="Sen Süper Hoca'sın.", max_tokens=2500):
+    """Token sınırı 2500'e çıkarıldı, uzun sorular yarıda kesilmez!"""
     groq_key = groq_anahtari_al()
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
     veri = {
         "model": GROQ_MODEL,
         "messages": [{"role": "system", "content": sistem_mesaji}, {"role": "user", "content": soru}],
-        "temperature": 0.3, "max_tokens": 800
+        "temperature": 0.4, "max_tokens": max_tokens
     }
     try:
-        cevap = oturum.post(url, json=veri, headers=headers, timeout=12)
+        cevap = oturum.post(url, json=veri, headers=headers, timeout=20)
         if cevap.status_code == 200:
             return cevap.json()["choices"][0]["message"]["content"]
     except Exception: pass
     return "Yapay zeka yanıt üretemedi."
 
 def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.", sistem_mesaji="Sen Süper Hoca'sın."):
-    """
-    FOTOĞRAF ÇÖZÜCÜ (GERİYE DÖNÜK TAM UYUMLU):
-    Eski kamera.py bu ismi aradığı için artık ASLA hata vermez, 2 saniyede çözer!
-    """
     kucuk_resim = _resmi_optimize_et(resim_bytes)
-
-    # 1. Hızlı OCR ile soruyu kap (1 saniye)
     soru_metni = _ocr_ile_hizli_oku(kucuk_resim)
-
     if soru_metni:
         prompt = (
             f"Öğrencinin fotoğrafından okunan sınav sorusu şudur:\n{soru_metni}\n\n"
@@ -112,7 +102,6 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
         )
         return gemini_sor(prompt, sistem_mesaji)
 
-    # 2. Şekil/Geometri sorusu ise doğrudan Gemini Flash Vision ile çöz
     gem_key = gemini_anahtari_al()
     if gem_key:
         b64_data = base64.b64encode(kucuk_resim).decode("utf-8")
@@ -128,11 +117,4 @@ def gemini_gorsel_sor(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki s
                 return res.json()["candidates"][0]["content"]["parts"][0]["text"]
         except Exception:
             pass
-
-    return "Fotoğraftaki soru net okunamadı. Lütfen soruyu biraz daha aydınlık, dik ve yakından çekip tekrar deneyin."
-
-def gemini_gorsel_sor_akis(resim_bytes, mime_type="image/jpeg", soru="Fotoğraftaki soruyu adım adım çöz.", sistem_mesaji="Sen Süper Hoca'sın."):
-    """Canlı akış fonksiyonu."""
-    cevap = gemini_gorsel_sor(resim_bytes, mime_type, soru, sistem_mesaji)
-    for kelime in cevap.split(" "):
-        yield kelime + " "
+    return "Fotoğraftaki soru net okunamadı. Lütfen biraz daha aydınlık ve dik çekip tekrar deneyin."

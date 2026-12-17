@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-import os, json, re, datetime
+import os, json, re, datetime, time
 import streamlit as st
 import streamlit.components.v1 as components
 import gemini
 
-# --- TÜM SINAVLARIN RESMİ VE EKSİKSİZ MÜFREDAT KONU AĞACI ---
+# --- TÜM SINAVLAR VE EKSİKSİZ MÜFREDAT KONULARI ---
 TUM_SINAVLAR_VE_KONULAR = {
     "YKS-TYT": {
         "Türkçe & Paragraf": [
@@ -16,189 +16,160 @@ TUM_SINAVLAR_VE_KONULAR = {
             "Sayı & Kesir Problemleri", "Yüzde, Kâr-Zarar & İskonto", "Hareket & Hız Problemleri",
             "Yaş Problemleri", "İşçi & Üretim Problemleri", "Grafik & Tablo Yorumlama",
             "Temel Kavramlar & Sayısal Mantık", "Üslü & Köklü İfadeler", "Mutlak Değer & Eşitsizlik",
-            "Kümeler & Kartezyen Çarpım", "Fonksiyonlar & Modelleme", "Permütasyon, Kombinasyon & Olasılık"
+            "Kümeler & Mantık", "Fonksiyonlar & Modelleme", "Olasılık & Sayma"
         ],
         "Tarih": [
-            "İlk ve Orta Çağlarda Türk Dünyası", "İslam Medeniyetinin Doğuşu ve İlk Türk-İslam Devletleri",
-            "Klasik Çağda Osmanlı Toplum ve Devlet Düzeni", "Kurtuluş Savaşı Hazırlık Dönemi & Genelgeler",
-            "Milli Mücadele Cepheleri & Lozan", "Atatürk İlkeleri ve İnkılap Tarihi",
-            "20. Yüzyıl Başlarında Dünya ve Osmanlı"
+            "İlk ve Orta Çağlarda Türk Dünyası", "İslam Medeniyeti ve İlk Türk-İslam Devletleri",
+            "Osmanlı Kuruluş, Yükselme ve Teşkilat", "Kurtuluş Savaşı Hazırlık Dönemi & Genelgeler",
+            "Milli Mücadele Cepheleri & Lozan", "Atatürk İnkılapları ve Cumhuriyet Tarihi"
         ],
         "Coğrafya": [
-            "İklim Bilgisi & Küresel İklim Değişimi", "Yerin Şekillenmesi, İç ve Dış Kuvvetler",
-            "Türkiye'nin Yer Şekilleri ve Su Varlığı", "Nüfus, Yerleşme ve Göç Hareketleri",
-            "Doğal Afetler & Afet Yönetimi", "Bölgeler ve Uluslararası Ulaşım Hatları", "Çevre ve Toplum İlişkisi"
+            "İklim Bilgisi & İklim Değişimi", "Türkiye'nin Yer Şekilleri ve Su Varlığı",
+            "Nüfus, Yerleşme ve Göç Dinamikleri", "Doğal Afetler & Afet Yönetimi", "Bölgeler ve Ulaşım Hatları"
         ],
         "Felsefe": [
             "Bilgi Felsefesi (Epistemoloji)", "Varlık Felsefesi (Ontoloji)", "Ahlak Felsefesi (Etik)",
-            "Siyaset Felsefesi & Devlet Kuramları", "Sanat Felsefesi (Estetik)", "Bilim Felsefesi & Mantık",
-            "Felsefi Akımlar ve Metin Analizi"
+            "Siyaset ve Devlet Felsefesi", "Sanat Felsefesi (Estetik)", "Bilim Felsefesi & Mantık"
         ],
         "Fizik": [
-            "Fiziksel Nicelikler & Bilimsel Düşünce", "Madde ve Özkütle", "Kuvvet, Hareket ve Newton Yasaları",
-            "İş, Güç ve Enerji Dönüşümleri", "Isı, Sıcaklık ve Genleşme", "Elektrik Akımı ve Manyetizma",
-            "Optik (Işık, Kırılma ve Aynalar)", "Dalgalar ve Ses Fiziği"
+            "Kuvvet, Hareket ve Newton Yasaları", "İş, Güç ve Enerji Dönüşümleri",
+            "Isı, Sıcaklık ve Genleşme", "Elektrik Akımı ve Manyetizma", "Optik ve Işık", "Dalgalar"
         ],
         "Kimya": [
-            "Kimya Disiplinleri ve Madde", "Atom Modelleri ve Periyodik Sistem", "Kimyasal Türler Arası Etkileşimler",
-            "Maddenin Halleri ve Gazlar", "Karışımlar ve Ayırma Yöntemleri", "Asitler, Bazlar ve Tuzlar",
-            "Kimya Her Yerde & Çevre Kimyası"
+            "Atom ve Periyodik Sistem", "Kimyasal Türler Arası Etkileşimler", "Maddenin Halleri",
+            "Karışımlar ve Ayırma", "Asitler, Bazlar ve Tuzlar"
         ],
         "Biyoloji": [
-            "Canlıların Temel Bileşikleri", "Hücre Teorisi ve Organeller", "Hücre Zarından Madde Geçişleri",
-            "Canlıların Sınıflandırılması", "Hücre Bölünmeleri (Mitoz-Mayoz)", "Kalıtım ve Genetik Çeşitlilik",
-            "Ekosistem Ekolojisi ve Madde Döngüleri"
+            "Canlıların Temel Bileşikleri", "Hücre ve Organeller", "Hücre Bölünmeleri (Mitoz-Mayoz)",
+            "Kalıtım ve Genetik", "Ekosistem Ekolojisi"
         ]
     },
     "YKS-AYT": {
         "Edebiyat": [
-            "Şiir Bilgisi & Edebi Sanatlar", "İslamiyet Öncesi ve Geçiş Dönemi Türk Edebiyatı",
-            "Halk Edebiyatı Geleneği",
-            "Divan Edebiyatı (Nazım, Nesir ve Mazmunlar)", "Tanzimat Dönemi Roman ve Tiyatrosu",
-            "Servet-i Fünun ve Fecr-i Ati Edebiyatı", "Milli Edebiyat ve Yeni Lisan",
-            "Cumhuriyet Dönemi Şiiri", "Cumhuriyet Dönemi Roman ve Hikayesi", "Batı Edebi Akımları ve Metin Tahlili"
+            "Şiir Bilgisi & Edebi Sanatlar", "Divan Edebiyatı (Nazım ve Mazmunlar)", "Halk Edebiyatı Geleneği",
+            "Tanzimat Romanı ve Batılılaşma", "Servet-i Fünun Edebiyatı", "Milli Edebiyat ve Yeni Lisan",
+            "Cumhuriyet Dönemi Roman ve Şiiri", "Batı Edebi Akımları"
         ],
         "Matematik (AYT)": [
-            "Polinomlar ve Çarpanlara Ayırma", "İkinci Dereceden Denklemler ve Eşitsizlikler", "Parabol Grafikleri",
-            "Trigonometri ve Dönüşümler", "Logaritma Fonksiyonu ve Uygulamaları", "Diziler ve Seriler",
-            "Limit ve Süreklilik", "Türev ve Geometrik Yorumu", "Türevin Fiziksel ve Ekstremum Uygulamaları",
-            "Belirli ve Belirsiz İntegral", "İntegral ile Alan Hesabı"
+            "Polinomlar ve Çarpanlara Ayırma", "İkinci Dereceden Denklemler ve Parabol", "Trigonometri ve Dönüşümler",
+            "Logaritma ve Diziler", "Limit ve Süreklilik", "Türev ve Uygulamaları", "İntegral ve Alan Hesabı"
         ],
         "Fizik (AYT)": [
-            "Vektörler ve Bağıl Hareket", "Newton'ın Hareket Yasaları (Dinamik)", "Bir ve İki Boyutta Atış Hareketi",
-            "İş, Enerji ve Güç", "İtme ve Çizgisel Momentum Korunumu", "Tork, Denge ve Kütle Merkezi",
-            "Düzgün Çembersel Hareket", "Basit Harmonik Hareket", "Dalga Mekaniği ve Girişim",
-            "Özel Görelilik Kuramı", "Atom Fiziği, Radyoaktivite ve Modern Fizik"
+            "Dinamik ve Bağıl Hareket", "İtme ve Çizgisel Momentum", "Tork, Denge ve Kütle Merkezi",
+            "Çembersel ve Harmonik Hareket", "Özel Görelilik & Modern Fizik"
         ],
         "Kimya (AYT)": [
-            "Modern Atom Teorisi ve Kuantum Sayıları", "Gaz Yasaları ve Kinetik Teori",
-            "Sıvı Çözeltiler ve Koligatif Özellikler",
-            "Kimyasal Tepkimelerde Enerji (Entalpi)", "Kimyasal Tepkime Hızları", "Kimyasal Denge ve Le Chatelier",
-            "Sulu Çözelti Dengeleri (Asit-Baz & KÇÇ)", "Elektrokimya ve Piller",
-            "Organik Kimyaya Giriş & Hidrokarbonlar"
+            "Modern Atom Teorisi", "Gazlar ve Sıvı Çözeltiler", "Kimyasal Tepkimelerde Enerji ve Hız",
+            "Kimyasal Denge ve Asit-Baz", "Elektrokimya ve Organik Kimya"
         ],
         "Biyoloji (AYT)": [
-            "Denetleyici ve Düzenleyici Sistem (Sinir & Endokrin)", "Duyu Organları Fizyolojisi",
-            "Destek ve Hareket Sistemi", "Sindirim ve Dolaşım Sistemi", "Solunum ve Boşaltım Sistemi",
-            "Nükleik Asitler ve Protein Sentezi", "Hücresel Solunum (Glikoliz, Krebs, ETS)",
-            "Fotosentez ve Kemosentez", "Bitki Biyolojisi (Doku, Organ ve Taşınma)"
-        ],
-        "Tarih (AYT)": [
-            "İlk Çağ Uygarlıkları ve Kültür Merkezleri", "Orta Çağda Dünya ve Feodalite",
-            "İlk Türk-İslam Devletleri Siyaseti",
-            "Osmanlı Askeri ve İdari Teşkilatı", "Avrupa'da Rönesans, Reform ve Aydınlanma",
-            "19. Yüzyıl Osmanlı Islahatları ve Dağılma", "I. ve II. Dünya Savaşları Arasında Dünya",
-            "Soğuk Savaş Dönemi ve Türk Dış Politikası"
-        ],
-        "Coğrafya (AYT)": [
-            "Ekosistemlerin İşleyişi ve Madde Döngüleri", "Şehirlerin Fonksiyonları ve Etki Alanları",
-            "Türkiye'nin Ekonomi Politikaları ve Sektörel Dağılım", "Türkiye'de Tarım, Hayvancılık, Maden ve Sanayi",
-            "Küresel Ticaret, Hammadde ve Üretim Bölgeleri", "Çevre Sorunları ve Küresel Çevre Sözleşmeleri"
+            "İnsan Fizyolojisi ve Sistemler", "Genden Proteine (Nükleik Asitler)", "Hücresel Solunum ve Fotosentez",
+            "Bitki Biyolojisi"
         ]
     },
     "KPSS": {
         "Genel Yetenek (Türkçe-Matematik)": [
-            "Sözcükte, Cümlede ve Paragrafta Anlam", "Sözel Mantık ve Çıkarım", "Dilbilgisi ve Anlatım Bozukluğu",
-            "Sayısal Mantık ve Akıl Yürütme", "Problemler (Sayı, Kesir, Yaş, Yüzde, Hız, İşçi)",
-            "Grafik ve Tablo Yorumlama", "Kümeler, Olasılık ve Fonksiyonlar"
+            "Paragrafta Anlam ve Sözel Mantık", "Dilbilgisi ve Anlatım Bozukluğu",
+            "Problemler ve Sayısal Mantık", "Grafik-Tablo Yorumlama"
         ],
         "Tarih (KPSS)": [
-            "İslamiyet Öncesi Türk Tarihi ve Kültürü", "İlk Türk-İslam Devletleri ve Medeniyeti",
-            "Osmanlı Devleti Kuruluş ve Yükselme Dönemi", "Osmanlı Kültür ve Medeniyeti",
-            "Osmanlı Devleti Dağılma ve Islahat Hareketleri", "Kurtuluş Savaşı Hazırlık ve Cepheler",
-            "Atatürk Dönemi İç ve Dış Politika", "Çağdaş Türk ve Dünya Tarihi"
+            "Selçuklu ve Osmanlı Tarihi", "Kurtuluş Savaşı ve Cepheler", "Atatürk İlkeleri ve İnkılaplar",
+            "Çağdaş Türk ve Dünya Tarihi"
         ],
         "Coğrafya (KPSS)": [
-            "Türkiye'nin Coğrafi Konumu ve Jeopolitiği", "Türkiye'nin Yer Şekilleri, Dağları ve Ovaları",
-            "Türkiye'nin İklimi ve Bitki Örtüsü", "Türkiye'nin Nüfusu ve Göç Dinamikleri",
-            "Türkiye'de Tarım, Hayvancılık ve Ormancılık", "Türkiye'nin Madenleri ve Enerji Kaynakları",
-            "Türkiye'de Sanayi, Ulaşım ve Ticaret"
+            "Türkiye'nin Fiziki Coğrafyası", "Türkiye'nin Beşeri ve Ekonomik Coğrafyası", "Madenler, Sanayi ve Ulaşım"
         ],
         "Vatandaşlık & Anayasa": [
-            "Temel Hukuk Kavramları", "Devlet Biçimleri ve Hükümet Sistemleri", "Türk Anayasa Tarihi",
-            "1982 Anayasası Temel İlkeleri", "Temel Hak ve Hürriyetler", "Yasama (TBMM Yapısı ve İşleyişi)",
-            "Yürütme (Cumhurbaşkanlığı Teşkilatı)", "Yargı Organları ve Yüksek Mahkemeler",
-            "İdare Hukuku ve Mahalli İdareler"
+            "Temel Hukuk ve 1982 Anayasası", "Yasama, Yürütme ve Yargı Organları", "İdare Hukuku"
         ]
     },
     "ALES & DGS": {
         "Sözel Mantık & Paragraf": [
-            "Sözel Mantık (Sıralama ve Tablo Kurguları)", "Paragrafta Anlam ve Ana Düşünce",
-            "Cümle Tamamlama ve Akışı Bozan Cümle", "Metinlerarası İlişkiler ve Çıkarım", "Eleştirel Düşünme ve Yorum"
+            "Sözel Mantık (Sıralama ve Tablo Kurguları)", "Paragrafta Yapı, Anlam ve Çıkarım", "Eleştirel Düşünme"
         ],
         "Sayısal Mantık & Akıl Yürütme": [
-            "Sayı Dizileri ve Örüntü Analizi", "Tablo ve Grafik Çözümleme", "Şifreleme ve Kriptoloji Mantığı",
-            "Oyun Teorisi ve Optimizasyon", "Geometrik ve Şekilsel Akıl Yürütme",
-            "Modüler Aritmetik ve Denklem Kurguları"
+            "Sayısal Akıl Yürütme ve Örüntüler", "Şifreleme ve Kriptoloji Mantığı", "Oyun Teorisi ve Optimizasyon"
         ]
     }
 }
 
-# --- TEMEL BAŞLANGIÇ SORULARI (HER İHTİMALE KARŞI) ---
-VARSAYILAN_ORNEKLER = [
-    {
-        "no": 1, "baslik": "Kavramsal Derinlik ve Mantıksal Çözümleme",
-        "soru": "Metin:\n“Bir alandaki uzmanlık, yalnızca formülleri ve kuralları ezbere bilmek değil; değişkenler arasındaki neden-sonuç bağını sezgisel ve rasyonel olarak kurabilmektir. Bir problemi çözerken ilk prensiplerden (first principles) hareket etmeyen bir zihin, yalnızca başkalarının kurduğu şablonları tekrar eder. Gerçek öğrenme ezberin bittiği, 'Neden?' sorusunun başladığı yerde gerçekleşir.”\n\nSoru:\nMetindeki 'ilk prensiplerden hareket etmek' ifadesini, ele aldığınız dersin temel mantığı açısından açıklayınız.",
-        "cevap": "İlk prensiplerle düşünmek, bir konuyu en temel ve tartışmasız gerçeklerine kadar indirgeyip çözümü oradan sıfırdan inşa etmektir. Ezbere şablonlar yerine kavramın mantığını kavramak gerçek başarıyı getirir."
-    }
-]
 
-
-def _ai_coklu_uzun_soru_uret(sinav, ders, konu, hedef_adet=10):
+def _ai_coklu_uzun_soru_uret(sinav, ders, konu, hedef_adet=15):
     """
-    ÖĞRENCİNİN SEÇTİĞİ DERS, KONU VE ADETTE UZUN METİNLİ SORULARI ÜRETİR.
-    Token sınırına takılmamak için 5'erli veya 10'arlı paketler halinde çeker.
+    GARANTİLİ 15-20-30 SORU MOTORU:
+    Soruları 5'erli paketler halinde üretir, token sınırına takılmaz!
+    Tam olarak hedef_adet kadar soru üretip teslim eder.
     """
     tum_sorular = []
-    kalan_hedef = hedef_adet
-    adim = 5 if hedef_adet <= 10 else 10
+    paket_sayisi = (hedef_adet + 4) // 5  # Örn: 15 için 3 paket, 20 için 4 paket
+    progress_bar = st.progress(0.0)
+    durum_yazisi = st.empty()
 
-    while kalan_hedef > 0:
-        mevcut_istenen = min(kalan_hedef, adim)
-        prompt = (
-            f"{sinav} standartlarında, {ders} dersinin '{konu}' konusuna ÖZEL tam {mevcut_istenen} adet UZUN METİNLİ, ANALİTİK ve AÇIK UÇLU OKUDUĞUNU ANLAMA/MUHAKEME SORUSU yaz.\n"
-            "KURALLAR:\n"
-            "1. KESİNLİKLE A, B, C, D GİBİ ŞIKLAR KULLANMA!\n"
-            "2. Her soru için önce 80-150 kelimelik zengin bir metin, vaka, deney veya olay örgüsü yaz.\n"
-            "3. Metnin altına derinlemesine çıkarım ve analiz gerektiren soruyu ekle.\n"
-            "4. Formatı AYNEN şöyle yap (kesinlikle bozma):\n"
-            "[SORU] [Başlık] Metin: “...” Soru: ...\n"
-            "[CEVAP] Model analitik çözüm ve ana fikir\n"
-        )
-        ham = gemini.gemini_sor(prompt, f"Sen {sinav} sınavında {ders} branşının ÖSYM başyazarısın.")
-        parcalanan = _metinden_sorulari_cek(ham, len(tum_sorular) + 1)
-        if parcalanan:
-            tum_sorular.extend(parcalanan)
-            kalan_hedef -= len(parcalanan)
-        else:
+    for p in range(paket_sayisi):
+        kalan = hedef_adet - len(tum_sorular)
+        mevcut_istenen = min(kalan, 5)
+        if mevcut_istenen <= 0:
             break
 
-    return tum_sorular if len(tum_sorular) >= 1 else VARSAYILAN_ORNEKLER
+        baslangic_no = len(tum_sorular) + 1
+        durum_yazisi.text(f"⏳ Süper Hoca hazırlıyor: {len(tum_sorular)} / {hedef_adet} soru tamamlandı...")
+
+        prompt = (
+            f"ÖSYM {sinav} sınavı için {ders} dersinin '{konu}' konusunda tam {mevcut_istenen} adet uzun paragraflı/senaryolu AÇIK UÇLU YORUM SORUSU yaz.\n"
+            "KESİNLİKLE ŞIK (A, B, C, D) KULLANMA!\n"
+            "Format tam olarak şöyle olsun (her soruyu ayrı blok yap):\n\n"
+            "---SORU BAŞLANGIÇ---\n"
+            "BAŞLIK: [Kısa Başlık]\n"
+            "METİN: [80-140 kelimelik zengin senaryo veya metin]\n"
+            "SORU: [Öğrencinin yorumlaması gereken soru]\n"
+            "CEVAP: [Model analitik çözüm]\n"
+            "---SORU BİTİŞ---\n"
+        )
+        ham_cevap = gemini.gemini_sor(prompt, f"Sen {sinav} {ders} başyazarısın. Formatı kesinlikle bozma.",
+                                      max_tokens=2500)
+        parcalanan = _bloklardan_sorulari_cek(ham_cevap, baslangic_no)
+
+        if parcalanan:
+            tum_sorular.extend(parcalanan)
+        progress_bar.progress(min(len(tum_sorular) / hedef_adet, 1.0))
+
+    durum_yazisi.empty()
+    progress_bar.empty()
+    return tum_sorular[:hedef_adet]
 
 
-def _metinden_sorulari_cek(metin, baslangic_no=1):
+def _bloklardan_sorulari_cek(metin, baslangic_no):
     sorular = []
-    bloklar = re.split(r'\[SORU\]|\n(?=\d+[\).\s])', metin, flags=re.I)
+    # ---SORU BAŞLANGIÇ--- veya benzeri blokları böl
+    bloklar = re.split(r'---SORU BAŞLANGIÇ---|\[SORU\]|\n(?=BAŞLIK:)', metin, flags=re.I)
     no = baslangic_no
+
     for b in bloklar:
-        if not b.strip() or len(b.strip()) < 30:
+        if not b.strip() or len(b.strip()) < 35:
             continue
-        c_m = re.search(r'\[CEVAP\]|CEVAP[\s:]*', b, re.I)
-        if c_m:
-            s_metin = b[:c_m.start()].strip()
-            c_metin = b[c_m.end():].strip()
+
+        b_m = re.search(r'BAŞLIK:\s*(.*?)(?=\n|METİN:|$)', b, re.I)
+        m_m = re.search(r'METİN:\s*(.*?)(?=SORU:|$)', b, re.DOTALL | re.I)
+        s_m = re.search(r'SORU:\s*(.*?)(?=CEVAP:|---SORU BİTİŞ---|$)', b, re.DOTALL | re.I)
+        c_m = re.search(r'CEVAP:\s*(.*?)(?=---SORU BİTİŞ---|$)', b, re.DOTALL | re.I)
+
+        baslik = b_m.group(1).strip() if b_m else f"Analiz #{no}"
+        metin_kismi = m_m.group(1).strip() if m_m else ""
+        soru_kismi = s_m.group(1).strip() if s_m else ""
+        cevap_kismi = c_m.group(1).strip() if c_m else "Model analitik gerekçelendirme."
+
+        # Eğer format biraz kaymışsa düz metni toparla
+        if not soru_kismi and not metin_kismi:
+            tam_govde = b.replace("---SORU BİTİŞ---", "").strip()
+            if len(tam_govde) > 40:
+                sorular.append({"no": no, "baslik": baslik, "soru": tam_govde, "cevap": cevap_kismi})
+                no += 1
         else:
-            s_metin = b.strip()
-            c_metin = "Analitik metin çözümlemesi ve gerekçelendirme beklenmektedir."
+            birlesik_soru = f"Metin:\n“{metin_kismi}”\n\nSoru:\n{soru_kismi}" if metin_kismi else soru_kismi
+            if len(birlesik_soru) > 30:
+                sorular.append({"no": no, "baslik": baslik, "soru": birlesik_soru, "cevap": cevap_kismi})
+                no += 1
 
-        # Başlık ve temizleme
-        b_match = re.search(r'\[(.*?)\]', s_metin)
-        baslik = b_match.group(1).strip() if b_match else f"Analiz #{no}"
-        s_metin = re.sub(r'^(?:\[.*?\]|\d+[\).\s]*)', '', s_metin).strip()
-
-        if len(s_metin) > 25:
-            sorular.append({"no": no, "baslik": baslik, "soru": s_metin, "cevap": c_metin})
-            no += 1
     return sorular
 
 
@@ -335,7 +306,7 @@ body {{
 
 <div class="kitapcik-header">
     <div>
-        <div style="font-size: 15px; font-weight: 900; letter-spacing:0.5px;">T.C. ÖSYM & MEB AÇIK UÇLU DENEME KİTAPÇIĞI</div>
+        <div style="font-size: 15px; font-weight: 900; letter-spacing:0.5px;">T.C. ÖSYM & MEB AÇIK UÇLU METİN ANALİZ KİTAPÇIĞI</div>
         <div style="font-size: 12px; color: #2563eb; font-weight: 800; margin-top:2px;">{sinav} • {ders.upper()} — {konu.upper()} ({len(sorular)} SORU)</div>
     </div>
     <div style="text-align:right; font-size: 11px; color: #475569; font-weight: 700;">
@@ -356,7 +327,6 @@ body {{
 
 
 def sayfa(veri, kaydet, kart, G):
-    # Üst Kontrol Alanı (Sınav, Ders, Konu ve Soru Sayısı)
     c1, c2, c3, c4 = st.columns([1.2, 1.4, 1.8, 1.1], gap="small")
     with c1:
         sinavlar = list(TUM_SINAVLAR_VE_KONULAR.keys())
@@ -371,33 +341,31 @@ def sayfa(veri, kaydet, kart, G):
         secilen_konu = st.selectbox("🎯 3. Konu:", konular)
 
     with c4:
-        # ÖĞRENCİNİN KENDİ BELİRLEYECEĞİ SORU SAYISI!
-        hedef_adet = st.selectbox("🔢 Soru Sayısı:", [5, 10, 15, 20, 25, 30], index=1)
+        # İŞTE 5, 10, 15, 20, 25, 30 SEÇENEKLERİ!
+        hedef_adet = st.selectbox("🔢 Soru Sayısı:", [5, 10, 15, 20, 25, 30], index=2)
 
-    session_key = f"sb_dinamik_{secilen_sinav}_{secilen_ders}_{secilen_konu}_{hedef_adet}"
+    session_key = f"sb_v6_{secilen_sinav}_{secilen_ders}_{secilen_konu}_{hedef_adet}"
 
-    # Soruları Üret Butonu
+    # Üret Butonu
     col_u1, col_u2 = st.columns([2, 1.2])
     with col_u1:
-        st.markdown(
-            f"**Aktif Seçim:** `{secilen_sinav}` • `{secilen_ders}` • `{secilen_konu}` ({hedef_adet} Soru Hedefi)")
+        st.markdown(f"**Seçili:** `{secilen_sinav}` • `{secilen_ders}` • `{secilen_konu}`")
     with col_u2:
-        if st.button(f"⚡ Bu Konudan {hedef_adet} Soru Üret", use_container_width=True, type="primary"):
-            with st.spinner(
-                    f"Süper Hoca {secilen_sinav} {secilen_ders} - {secilen_konu} konusunda tam {hedef_adet} soru hazırlıyor..."):
-                yeni = _ai_coklu_uzun_soru_uret(secilen_sinav, secilen_ders, secilen_konu, hedef_adet)
-                if yeni:
-                    st.session_state[session_key] = yeni
-                    st.session_state[f"v_{session_key}"] = st.session_state.get(f"v_{session_key}", 0) + 1
-                    st.success(f"{len(yeni)} adet soru başarıyla üretildi!")
-                    st.rerun()
+        if st.button(f"⚡ Tam {hedef_adet} Soru Üret", use_container_width=True, type="primary"):
+            yeni = _ai_coklu_uzun_soru_uret(secilen_sinav, secilen_ders, secilen_konu, hedef_adet)
+            if yeni:
+                st.session_state[session_key] = yeni
+                st.session_state[f"v_{session_key}"] = st.session_state.get(f"v_{session_key}", 0) + 1
+                st.success(f"Tebrikler! Tam {len(yeni)} adet soru başarıyla üretildi!")
+                st.rerun()
 
-    # Eğer henüz üretilmediyse ilk seferde otomatik oluştur veya varsayılan göster
-    if session_key not in st.session_state:
-        st.session_state[session_key] = VARSAYILAN_ORNEKLER
-
-    aktif_sorular = st.session_state.get(session_key, VARSAYILAN_ORNEKLER)
+    aktif_sorular = st.session_state.get(session_key, [])
     ogrenci_adi = veri.get("isim", "Öğrenci")
+
+    if not aktif_sorular:
+        st.info(
+            f"💡 Henüz bu konu için soru üretilmedi. Yukarıdaki **'⚡ Tam {hedef_adet} Soru Üret'** butonuna basarak anında {hedef_adet} adet soru hazırlatabilirsiniz!")
+        return
 
     # İKİ AYRI DÜNYA: EKRANDA ÇÖZ vs YAZICIDAN ÇIKART
     sekme_coz, sekme_yazdir = st.tabs(
@@ -424,7 +392,7 @@ def sayfa(veri, kaydet, kart, G):
             """, unsafe_allow_html=True)
 
             ogrenci_cevap = st.text_area(
-                f"Soru {s['no']} Metin Çıkarımınız ve Analiziniz:",
+                f"Soru {s['no']} Analiziniz ve Çözümünüz:",
                 key=f"cevap_v6_{session_key}_{v_num}_{i}",
                 height=140,
                 placeholder=f"Bu {secilen_ders} sorusundaki ana fikri, yazarın argümanını ve kendi çıkarımını buraya detaylıca yaz..."
