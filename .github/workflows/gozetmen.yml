@@ -1,15 +1,25 @@
-name: Gozetmen
+name: 7/24 Gozetmen
 
 on:
-  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'   # Her saat başı çalışır (30 dk istersen '*/30 * * * *' yapabilirsin)
+  workflow_dispatch:      # GitHub'dan butonla elle test edebilmek için
 
 jobs:
-  kontrol:
+  kontrol-et:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Kodlari indir
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Kontrol
+
+      - name: Gerekli kutuphaneleri kur
+        run: pip install requests
+
+      - name: Kontrolu calistir
         run: python kontrol.py
